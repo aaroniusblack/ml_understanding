@@ -1,0 +1,39 @@
+# Vector Space Lab
+
+Interactive, client-side visualizations of linear algebra and the ML methods built on it.
+React + TypeScript + Vite, rendered with Three.js through `@react-three/fiber` / `drei`.
+The math uses `ml-matrix` (EVD, SVD, QR, inverse, covariance) and `mathjs` (expression parsing, symbolic derivatives).
+
+```bash
+npm install
+npm run dev      # http://localhost:5173
+npm run build    # type-check + production bundle in dist/
+```
+
+## Modules
+
+| Group | Module | What you can do |
+|---|---|---|
+| Playground | **Vector Space Sandbox** | Switch 2D / 3D / nD→3D. Edit A and vectors, scrub `t` for `A_t = (1−t)I + tA`, toggle î ĵ k̂. In nD: rotate a 4–6D hypercube or hypersphere through higher planes, then project (perspective divide) or slice. |
+| Foundations | **Determinants** | Unit square/cube → parallelogram/parallelepiped; live `det`, orientation flip, collapse to plane/line at rank deficiency. |
+| | **Eigen** | Ring of test vectors, invariant eigen-lines, draggable probe that snaps green when `Av = λv`. Handles complex and defective cases. |
+| | **Quadratic forms** | `xᵀAx` with `A = QΛQᵀ` driven by λ₁, λ₂, θ. Bowl, saddle, valley and cap, with level sets and eigen-curves. |
+| | **Optimization** | Type any `f(x,y)`; mathjs differentiates it symbolically. Tangent plane (Jacobian linearization), ±∇f, and GD with momentum. Click the surface to set the start. |
+| Classical ML | **Regression** | `y ∈ ℝ³` projected onto `C(X)`. ŷ, orthogonal residual, β-combination, plus the same fit in data space. |
+| | **PCA** | 3D Gaussian cloud, covariance eigenvectors, 2σ ellipsoid, animated projection onto the top-k PCs, explained variance. |
+| | **SVM** | Click-to-add points, SMO-trained soft margin (linear / RBF), support vectors, margins. Kernel mode lifts rings with `φ = (x, y, x²+y²)`. |
+| | **GMM & EM** | Step/run EM in 2D or 3D. Covariance ellipses/ellipsoids ease between iterations; log-likelihood trace. |
+| Neural Networks | **NN training** | A 2→3→1 (or 2→8→3→1) tanh MLP trains live. Scrub `t` to morph the input plane into hidden space, where a plane separates the classes. |
+| | **ResNet** | Plain vs residual stacks on 24 inputs: signal collapse vs preservation, plus SVD-based gradient norms ‖∂x_L/∂x_ℓ‖ per layer. |
+| | **Attention** | Token embeddings in 3D, softmax(QKᵀ/√d τ) weights, rotated `W_Q`, temperature, causal mask, positional encoding, heatmap. |
+
+## Layout
+
+```
+src/
+  components/  Stage (unified ortho/persp camera), three.tsx (Arrow, Grid, Surface, Dots…), controls.tsx (glass panel, sliders, MatrixInput…), ui/ (shadcn-style)
+  lib/         math.ts, contour.ts (marching squares), svm.ts (SMO), gmm.ts (EM), mlp.ts (backprop + Adam), data.ts
+  modules/     one file per visualization (lazy-loaded)
+```
+
+Matrix cells: drag horizontally to scrub, or click to type a mathjs expression such as `cos(pi/4)`.

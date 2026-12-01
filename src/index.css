@@ -1,0 +1,219 @@
+@import "tailwindcss";
+
+/*
+ * Vector Space Lab design tokens.
+ *
+ * Dark-only instrument: the 3D scene is the brightest, most colourful thing on screen;
+ * the chrome is flat, warm-graphite and low-chroma. Neutrals are tinted toward the brand
+ * hue (57, signal orange) at chroma 0.005-0.01. --primary is the single UI accent and is
+ * reserved for state (on / active / focused / primary action). It never appears in the
+ * scene, whose semantic colours live in src/lib/palette.ts.
+ */
+:root {
+  color-scheme: dark;
+
+  /* Surfaces: depth by lightness, no shadows. stage < rail < panel < raised */
+  --background: oklch(0.15 0.005 57); /* stage, input wells */
+  --foreground: oklch(0.935 0.008 57); /* 16:1 on stage */
+  --card: oklch(0.192 0.006 57); /* control panel */
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+
+  --primary: oklch(0.735 0.185 57); /* signal orange; 7.4:1 on card */
+  --primary-foreground: oklch(0.17 0.02 57); /* 7.7:1 on primary */
+  --secondary: oklch(0.245 0.007 57); /* secondary buttons */
+  --secondary-foreground: var(--foreground);
+  --muted: oklch(0.245 0.007 57); /* meter tracks, quiet fills */
+  --muted-foreground: oklch(0.7 0.01 57); /* 6.9:1 on card, 5.3:1 on accent: AA everywhere */
+  --accent: oklch(0.29 0.008 57); /* hover wash, selected segment, current nav item */
+  --accent-foreground: var(--foreground);
+  --destructive: oklch(0.7 0.17 25); /* 6.4:1 on card */
+
+  --border: oklch(0.285 0.007 57); /* structural hairlines */
+  --input: oklch(0.5 0.008 57); /* control boundaries and slider tracks; 3:1 on card (WCAG 1.4.11) */
+  --ring: var(--primary);
+
+  --sidebar: oklch(0.172 0.005 57);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /* Sharp: small radii only. */
+  --radius-xs: 2px; /* cells, swatches, switch thumb, heatmap */
+  --radius-sm: 3px; /* segment items, switch track */
+  --radius-md: 4px; /* buttons, inputs, nav items, segmented */
+  --radius-lg: 6px; /* panel, hint */
+
+  /* Atkinson Hyperlegible: glyphs engineered so 1/l/I and 0/O never get confused. */
+  --font-sans: "Atkinson Hyperlegible Next Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Atkinson Hyperlegible Mono Variable", ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+@theme {
+  /* Fixed rem type scale for app UI; every step >= 1.25. 11px is the floor for functional text. */
+  --text-label: 0.6875rem; /* 11px: section legends, stat labels, captions, hints */
+  --text-label--line-height: 1rem;
+  --text-body: 0.875rem; /* 14px: body, controls, readouts (x1.27) */
+  --text-body--line-height: 1.375rem;
+  --text-title: 1.125rem; /* 18px: panel title, wordmark (x1.29) */
+  --text-title--line-height: 1.5rem;
+
+  /* 4pt spacing scale, named by relationship. */
+  --spacing-2xs: 0.25rem; /* 4px: inside a control */
+  --spacing-xs: 0.5rem; /* 8px: label to control, chip gaps */
+  --spacing-sm: 0.75rem; /* 12px: rows inside a section, panel inset */
+  --spacing-md: 1rem; /* 16px: panel padding, nav groups */
+  --spacing-lg: 1.5rem; /* 24px: between sections */
+  --spacing-xl: 2rem; /* 32px */
+
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+    outline-color: var(--ring); /* so colour transitions never animate the focus ring in from currentColor */
+    scrollbar-width: thin;
+    scrollbar-color: var(--input) transparent;
+  }
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    margin: 0;
+    overflow: hidden;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    font-kerning: normal;
+    font-variant-numeric: tabular-nums; /* values scrub constantly: digits must not jitter */
+    -webkit-font-smoothing: antialiased;
+  }
+  /* One focus treatment for every control: solid 2px signal-orange outline, 7:1 on the panel. */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  input:focus-visible {
+    outline-offset: 1px;
+  }
+  /* No double-tap-zoom delay on controls; the focus ring, not the grey tap flash, is the feedback. */
+  a,
+  button,
+  input,
+  label {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* Short uppercase legend above a group of controls. KaTeX inside keeps its case (λ must not become Λ). */
+@utility type-eyebrow {
+  font-size: var(--text-label);
+  line-height: var(--text-label--line-height);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+  & .katex {
+    text-transform: none;
+    letter-spacing: normal;
+    font-weight: normal;
+  }
+}
+
+/* Formulas stay on one line and scroll horizontally when they overflow the panel. */
+@utility math-scroll {
+  overflow-x: auto;
+  white-space: nowrap;
+  /* KaTeX ink (∂, tall fractions) overshoots its strut; the extra leading keeps overflow:auto from clipping it. */
+  line-height: 1.875rem;
+}
+
+/* KaTeX defaults to 1.21em, sized for body copy; in the dense panel 1.1em keeps matrices compact. */
+@utility katex-compact {
+  & .katex {
+    font-size: 1.1em;
+  }
+}
+
+.matrix-brackets {
+  position: relative;
+  padding: 2px 9px;
+}
+.matrix-brackets::before,
+.matrix-brackets::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  border: 1px solid var(--muted-foreground);
+}
+.matrix-brackets::before {
+  left: 0;
+  border-right: none;
+}
+.matrix-brackets::after {
+  right: 0;
+  border-left: none;
+}
+
+/* Scene labels: a stage-coloured halo keeps them legible over grid lines and surfaces. */
+.tex-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  text-shadow:
+    0 0 3px var(--background),
+    0 0 8px var(--background);
+  user-select: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
