@@ -10,6 +10,7 @@ Interactive linear algebra → ML visualizations. React 19 + TypeScript + Vite +
 export PATH=/Users/aaron/.local/node-v26.14.0-darwin-arm64/bin:$PATH
 npm run dev        # http://localhost:5173
 npm run typecheck  # tsc -b — must pass
+npm test           # Vitest, must pass
 npm run build      # typecheck + bundle to dist/
 ```
 
@@ -21,6 +22,12 @@ npm run build      # typecheck + bundle to dist/
 - `src/components/ui/`: shadcn-style Button/Slider/Switch on Radix.
 - `src/components/Stage.tsx`, `three.tsx`: canvas + 3D primitives.
 - `src/lib/palette.ts`: scene colors (colorblind-checked). `lib/a11y.ts`: reduced-motion, media-query, route-focus helpers.
+
+## Tests
+
+- The math in `src/lib` is tested by `src/lib/*.test.ts`. When you change it, add or extend tests that check properties (`A·v = λ·v`, gradient = numerical derivative, KKT), not just example values.
+- Do not weaken, skip or delete tests to get them green. If a test itself looks wrong, stop and ask.
+- The Stop hook (`.claude/hooks/check.sh`) runs typecheck and tests before Claude finishes. It does not check the UI.
 
 ## Design rules
 
