@@ -3,8 +3,9 @@ import { Line } from '@react-three/drei'
 import { Stage } from '@/components/Stage'
 import { Arrow, Axes, Label } from '@/components/three'
 import { M, Panel, Section, SliderRow, Stat, Stats, Toggle } from '@/components/controls'
-import { add, dot, fmt, lerp, mulMV, rng, scale, to3, type Mat, type V3, type Vec } from '@/lib/math'
+import { add, dot, fmt, mulMV, rng, scale, to3, type Mat, type V3, type Vec } from '@/lib/math'
 import { C, tint } from '@/lib/palette'
+import { tweenStep } from '@/lib/tween'
 import { useReducedMotion } from '@/lib/a11y'
 
 // Hand-placed 3D "embeddings": nouns, places, verbs, adjectives and function words form loose clusters.
@@ -40,9 +41,8 @@ function useTween(target: number[], speed = 9) {
     }
     let raf = 0, last = performance.now()
     const tick = (now: number) => {
-      const a = 1 - Math.exp(((last - now) / 1000) * speed)
+      ref.current = tweenStep(ref.current, target, now - last, speed)
       last = now
-      ref.current = target.map((v, i) => lerp(ref.current[i] ?? v, v, a))
       setCur(ref.current)
       if (ref.current.some((v, i) => Math.abs(v - target[i]) > 1e-3)) raf = requestAnimationFrame(tick)
     }
