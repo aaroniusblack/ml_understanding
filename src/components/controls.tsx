@@ -151,12 +151,15 @@ export function Segmented<T extends string | number>({
   options,
   onChange,
   label,
+  vertical = false,
 }: {
   value: T
   options: readonly { value: T; label: ReactNode }[]
   onChange: (v: T) => void
   /** Accessible group name, e.g. "Kernel". */
   label: string
+  /** Stack the options (narrow spaces such as the collapsed sidebar). Arrow keys work in both directions either way. */
+  vertical?: boolean
 }) {
   const current = options.findIndex((o) => o.value === value)
   // Read the label after the change commits: switching the language renames the language switch itself.
@@ -178,7 +181,7 @@ export function Segmented<T extends string | number>({
         e.preventDefault()
         select(next)
       }}
-      className="flex overflow-hidden rounded-md border border-input bg-background"
+      className={cn('flex overflow-hidden rounded-md border border-input bg-background', vertical && 'flex-col')}
     >
       {options.map((o, i) => {
         const on = value === o.value
