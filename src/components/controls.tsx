@@ -8,9 +8,15 @@ import { Button } from './ui/button'
 import { cn } from '@/lib/utils'
 import { fmt, parseExpr, type Mat } from '@/lib/math'
 import { IDS, routeFocus, useReducedMotion } from '@/lib/a11y'
+import { useT } from '@/i18n'
 
 export const M = ({ children }: { children: string }) => <InlineMath math={children} />
 export const MB = ({ children }: { children: string }) => <BlockMath math={children} />
+
+/** Translated prose with inline math between `$…$` (the dictionary convention). */
+export function Tx({ children }: { children: string }) {
+  return children.split('$').map((s, i) => (i % 2 ? <M key={i}>{s}</M> : s))
+}
 
 const EASE = [0.25, 1, 0.5, 1] as const // ease-out-quart
 
@@ -19,6 +25,7 @@ const EASE = [0.25, 1, 0.5, 1] as const // ease-out-quart
  * Below md the panel docks as a scrollable bottom sheet under the stage (see Stage's matching split).
  */
 export function Panel({ title, formula, hint, children }: { title: string; formula?: string; hint?: string; children: ReactNode }) {
+  const t = useT()
   const heading = useRef<HTMLHeadingElement>(null)
   useEffect(() => {
     if (!routeFocus.pending) return
@@ -40,7 +47,7 @@ export function Panel({ title, formula, hint, children }: { title: string; formu
             {title}
           </h2>
           {formula && (
-            <div role="group" aria-label="Formula" className="math-scroll katex-compact text-foreground" translate="no">
+            <div role="group" aria-label={t.common.formula} className="math-scroll katex-compact text-foreground" translate="no">
               <M>{formula}</M>
             </div>
           )}
@@ -152,10 +159,13 @@ export function Segmented<T extends string | number>({
   label: string
 }) {
   const current = options.findIndex((o) => o.value === value)
+  // Read the label after the change commits: switching the language renames the language switch itself.
+  const labelRef = useRef(label)
+  labelRef.current = label
   const select = (i: number) => {
     const o = options[(i + options.length) % options.length]
     if (o.value !== value) onChange(o.value)
-    requestAnimationFrame(() => document.querySelector<HTMLElement>(`[data-segmented="${CSS.escape(label)}"] [aria-checked="true"]`)?.focus())
+    requestAnimationFrame(() => document.querySelector<HTMLElement>(`[data-segmented="${CSS.escape(labelRef.current)}"] [aria-checked="true"]`)?.focus())
   }
   return (
     <div
@@ -332,7 +342,7 @@ function Cell({ value, onChange, label, describedBy, name }: { value: number; on
 }
 
 /** "\mathbf{y} =" → "y", "A =" → "A": plain-text matrix name for accessible labels. */
-const plainLabel = (tex?: string) => tex?.replace(/\\[a-zA-Z]+\{([^}]*)\}/g, '$1').replace(/[\\{}=\s]/g, '') || 'Matrix'
+const plainLabel = (tex: string | undefined, fallback: string) => tex?.replace(/\\[a-zA-Z]+\{([^}]*)\}/g, '$1').replace(/[\\{}=\s]/g, '') || fallback
 
 export function MatrixInput({ value, onChange, label, name, cellLabel }: {
   value: Mat
@@ -344,8 +354,9 @@ export function MatrixInput({ value, onChange, label, name, cellLabel }: {
   /** Accessible name per cell; defaults to "<name> row i column j". */
   cellLabel?: (i: number, j: number) => string
 }) {
+  const t = useT()
   const cols = value[0]?.length ?? 1
-  const plain = name ?? plainLabel(label)
+  const plain = name ?? plainLabel(label, t.common.matrix)
   const hintId = useId()
   return (
     <div role="group" aria-label={plain} className="flex items-center gap-xs">
@@ -360,7 +371,7 @@ export function MatrixInput({ value, onChange, label, name, cellLabel }: {
             <Cell
               key={`${i}-${j}`}
               value={x}
-              label={cellLabel?.(i, j) ?? `${plain} row ${i + 1} column ${j + 1}`}
+              label={cellLabel?.(i, j) ?? t.common.cell(plain, i + 1, j + 1)}
               name={`${plain}-${i + 1}-${j + 1}`}
               describedBy={hintId}
               onChange={(v) => onChange(value.map((r, a) => r.map((y, b) => (a === i && b === j ? v : y))))}
@@ -369,7 +380,7 @@ export function MatrixInput({ value, onChange, label, name, cellLabel }: {
         )}
       </div>
       <span id={hintId} className="sr-only">
-        Arrow up or down adjusts by 0.1, with Shift by 1. Enter or any digit starts typing; expressions like cos(pi/4) work. Escape cancels.
+        {t.common.cellHint}
       </span>
     </div>
   )
@@ -392,7 +403,7 @@ export function Presets<T>({ items, onPick }: { items: readonly { name: string; 
  * Drag resolution 0.001, keyboard 0.01 per arrow (0.1 with Shift/PageUp). Under reduced motion Play jumps to the end
  * (or back to the start when already there) instead of animating.
  */
-export function PlayBar({ t, onChange, label = 't', name = 'Interpolation t', valueText, duration = 2 }: {
+export function PlayBar({ t, onChange, label = 't', name, valueText, duration = 2 }: {
   t: number
   onChange: (t: number) => void
   label?: string
@@ -401,6 +412,7 @@ export function PlayBar({ t, onChange, label = 't', name = 'Interpolation t', va
   valueText?: (t: number) => string
   duration?: number
 }) {
+  const tr = useT()
   const ctl = useRef<AnimationPlaybackControls | null>(null)
   const [playing, setPlaying] = useState(false)
   const reduced = useReducedMotion()
@@ -423,13 +435,13 @@ export function PlayBar({ t, onChange, label = 't', name = 'Interpolation t', va
   }
   return (
     <div className="flex items-center gap-sm">
-      <Button size="icon" variant="default" onClick={toggle} aria-label={playing ? 'Pause' : 'Play'}>
+      <Button size="icon" variant="default" onClick={toggle} aria-label={playing ? tr.common.pause : tr.common.play}>
         {playing ? <Pause /> : <Play />}
       </Button>
       <div className="flex-1">
         <SliderRow
           label={<M>{label}</M>}
-          name={name}
+          name={name ?? tr.common.interpolation}
           value={t}
           min={0}
           max={1}

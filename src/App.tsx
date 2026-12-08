@@ -1,17 +1,36 @@
 import { Suspense, useEffect, useRef, useState, type MouseEvent } from 'react'
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion'
 import { Menu, X } from 'lucide-react'
-import { MODULES } from './modules'
+import { GROUPS, MODULES } from './modules'
 import { Button } from './components/ui/button'
+import { Segmented } from './components/controls'
 import { cn } from './lib/utils'
 import { IDS, routeFocus, useIsDesktop } from './lib/a11y'
+import { useLocale, useT, type Locale } from './i18n'
 
-const GROUPS = ['Playground', 'Foundations', 'Classical ML', 'Neural Networks'] as const
 const EASE = [0.25, 1, 0.5, 1] as const // ease-out-quart
 const NAV_ID = 'module-nav'
 const fromHash = () => (MODULES.some((m) => m.id === location.hash.slice(1)) ? location.hash.slice(1) : 'sandbox')
 const focusPanel = () => document.getElementById(IDS.panelTitle)?.focus()
-const groupId = (g: string) => `nav-${g.replace(/\s+/g, '-')}`
+const groupId = (g: string) => `nav-${g}`
+
+/** EN | DE switch. The visible code is hidden from screen readers, which hear the language's own name instead. */
+function LanguageSwitch() {
+  const t = useT()
+  const { locale, setLocale } = useLocale()
+  const option = (value: Locale, code: string, name: string) => ({
+    value,
+    label: (
+      <>
+        <span aria-hidden>{code}</span>
+        <span className="sr-only" lang={value}>
+          {name}
+        </span>
+      </>
+    ),
+  })
+  return <Segmented label={t.app.language} value={locale} onChange={setLocale} options={[option('en', 'EN', 'English'), option('de', 'DE', 'Deutsch')]} />
+}
 
 function Wordmark() {
   return (
@@ -22,6 +41,7 @@ function Wordmark() {
 }
 
 export default function App() {
+  const t = useT()
   const [id, setId] = useState(fromHash)
   const [navOpen, setNavOpen] = useState(false)
   const isDesktop = useIsDesktop()
@@ -42,9 +62,10 @@ export default function App() {
     return () => removeEventListener('hashchange', on)
   }, [])
   const mod = MODULES.find((m) => m.id === id)!
+  const title = t.app.titles[mod.id]
   useEffect(() => {
-    document.title = `${mod.title} · Vector Space Lab`
-  }, [mod])
+    document.title = `${title} · ${t.app.name}`
+  }, [title, t])
 
   // Mobile drawer: focus the current page link on open, Escape closes and returns focus to the menu button.
   useEffect(() => {
@@ -72,11 +93,11 @@ export default function App() {
         onClick={skip}
         className="fixed top-sm left-sm z-50 flex h-8 -translate-y-[200%] items-center rounded-md bg-primary px-sm font-semibold text-primary-foreground focus-visible:translate-y-0"
       >
-        Skip to controls
+        {t.app.skip}
       </a>
       <div className="flex h-full max-md:flex-col">
         <header className="flex h-12 shrink-0 items-center gap-xs border-b border-sidebar-border bg-sidebar px-xs text-sidebar-foreground md:hidden">
-          <Button ref={menuButton} size="icon" variant="ghost" aria-label="Modules" aria-expanded={navOpen} aria-controls={NAV_ID} onClick={() => setNavOpen(!navOpen)}>
+          <Button ref={menuButton} size="icon" variant="ghost" aria-label={t.app.modules} aria-expanded={navOpen} aria-controls={NAV_ID} onClick={() => setNavOpen(!navOpen)}>
             {navOpen ? <X aria-hidden /> : <Menu aria-hidden />}
           </Button>
           <Wordmark />
@@ -84,7 +105,7 @@ export default function App() {
         <nav
           ref={nav}
           id={NAV_ID}
-          aria-label="Modules"
+          aria-label={t.app.modules}
           className={cn(
             'flex w-60 shrink-0 flex-col border-r border-sidebar-border bg-sidebar px-sm py-md text-sidebar-foreground',
             'max-md:fixed max-md:top-12 max-md:bottom-0 max-md:left-0 max-md:z-30 max-md:overscroll-contain max-md:transition-[translate] max-md:duration-200 max-md:ease-out-quart',
@@ -94,13 +115,13 @@ export default function App() {
         >
           <div className="mb-lg flex flex-col px-xs max-md:hidden">
             <Wordmark />
-            <div className="text-label text-muted-foreground">Linear algebra → machine learning</div>
+            <div className="text-label text-muted-foreground">{t.app.tagline}</div>
           </div>
           <div className="flex flex-1 flex-col gap-md overflow-y-auto">
             {GROUPS.map((g) => (
               <div key={g} className="flex flex-col">
                 <div id={groupId(g)} className="type-eyebrow px-xs pb-xs">
-                  {g}
+                  {t.app.groups[g]}
                 </div>
                 <ul aria-labelledby={groupId(g)} className="flex flex-col">
                   {MODULES.filter((m) => m.group === g).map((m) => (
@@ -120,7 +141,7 @@ export default function App() {
                       >
                         {m.id === id && <motion.span layoutId="nav-active" className="absolute inset-0 -z-10 rounded-md border border-sidebar-border bg-sidebar-accent" transition={{ duration: 0.25, ease: EASE }} />}
                         <m.icon aria-hidden className={cn('relative size-4 shrink-0', m.id === id && 'text-sidebar-primary')} />
-                        <span className="relative">{m.title}</span>
+                        <span className="relative">{t.app.titles[m.id]}</span>
                       </a>
                     </li>
                   ))}
@@ -128,7 +149,10 @@ export default function App() {
               </div>
             ))}
           </div>
-          <div className="px-xs pt-sm text-label text-muted-foreground">Drag to orbit · scroll to zoom · drag number cells to scrub</div>
+          <div className="flex flex-col gap-sm px-xs pt-sm">
+            <div className="text-label text-muted-foreground">{t.app.footer}</div>
+            <LanguageSwitch />
+          </div>
         </nav>
         {navOpen && drawer && <div aria-hidden className="fixed inset-x-0 top-12 bottom-0 z-20 bg-background/70" onPointerDown={() => setNavOpen(false)} />}
         <main className="relative flex-1 overflow-hidden bg-background" inert={navOpen && drawer}>
@@ -137,7 +161,7 @@ export default function App() {
               <Suspense
                 fallback={
                   <div role="status" className="grid h-full place-items-center text-muted-foreground">
-                    Loading {mod.title}…
+                    {t.app.loading(title)}
                   </div>
                 }
               >

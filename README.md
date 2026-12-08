@@ -37,3 +37,13 @@ src/
 ```
 
 Matrix cells: drag horizontally to scrub, or click to type a mathjs expression such as `cos(pi/4)`.
+
+## Languages
+
+English and German. Switch with **EN | DE** at the bottom of the sidebar, or open a link with `?lang=de`.
+The choice is saved in `localStorage`; without one, the browser language decides.
+All text lives in `src/i18n/en.ts` and `src/i18n/de.ts`. `de` has the type of `en`, so a missing German key fails the type check.
+
+**Numbers keep the decimal point in German too** (`1.50`, not `1,50`). This is deliberate: matrix cells are parsed with mathjs, which only understands `.`, and showing a comma while requiring a point for input would be confusing.
+
+The Attention module keeps its English example sentence in German, because its embeddings are hand-placed for English words.

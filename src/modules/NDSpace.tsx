@@ -6,6 +6,7 @@ import { Axes, ramp } from '@/components/three'
 import { M, Panel, Section, Segmented, SliderRow, Stat, Stats, Toggle } from '@/components/controls'
 import { fmt, rng } from '@/lib/math'
 import { prefersReducedMotion } from '@/lib/a11y'
+import { useT } from '@/i18n'
 
 type Shape = 'cube' | 'sphere'
 type Mode = 'project' | 'slice'
@@ -169,6 +170,8 @@ function NDScene({ p }: { p: Params }) {
 }
 
 export default function NDSpace({ selector }: { selector: ReactNode }) {
+  const t = useT()
+  const T = t.nd
   const [n, setN] = useState(4)
   const [shape, setShape] = useState<Shape>('cube')
   const [mode, setMode] = useState<Mode>('project')
@@ -181,50 +184,48 @@ export default function NDSpace({ selector }: { selector: ReactNode }) {
 
   return (
     <>
-      <Stage dim={3} camPos={[4.5, -5.5, 3.5]} label={`${n}-dimensional ${shape === 'cube' ? 'hypercube' : 'hypersphere'} ${mode === 'project' ? 'projected' : 'sliced'} into 3D`}>
+      <Stage dim={3} camPos={[4.5, -5.5, 3.5]} label={T.stage(n, shape === 'cube', mode === 'project')}>
         <Axes dim={3} extent={2.6} opacity={0.25} />
         <NDScene p={{ n, shape, mode, angles, slice, spin, persp }} />
       </Stage>
       <Panel
-        title="nD → 3D Projection & Slicing"
+        title={T.title}
         formula={mode === 'project' ? 'y = R(\\theta)\\,x,\\quad (y_1,y_2,y_3)\\cdot\\tfrac{D}{D-w},\\ \\ w = \\tfrac{1}{\\sqrt{n-3}}\\textstyle\\sum_{k>3} y_k' : '\\{(a,b,c): R^\\top(a,b,c,s_4,\\dots,s_n)\\in \\mathcal{S}\\}'}
-        hint="Hypercube faces are coloured by the coordinate axis they belong to"
+        hint={T.hint}
       >
-        <Section title="Space">{selector}</Section>
-        <Section title="Object">
-          <SliderRow label="Dimension n" value={n} min={4} max={MAXN} step={1} onChange={setN} format={(v) => `${v}D`} />
-          <Segmented label="Shape" value={shape} onChange={setShape} options={[{ value: 'cube', label: 'Hypercube' }, { value: 'sphere', label: 'Hypersphere' }]} />
-          <Segmented label="View" value={mode} onChange={setMode} options={[{ value: 'project', label: 'Projection' }, { value: 'slice', label: 'Slice' }]} />
+        <Section title={t.common.space}>{selector}</Section>
+        <Section title={T.object}>
+          <SliderRow label={T.dimension} value={n} min={4} max={MAXN} step={1} onChange={setN} format={(v) => `${v}D`} />
+          <Segmented label={T.shape} value={shape} onChange={setShape} options={[{ value: 'cube', label: T.hypercube }, { value: 'sphere', label: T.hypersphere }]} />
+          <Segmented label={T.view} value={mode} onChange={setMode} options={[{ value: 'project', label: T.projection }, { value: 'slice', label: T.slice }]} />
           <Stats>
             {shape === 'cube' ? (
               <>
-                <Stat label="vertices 2ⁿ">{2 ** n}</Stat>
-                <Stat label="edges n·2ⁿ⁻¹">{n * 2 ** (n - 1)}</Stat>
+                <Stat label={T.vertices}>{2 ** n}</Stat>
+                <Stat label={T.edges}>{n * 2 ** (n - 1)}</Stat>
               </>
             ) : (
-              <Stat label="slice radius √(1−Σs²)" className="col-span-2">{s2 < 1 ? fmt(Math.sqrt(1 - s2), 3) : 'empty'}</Stat>
+              <Stat label={T.radius} className="col-span-2">{s2 < 1 ? fmt(Math.sqrt(1 - s2), 3) : T.empty}</Stat>
             )}
           </Stats>
         </Section>
-        <Section title="Rotation in higher planes">
-          <Toggle label="Auto-rotate" checked={spin} onChange={setSpin} />
-          {mode === 'project' && <Toggle label="Perspective divide" checked={persp} onChange={setPersp} />}
+        <Section title={T.rotation}>
+          <Toggle label={T.autoRotate} checked={spin} onChange={setSpin} />
+          {mode === 'project' && <Toggle label={T.perspective} checked={persp} onChange={setPersp} />}
           {extra.flatMap((k) =>
             [0, 1].map((h) => {
               const i = 2 * (k - 3) + h
               const axis = 'xyz'[(k - 3 + h) % 3]
-              return <SliderRow key={i} label={<M>{`\\theta_{${axis}\\,x_{${k + 1}}}`}</M>} name={`Rotation angle in the ${axis}–x${k + 1} plane`} value={angles[i]} min={-Math.PI} max={Math.PI} onChange={(v) => setAngles(angles.map((a, j) => (j === i ? v : a)))} />
+              return <SliderRow key={i} label={<M>{`\\theta_{${axis}\\,x_{${k + 1}}}`}</M>} name={T.angle(axis, k + 1)} value={angles[i]} min={-Math.PI} max={Math.PI} onChange={(v) => setAngles(angles.map((a, j) => (j === i ? v : a)))} />
             }),
           )}
         </Section>
         {mode === 'slice' && (
-          <Section title="Slice offsets">
+          <Section title={T.offsets}>
             {extra.map((k) => (
-              <SliderRow key={k} label={<M>{`s_{${k + 1}}\\;(x_{${k + 1}} = s)`}</M>} name={`Slice offset x${k + 1}`} value={slice[k - 3]} min={-1.5} max={1.5} onChange={(v) => setSlice(slice.map((a, j) => (j === k - 3 ? v : a)))} />
+              <SliderRow key={k} label={<M>{`s_{${k + 1}}\\;(x_{${k + 1}} = s)`}</M>} name={T.offset(k + 1)} value={slice[k - 3]} min={-1.5} max={1.5} onChange={(v) => setSlice(slice.map((a, j) => (j === k - 3 ? v : a)))} />
             ))}
-            <p className="text-muted-foreground">
-              We intersect the rotated object with the 3-flat where every extra coordinate is fixed. A 4-cube sliced through its centre along a long diagonal reveals an octahedron, and other angles give other polyhedra.
-            </p>
+            <p className="text-muted-foreground">{T.explain}</p>
           </Section>
         )}
       </Panel>

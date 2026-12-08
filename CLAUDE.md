@@ -22,6 +22,7 @@ npm run build      # typecheck + bundle to dist/
 - `src/components/ui/`: shadcn-style Button/Slider/Switch on Radix.
 - `src/components/Stage.tsx`, `three.tsx`: canvas + 3D primitives.
 - `src/lib/palette.ts`: scene colors (colorblind-checked). `lib/a11y.ts`: reduced-motion, media-query, route-focus helpers.
+- `src/i18n/`: `en.ts` (source) and `de.ts` (typed as `en`), `useT()` / `useLocale()`. Every UI string, aria label and stage label comes from there; write inline math in prose as `$…$` and render it with `<Tx>`. Numbers keep the decimal point in both languages.
 
 ## Tests
 

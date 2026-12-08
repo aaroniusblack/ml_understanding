@@ -2,11 +2,12 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Line } from '@react-three/drei'
 import { Stage } from '@/components/Stage'
 import { Arrow, Axes, Label } from '@/components/three'
-import { M, Panel, Section, SliderRow, Stat, Stats, Toggle } from '@/components/controls'
+import { M, Panel, Section, SliderRow, Stat, Stats, Toggle, Tx } from '@/components/controls'
 import { add, dot, fmt, mulMV, rng, scale, to3, type Mat, type V3, type Vec } from '@/lib/math'
 import { C, tint } from '@/lib/palette'
 import { tweenStep } from '@/lib/tween'
 import { useReducedMotion } from '@/lib/a11y'
+import { useT } from '@/i18n'
 
 // Hand-placed 3D "embeddings": nouns, places, verbs, adjectives and function words form loose clusters.
 const VOCAB: Record<string, V3> = {
@@ -53,6 +54,9 @@ function useTween(target: number[], speed = 9) {
 }
 
 export default function Attention() {
+  const tr = useT()
+  const T = tr.attention
+  const q_ = tr.common.quote
   const [text, setText] = useState('the cat sat on the mat because it was tired')
   const [qi, setQi] = useState(7)
   const [theta, setTheta] = useState(0)
@@ -85,7 +89,7 @@ export default function Attention() {
   return (
     <>
       {n > 0 && (
-        <Stage dim={3} camPos={[5, -6.5, 4]} label={`3D embeddings of ${n} tokens; query “${tokens[q]}” with lines weighted by attention, and its output z`}>
+        <Stage dim={3} camPos={[5, -6.5, 4]} label={T.stage(n, tokens[q])}>
           <Axes dim={3} extent={2.6} opacity={0.18} />
           {E.map((e, j) => {
             const wj = w[j] ?? 0
@@ -111,13 +115,14 @@ export default function Attention() {
           <Arrow to={to3(z)} color={C.green} width={4} label={<M>{'\\mathbf{z}=\\sum_j \\alpha_j\\mathbf{v}_j'}</M>} />
         </Stage>
       )}
-      <Panel title="Sequence Models: Attention" formula="\operatorname{Attn}(Q,K,V) = \operatorname{softmax}\!\Big(\frac{QK^\top}{\sqrt{d}\,\tau}\Big)V" hint="Click a token sphere (or a heatmap row) to make it the query">
-        <Section title="Sequence">
+      <Panel title={T.title} formula="\operatorname{Attn}(Q,K,V) = \operatorname{softmax}\!\Big(\frac{QK^\top}{\sqrt{d}\,\tau}\Big)V" hint={T.hint}>
+        <Section title={T.sequence}>
           <input
             value={text}
             onChange={(e) => setText(e.target.value)}
             name="sentence"
-            aria-label="Input sentence"
+            aria-label={T.sentence}
+            lang="en"
             aria-describedby={n ? undefined : 'sentence-empty'}
             autoComplete="off"
             autoCapitalize="off"
@@ -127,7 +132,7 @@ export default function Attention() {
           />
           {!n && (
             <p id="sentence-empty" className="text-muted-foreground">
-              Type at least one word to see its attention pattern.
+              {T.empty}
             </p>
           )}
           <div className="flex flex-wrap gap-2xs">
@@ -147,20 +152,20 @@ export default function Attention() {
         </Section>
         {n > 0 && (
           <>
-            <Section title="Projections & scaling">
-              <SliderRow label={<>rotate <M>{'W_Q'}</M> (θ)</>} name="Query rotation θ" value={theta} min={-Math.PI} max={Math.PI} onChange={setTheta} format={(v) => `${((v * 180) / Math.PI).toFixed(0)}°`} />
-              <SliderRow label={<>temperature <M>{'\\tau'}</M></>} name="Temperature τ" value={temp} min={0.15} max={3} onChange={setTemp} />
-              <Toggle label="Positional encoding" checked={pe} onChange={setPe} />
-              <Toggle label="Causal mask (decoder)" checked={causal} onChange={setCausal} />
+            <Section title={T.projections}>
+              <SliderRow label={<Tx>{T.rotate}</Tx>} name={T.rotateName} value={theta} min={-Math.PI} max={Math.PI} onChange={setTheta} format={(v) => `${((v * 180) / Math.PI).toFixed(0)}°`} />
+              <SliderRow label={<Tx>{T.temperature}</Tx>} name={T.temperatureName} value={temp} min={0.15} max={3} onChange={setTemp} />
+              <Toggle label={T.positional} checked={pe} onChange={setPe} />
+              <Toggle label={T.causal} checked={causal} onChange={setCausal} />
               <Stats>
-                <Stat label="query">“{tokens[q]}”</Stat>
-                <Stat label="entropy H(α)">{fmt(-A[q].reduce((s, a) => s + (a > 0 ? a * Math.log2(a) : 0), 0))} bits</Stat>
+                <Stat label={T.query}>{q_(tokens[q])}</Stat>
+                <Stat label={T.entropy}>{fmt(-A[q].reduce((s, a) => s + (a > 0 ? a * Math.log2(a) : 0), 0))} {T.bits}</Stat>
               </Stats>
             </Section>
-            <Section title={<>Attention matrix <M>{'A = \\operatorname{softmax}(QK^\\top/\\sqrt{d})'}</M></>}>
+            <Section title={<Tx>{T.matrix}</Tx>}>
               {/* Mouse shortcut only: rows repeat the token buttons above, so cells stay out of the tab order and the summary speaks for the grid. */}
               <p className="sr-only">
-                {`Query “${tokens[q]}” attends most to ${top.map((x) => `“${x.t}” ${(x.a * 100).toFixed(0)}%`).join(', ')}.`}
+                {T.summary(q_(tokens[q]), top.map((x) => `${q_(x.t)} ${(x.a * 100).toFixed(0)}%`).join(', '))}
               </p>
               <div aria-hidden className="mx-auto grid w-full max-w-[250px] gap-px" style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}>
                 {A.flatMap((row, i) =>
@@ -178,7 +183,7 @@ export default function Attention() {
                 )}
               </div>
               <p className="text-muted-foreground">
-                Each row is a probability distribution. The query “it” scores highest against nearby noun embeddings, so its output <M>{'\\mathbf{z}'}</M> moves toward “cat”. Lower τ sharpens the softmax, and rotating <M>{'W_Q'}</M> changes what each token looks for.
+                <Tx>{T.explain}</Tx>
               </p>
             </Section>
           </>

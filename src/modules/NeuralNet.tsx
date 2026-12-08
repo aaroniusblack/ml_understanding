@@ -4,13 +4,14 @@ import { useFrame } from '@react-three/fiber'
 import { Pause, Play, RotateCcw } from 'lucide-react'
 import { Stage } from '@/components/Stage'
 import { Axes } from '@/components/three'
-import { M, Panel, PlayBar, Section, Segmented, SliderRow, Stat, Stats } from '@/components/controls'
+import { Panel, PlayBar, Section, Segmented, SliderRow, Stat, Stats, Tx } from '@/components/controls'
 import { Button } from '@/components/ui/button'
 import { makeDataset, type DatasetName } from '@/lib/data'
 import { createMLP, forward, trainStep, type MLP } from '@/lib/mlp'
 import { isoLines } from '@/lib/contour'
 import { C } from '@/lib/palette'
 import { prefersReducedMotion } from '@/lib/a11y'
+import { useT } from '@/i18n'
 
 const R = 3.2 // input range
 const G = 36 // sheet resolution
@@ -135,6 +136,8 @@ function NNScene({ net, data, t, playing, lr, onStats }: { net: RefObject<MLP>; 
 }
 
 export default function NeuralNet() {
+  const tr = useT()
+  const T = tr.nn
   const [ds, setDs] = useState<DatasetName>('circles')
   const [arch, setArch] = useState<Arch>('2-3-1')
   const [seed, setSeed] = useState(1)
@@ -153,31 +156,31 @@ export default function NeuralNet() {
 
   return (
     <>
-      <Stage dim={3} camPos={[6, -8.5, 6.5]} label="3D view: the input plane, coloured by prediction, morphing into the last hidden layer's space">
+      <Stage dim={3} camPos={[6, -8.5, 6.5]} label={T.stage}>
         <Axes dim={3} extent={2.6} opacity={0.2} />
         <NNScene net={net} data={data} t={t} playing={playing} lr={10 ** lr} onStats={setStats} />
       </Stage>
-      <Panel title="How Hidden Layers Warp Space" formula="\mathbf{h} = \tanh(W\mathbf{x}+\mathbf{b}) \in (-1,1)^3,\qquad \hat{y} = \sigma(\mathbf{w}^\top\mathbf{h} + b_{\text{out}})" hint="Scrub t to morph the input plane into the last hidden layer's 3D space">
-        <Section title="Task">
-          <Segmented label="Dataset" value={ds} onChange={setDs} options={(['circles', 'moons', 'xor', 'spiral'] as const).map((d) => ({ value: d, label: d }))} />
-          <Segmented label="Architecture" value={arch} onChange={setArch} options={[{ value: '2-3-1', label: '2 → 3 → 1' }, { value: '2-8-3-1', label: '2 → 8 → 3 → 1' }]} />
+      <Panel title={T.title} formula="\mathbf{h} = \tanh(W\mathbf{x}+\mathbf{b}) \in (-1,1)^3,\qquad \hat{y} = \sigma(\mathbf{w}^\top\mathbf{h} + b_{\text{out}})" hint={T.hint}>
+        <Section title={T.task}>
+          <Segmented label={tr.common.dataset} value={ds} onChange={setDs} options={(['circles', 'moons', 'xor', 'spiral'] as const).map((d) => ({ value: d, label: tr.common.datasets[d] }))} />
+          <Segmented label={T.architecture} value={arch} onChange={setArch} options={[{ value: '2-3-1', label: '2 → 3 → 1' }, { value: '2-8-3-1', label: '2 → 8 → 3 → 1' }]} />
         </Section>
-        <Section title="Training (full-batch Adam)">
+        <Section title={T.training}>
           <div className="flex gap-xs">
-            <Button variant="default" onClick={() => setPlaying(!playing)}>{playing ? <Pause /> : <Play />}{playing ? 'Pause' : 'Train'}</Button>
-            <Button onClick={() => setSeed(seed + 1)}><RotateCcw />Re-initialize</Button>
+            <Button variant="default" onClick={() => setPlaying(!playing)}>{playing ? <Pause /> : <Play />}{playing ? tr.common.pause : T.train}</Button>
+            <Button onClick={() => setSeed(seed + 1)}><RotateCcw />{T.reinit}</Button>
           </div>
-          <SliderRow label={<>learning rate <M>{'\\eta'}</M></>} name="Learning rate η" value={lr} min={-3} max={-0.5} onChange={setLr} format={(v) => (10 ** v).toPrecision(2)} />
+          <SliderRow label={<Tx>{tr.common.learningRate}</Tx>} name={tr.common.learningRateName} value={lr} min={-3} max={-0.5} onChange={setLr} format={(v) => (10 ** v).toPrecision(2)} />
           <Stats cols={3}>
-            <Stat label="step">{stats.epoch}</Stat>
-            <Stat label="BCE loss">{Number.isFinite(stats.loss) ? stats.loss.toFixed(3) : '—'}</Stat>
-            <Stat label="accuracy">{(stats.acc * 100).toFixed(0)}%</Stat>
+            <Stat label={T.step}>{stats.epoch}</Stat>
+            <Stat label={T.loss}>{Number.isFinite(stats.loss) ? stats.loss.toFixed(3) : '—'}</Stat>
+            <Stat label={T.accuracy}>{(stats.acc * 100).toFixed(0)}%</Stat>
           </Stats>
         </Section>
-        <Section title="Input space → hidden space">
-          <PlayBar t={t} onChange={setT} label="t" name="Morph t, input to hidden space" duration={2.5} />
+        <Section title={T.morph}>
+          <PlayBar t={t} onChange={setT} label="t" name={T.morphName} duration={2.5} />
           <p className="text-muted-foreground">
-            At <M>{'t=0'}</M> you see the input plane, coloured by the prediction, with the curved decision boundary in gold. At <M>{'t=1'}</M> every point sits at its hidden activation <M>{'\\mathbf{h}(\\mathbf{x})'}</M>. The sheet is folded and stretched until the classes can be split by a flat plane, because the output layer is only linear.
+            <Tx>{T.explain}</Tx>
           </p>
         </Section>
       </Panel>

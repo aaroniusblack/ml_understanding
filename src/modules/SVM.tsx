@@ -4,13 +4,14 @@ import { Line } from '@react-three/drei'
 import { Eraser, Plus, Shuffle } from 'lucide-react'
 import { Stage } from '@/components/Stage'
 import { Arrow, Dots, PointerPlane, Segs, Surface } from '@/components/three'
-import { M, MatrixInput, Panel, PlayBar, Section, Segmented, SliderRow, Stat, Stats, Swatch } from '@/components/controls'
+import { M, MatrixInput, Panel, PlayBar, Section, Segmented, SliderRow, Stat, Stats, Swatch, Tx } from '@/components/controls'
 import { Button } from '@/components/ui/button'
 import { makeDataset, type DatasetName, type P2 } from '@/lib/data'
 import { isoLines, sampleGrid } from '@/lib/contour'
 import { linear, rbf, trainSVM } from '@/lib/svm'
 import { fmt, norm, type V3 } from '@/lib/math'
 import { C } from '@/lib/palette'
+import { useT } from '@/i18n'
 
 const E = 4.5
 const LIFT = 0.35
@@ -52,6 +53,8 @@ function DecisionField({ f }: { f: (x: number[]) => number }) {
 }
 
 function MarginView({ modeSwitch }: { modeSwitch: ReactNode }) {
+  const t = useT()
+  const T = t.svm
   const [ds, setDs] = useState<DatasetName>('blobs')
   const [pts, setPts] = useState(() => makeDataset('blobs', 50, 0.1, 3))
   const [kernel, setKernel] = useState<'linear' | 'rbf'>('linear')
@@ -72,13 +75,13 @@ function MarginView({ modeSwitch }: { modeSwitch: ReactNode }) {
   const addPoint = (x: number, y: number) => {
     const p: P2 = [Math.max(-E, Math.min(E, x)), Math.max(-E, Math.min(E, y))]
     setPts({ X: [...pts.X, p], y: [...pts.y, addCls] })
-    setAdded(`Added point (${fmt(p[0])}, ${fmt(p[1])}) to class ${addCls > 0 ? '+1' : '−1'}. ${pts.X.length + 1} points.`)
+    setAdded(T.added(fmt(p[0]), fmt(p[1]), addCls > 0 ? '+1' : '−1', pts.X.length + 1))
   }
   const load = (d: DatasetName) => (setDs(d), setPts(makeDataset(d, d === 'blobs' ? 50 : 80, d === 'blobs' ? 0.1 : 0.15, Math.floor(Math.random() * 1e5))))
 
   return (
     <>
-      <Stage dim={2} extent={4.6} pan={false} label={`2D training data, ${pts.X.length} points, with the SVM decision boundary, margins and support vectors`}>
+      <Stage dim={2} extent={4.6} pan={false} label={T.stage(pts.X.length)}>
         <DecisionField f={model.f} />
         <Segs data={iso[1]} color={C.white} width={2.5} />
         <Segs data={iso[0]} color={C.neg} width={1.5} dashed opacity={0.8} />
@@ -88,35 +91,35 @@ function MarginView({ modeSwitch }: { modeSwitch: ReactNode }) {
         {kernel === 'linear' && wn > 1e-6 && Math.hypot(...p0) < E && <Arrow from={[p0[0], p0[1], 0.02]} to={[p0[0] + model.w[0] / wn, p0[1] + model.w[1] / wn, 0.02]} color={C.amber} width={3} label={<M>{'\\mathbf{w}'}</M>} />}
         <PointerPlane onDown={(p) => addPoint(p.x, p.y)} />
       </Stage>
-      <Panel title="Support Vector Machines" formula="\min_{\mathbf{w},b}\ \tfrac12\|\mathbf{w}\|^2 + C\sum_i\xi_i\ \ \text{s.t.}\ \ y_i(\mathbf{w}^\top\mathbf{x}_i+b)\ge 1-\xi_i" hint="Click to add points of the selected class. Gold rings mark support vectors.">
-        <Section title="Mode">{modeSwitch}</Section>
-        <Section title="Data" aside={<div className="flex gap-2xs"><Button size="sm" variant="ghost" onClick={() => load(ds)}><Shuffle />New</Button><Button size="sm" variant="ghost" onClick={() => setPts({ X: [], y: [] })}><Eraser />Clear</Button></div>}>
-          <Segmented label="Dataset" value={ds} onChange={load} options={(['blobs', 'moons', 'circles', 'xor'] as const).map((d) => ({ value: d, label: d }))} />
-          <Segmented label="Class of new points" value={addCls} onChange={setAddCls} options={[{ value: 1, label: <><Swatch color={C.pos} />add class +1</> }, { value: -1, label: <><Swatch color={C.neg} />add class −1</> }]} />
+      <Panel title={t.app.titles.svm} formula={T.formula} hint={T.hint}>
+        <Section title={t.common.mode}>{modeSwitch}</Section>
+        <Section title={t.common.data} aside={<div className="flex gap-2xs"><Button size="sm" variant="ghost" onClick={() => load(ds)}><Shuffle />{t.common.new}</Button><Button size="sm" variant="ghost" onClick={() => setPts({ X: [], y: [] })}><Eraser />{t.common.clear}</Button></div>}>
+          <Segmented label={t.common.dataset} value={ds} onChange={load} options={(['blobs', 'moons', 'circles', 'xor'] as const).map((d) => ({ value: d, label: t.common.datasets[d] }))} />
+          <Segmented label={T.newClass} value={addCls} onChange={setAddCls} options={[{ value: 1, label: <><Swatch color={C.pos} />{T.addClass('+1')}</> }, { value: -1, label: <><Swatch color={C.neg} />{T.addClass('−1')}</> }]} />
           <div className="flex items-center gap-xs">
             <div className="min-w-0 flex-1">
-              <MatrixInput label="\mathbf{x} =" name="New point" value={[newPt]} onChange={([[x, y]]) => setNewPt([x, y])} cellLabel={(_, j) => `New point ${j ? 'y' : 'x'}`} />
+              <MatrixInput label="\mathbf{x} =" name={T.newPoint} value={[newPt]} onChange={([[x, y]]) => setNewPt([x, y])} cellLabel={(_, j) => T.newPointCell(j ? 'y' : 'x')} />
             </div>
             <Button size="sm" onClick={() => addPoint(...newPt)}>
               <Plus />
-              Add point
+              {T.addPoint}
             </Button>
           </div>
           <span role="status" className="sr-only">
             {added}
           </span>
         </Section>
-        <Section title="Model">
-          <Segmented label="Kernel" value={kernel} onChange={setKernel} options={[{ value: 'linear', label: 'Linear' }, { value: 'rbf', label: 'RBF kernel' }]} />
-          <SliderRow label={<>soft-margin <M>{'C'}</M></>} name="Soft-margin C" value={logC} min={-1.5} max={2} onChange={setLogC} format={(v) => (10 ** v).toPrecision(2)} />
-          {kernel === 'rbf' && <SliderRow label={<M>{'\\gamma\\ \\ (K=e^{-\\gamma\\|\\mathbf{x}-\\mathbf{x}\'\\|^2})'}</M>} name="RBF kernel γ" value={gamma} min={0.05} max={3} onChange={setGamma} />}
+        <Section title={T.model}>
+          <Segmented label={T.kernel} value={kernel} onChange={setKernel} options={[{ value: 'linear', label: T.linear }, { value: 'rbf', label: T.rbf }]} />
+          <SliderRow label={<Tx>{T.softMargin}</Tx>} name={T.softMarginName} value={logC} min={-1.5} max={2} onChange={setLogC} format={(v) => (10 ** v).toPrecision(2)} />
+          {kernel === 'rbf' && <SliderRow label={<M>{'\\gamma\\ \\ (K=e^{-\\gamma\\|\\mathbf{x}-\\mathbf{x}\'\\|^2})'}</M>} name={T.gammaName} value={gamma} min={0.05} max={3} onChange={setGamma} />}
           <Stats cols={3}>
-            <Stat label="support vecs">{model.sv.length}</Stat>
-            <Stat label="train acc.">{(acc * 100).toFixed(0)}%</Stat>
-            <Stat label="margin 2/‖w‖">{kernel === 'linear' && wn > 1e-6 ? fmt(2 / wn) : '—'}</Stat>
+            <Stat label={T.supportVecs}>{model.sv.length}</Stat>
+            <Stat label={T.trainAcc}>{(acc * 100).toFixed(0)}%</Stat>
+            <Stat label={T.margin}>{kernel === 'linear' && wn > 1e-6 ? fmt(2 / wn) : '—'}</Stat>
           </Stats>
           <p className="text-muted-foreground">
-            Only the support vectors (<M>{'\\alpha_i > 0'}</M>) define the boundary <M>{'f(\\mathbf{x}) = \\sum_i \\alpha_i y_i K(\\mathbf{x}_i,\\mathbf{x}) + b'}</M>. Lower C allows margin violations in exchange for a wider margin.
+            <Tx>{T.explain}</Tx>
           </p>
         </Section>
       </Panel>
@@ -125,6 +128,8 @@ function MarginView({ modeSwitch }: { modeSwitch: ReactNode }) {
 }
 
 function KernelView({ modeSwitch }: { modeSwitch: ReactNode }) {
+  const tr = useT()
+  const T = tr.svm
   const [t, setT] = useState(0)
   const [logC, setLogC] = useState(1)
   const [seed, setSeed] = useState(5)
@@ -148,7 +153,7 @@ function KernelView({ modeSwitch }: { modeSwitch: ReactNode }) {
 
   return (
     <>
-      <Stage dim={3} camPos={[7, -9, 6]} target={[0, 0, 0.8]} label="3D feature space: ring data lifted by φ onto a paraboloid, separated by a plane">
+      <Stage dim={3} camPos={[7, -9, 6]} target={[0, 0, 0.8]} label={T.kernelStage}>
         <Surface f={(x, y) => t * LIFT * (x * x + y * y) - 0.02} range={3.2} seg={48} opacity={0.12} wire={false} />
         <Dots pts={lifted} colors={data.y.map(cls)} r={0.08} />
         {model.sv.map((i) => (
@@ -165,27 +170,27 @@ function KernelView({ modeSwitch }: { modeSwitch: ReactNode }) {
           </group>
         )}
       </Stage>
-      <Panel title="The Kernel Trick" formula="\varphi(x_1,x_2) = (x_1,\,x_2,\,x_1^2+x_2^2),\quad K(\mathbf{x},\mathbf{x}') = \mathbf{x}^\top\mathbf{x}' + \|\mathbf{x}\|^2\|\mathbf{x}'\|^2" hint="Lift the points: a flat plane in 3D becomes a circle in 2D">
-        <Section title="Mode">{modeSwitch}</Section>
-        <Section title="Lift into feature space" aside={<Button size="sm" variant="ghost" onClick={() => setSeed(seed + 1)}><Shuffle />New</Button>}>
-          <PlayBar t={t} onChange={setT} label="\mathbf{x}\to\varphi(\mathbf{x})" name="Lift progress, x to φ(x)" duration={2.5} />
-          <SliderRow label={<>soft-margin <M>{'C'}</M></>} name="Soft-margin C" value={logC} min={-1} max={2} onChange={setLogC} format={(v) => (10 ** v).toPrecision(2)} />
+      <Panel title={T.kernelTitle} formula="\varphi(x_1,x_2) = (x_1,\,x_2,\,x_1^2+x_2^2),\quad K(\mathbf{x},\mathbf{x}') = \mathbf{x}^\top\mathbf{x}' + \|\mathbf{x}\|^2\|\mathbf{x}'\|^2" hint={T.kernelHint}>
+        <Section title={tr.common.mode}>{modeSwitch}</Section>
+        <Section title={T.lift} aside={<Button size="sm" variant="ghost" onClick={() => setSeed(seed + 1)}><Shuffle />{tr.common.new}</Button>}>
+          <PlayBar t={t} onChange={setT} label="\mathbf{x}\to\varphi(\mathbf{x})" name={T.liftName} duration={2.5} />
+          <SliderRow label={<Tx>{T.softMargin}</Tx>} name={T.softMarginName} value={logC} min={-1} max={2} onChange={setLogC} format={(v) => (10 ** v).toPrecision(2)} />
         </Section>
-        <Section title="Linear SVM in ℝ³">
+        <Section title={T.linear3}>
           <div className="math-scroll">
             <M>{`\\mathbf{w} = (${model.w.map((v) => fmt(v)).join(', ')}),\\; b = ${fmt(model.b)}`}</M>
           </div>
           {ok && (
             <div className="math-scroll">
-              <M>{`\\text{2D boundary: } (x_1-${fmt(cx)})^2 + (x_2-${fmt(cy)})^2 = ${fmt(Math.sqrt(r2))}^2`}</M>
+              <M>{`\\text{${T.boundary2d}} (x_1-${fmt(cx)})^2 + (x_2-${fmt(cy)})^2 = ${fmt(Math.sqrt(r2))}^2`}</M>
             </div>
           )}
           <Stats>
-            <Stat label="support vecs">{model.sv.length}</Stat>
-            <Stat label="train acc.">{((data.y.filter((l, i) => Math.sign(model.f(phi(data.X[i]))) === l).length / data.y.length) * 100).toFixed(0)}%</Stat>
+            <Stat label={T.supportVecs}>{model.sv.length}</Stat>
+            <Stat label={T.trainAcc}>{((data.y.filter((l, i) => Math.sign(model.f(phi(data.X[i]))) === l).length / data.y.length) * 100).toFixed(0)}%</Stat>
           </Stats>
           <p className="text-muted-foreground">
-            No straight line separates the rings in 2D. After lifting with φ, a plane does. The SVM only needs the inner products <M>{'K(\\mathbf{x},\\mathbf{x}\')'}</M>, so φ never has to be computed explicitly. This is the kernel trick.
+            <Tx>{T.kernelExplain}</Tx>
           </p>
         </Section>
       </Panel>
@@ -194,7 +199,8 @@ function KernelView({ modeSwitch }: { modeSwitch: ReactNode }) {
 }
 
 export default function SVM() {
+  const t = useT()
   const [mode, setMode] = useState<'margin' | 'kernel'>('margin')
-  const modeSwitch = <Segmented label="Mode" value={mode} onChange={setMode} options={[{ value: 'margin', label: 'Max-margin (2D)' }, { value: 'kernel', label: 'Kernel lift (3D)' }]} />
+  const modeSwitch = <Segmented label={t.common.mode} value={mode} onChange={setMode} options={[{ value: 'margin', label: t.svm.modes.margin }, { value: 'kernel', label: t.svm.modes.kernel }]} />
   return mode === 'margin' ? <MarginView modeSwitch={modeSwitch} /> : <KernelView modeSwitch={modeSwitch} />
 }

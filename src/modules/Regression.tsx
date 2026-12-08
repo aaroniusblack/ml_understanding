@@ -4,10 +4,11 @@ import { Matrix, QrDecomposition, inverse } from 'ml-matrix'
 import { CircleAlert } from 'lucide-react'
 import { Stage } from '@/components/Stage'
 import { Arrow, Axes, Label, PlaneQuad } from '@/components/three'
-import { M, MatrixInput, Panel, PlayBar, Section, Stat, Stats, Toggle } from '@/components/controls'
+import { M, MatrixInput, Panel, PlayBar, Section, Stat, Stats, Toggle, Tx } from '@/components/controls'
 import { Button } from '@/components/ui/button'
 import { add, det, fmt, lerpV, norm, normalize, rng, scale, sub, texMat, texVec, to3, type Mat, type V3 } from '@/lib/math'
 import { C } from '@/lib/palette'
+import { useT } from '@/i18n'
 
 function solveOLS(X: Mat, y: number[]) {
   const Xm = new Matrix(X)
@@ -23,6 +24,7 @@ function solveOLS(X: Mat, y: number[]) {
 
 /** Data-space view: the same fit as a line through (xᵢ, yᵢ). */
 function DataPlot({ X, y, beta }: { X: Mat; y: number[]; beta: number[] }) {
+  const t = useT()
   const xs = X.map((r) => r[1])
   const intercept = X.every((r) => Math.abs(r[0] - 1) < 1e-9)
   const lo = Math.min(...xs, 0) - 0.5, hi = Math.max(...xs, 0) + 0.5
@@ -32,7 +34,7 @@ function DataPlot({ X, y, beta }: { X: Mat; y: number[]; beta: number[] }) {
   const py = (v: number) => Hh - ((v - ylo) / (yhi - ylo)) * Hh
   const fit = (x: number) => (intercept ? beta[0] + beta[1] * x : beta[1] * x)
   return (
-    <svg viewBox={`0 0 ${W} ${Hh}`} role="img" aria-label={`Data space: ${xs.length} observations, fitted line and vertical residuals`} className="w-full border-y border-border">
+    <svg viewBox={`0 0 ${W} ${Hh}`} role="img" aria-label={t.regression.plot(xs.length)} className="w-full border-y border-border">
       <line x1={0} x2={W} y1={py(0)} y2={py(0)} className="stroke-input" />
       <line x1={px(0)} x2={px(0)} y1={0} y2={Hh} className="stroke-input" />
       {intercept && <line x1={px(lo)} x2={px(hi)} y1={py(fit(lo))} y2={py(fit(hi))} stroke={C.green} strokeWidth={2} />}
@@ -47,9 +49,11 @@ function DataPlot({ X, y, beta }: { X: Mat; y: number[]; beta: number[] }) {
 }
 
 export default function Regression() {
+  const t = useT()
+  const T = t.regression
   const [X, setX] = useState<Mat>([[1, -1], [1, 0.5], [1, 2]])
   const [Y, setY] = useState<Mat>([[0.4], [2.2], [1.6]])
-  const [t, setT] = useState(1)
+  const [tt, setT] = useState(1)
   const [combo, setCombo] = useState(true)
   const y = Y.map((r) => r[0])
   const sol = useMemo(() => solveOLS(X, Y.map((r) => r[0])), [X, Y])
@@ -64,7 +68,7 @@ export default function Regression() {
 
   let scene = null
   if (sol) {
-    const p = lerpV(y, sol.yhat, t)
+    const p = lerpV(y, sol.yhat, tt)
     const b1x1 = scale(x1, sol.beta[0])
     const eDir = normalize(sol.e), inDir = normalize(scale(sol.yhat, -1))
     const k = Math.min(0.25, norm(sol.e) / 2)
@@ -83,7 +87,7 @@ export default function Regression() {
         <Arrow to={to3(sol.yhat)} color={C.green} width={4} label={<M>{'\\hat{\\mathbf{y}}'}</M>} />
         <Arrow from={to3(sol.yhat)} to={to3(y)} color={C.neg} width={2.5} dashed head={0.15} label={<M>{'\\mathbf{e}'}</M>} />
         {norm(sol.e) > 0.05 && <Line points={corner} color={C.white} lineWidth={1.5} />}
-        {t > 0 && t < 1 && <Arrow to={to3(p)} color={C.white} width={2} opacity={0.8} />}
+        {tt > 0 && tt < 1 && <Arrow to={to3(p)} color={C.white} width={2} opacity={0.8} />}
         {combo && (
           <>
             <Arrow to={to3(b1x1)} color={C.pos} width={2} dashed opacity={0.8} head={0.15} label={<M>{`${fmt(sol.beta[0])}\\,\\mathbf{x}_1`}</M>} />
@@ -96,27 +100,27 @@ export default function Regression() {
 
   return (
     <>
-      <Stage dim={3} camPos={[-5.2, -5, 6.6]} target={[0.5, 0.5, 0.8]} label="3D observation space: y, its projection ŷ onto the column space of X, and the residual e">
+      <Stage dim={3} camPos={[-5.2, -5, 6.6]} target={[0.5, 0.5, 0.8]} label={T.stage}>
         <Axes dim={3} extent={3.5} opacity={0.35} />
-        {(['obs 1', 'obs 2', 'obs 3'] as const).map((l, i) => (
-          <Label key={l} position={[i === 0 ? 3.8 : 0, i === 1 ? 3.8 : 0, i === 2 ? 3.8 : 0] as V3} color={C.guide}>{l}</Label>
+        {[0, 1, 2].map((i) => (
+          <Label key={i} position={[i === 0 ? 3.8 : 0, i === 1 ? 3.8 : 0, i === 2 ? 3.8 : 0] as V3} color={C.guide}>{T.obs(i + 1)}</Label>
         ))}
         {scene}
       </Stage>
-      <Panel title="Least Squares as Projection" formula="\hat{\mathbf{y}} = X(X^\top X)^{-1}X^\top\mathbf{y},\quad X^\top\mathbf{e} = \mathbf{0}" hint="Each axis is one observation, so y ∈ ℝ³. X spans a plane, and ŷ is the closest point on that plane to y.">
-        <Section title="Design matrix & targets" aside={<Button size="sm" variant="ghost" onClick={randomize}>Randomize</Button>}>
+      <Panel title={T.title} formula="\hat{\mathbf{y}} = X(X^\top X)^{-1}X^\top\mathbf{y},\quad X^\top\mathbf{e} = \mathbf{0}" hint={T.hint}>
+        <Section title={T.design} aside={<Button size="sm" variant="ghost" onClick={randomize}>{T.randomize}</Button>}>
           <div className="flex gap-sm">
-            <div className="flex-[2]"><MatrixInput label="X =" value={X} onChange={setX} cellLabel={(i, j) => `X observation ${i + 1} column ${j + 1}`} /></div>
-            <div className="flex-1"><MatrixInput label="\mathbf{y} =" value={Y} onChange={setY} cellLabel={(i) => `y observation ${i + 1}`} /></div>
+            <div className="flex-[2]"><MatrixInput label="X =" value={X} onChange={setX} cellLabel={(i, j) => T.xCell(i + 1, j + 1)} /></div>
+            <div className="flex-1"><MatrixInput label="\mathbf{y} =" value={Y} onChange={setY} cellLabel={(i) => T.yCell(i + 1)} /></div>
           </div>
         </Section>
         {sol ? (
           <>
-            <Section title={<>Project <M>{'\\mathbf{y}'}</M> onto the column space</>}>
-              <PlayBar t={t} onChange={setT} label="\mathbf{y}\to\hat{\mathbf{y}}" name="Projection progress, y to ŷ" />
-              <Toggle label={<>Show <M>{'\\hat{\\mathbf{y}} = \\beta_1\\mathbf{x}_1 + \\beta_2\\mathbf{x}_2'}</M></>} checked={combo} onChange={setCombo} />
+            <Section title={<Tx>{T.project}</Tx>}>
+              <PlayBar t={tt} onChange={setT} label="\mathbf{y}\to\hat{\mathbf{y}}" name={T.progress} />
+              <Toggle label={<Tx>{T.show}</Tx>} checked={combo} onChange={setCombo} />
             </Section>
-            <Section title="Solution">
+            <Section title={T.solution}>
               <div className="math-scroll flex flex-wrap gap-sm">
                 <M>{`\\boldsymbol\\beta = ${texVec(sol.beta)}`}</M>
                 <M>{`\\hat{\\mathbf{y}} = ${texVec(sol.yhat)}`}</M>
@@ -130,15 +134,15 @@ export default function Regression() {
                 <M>{`X^\\top X = ${texMat(new Matrix(X).transpose().mmul(new Matrix(X)).to2DArray())}`}</M>
               </div>
             </Section>
-            <Section title="Same fit in data space">
+            <Section title={T.dataSpace}>
               <DataPlot X={X} y={y} beta={sol.beta} />
-              <p className="text-muted-foreground">The vertical residuals on the left are the components of the single vector e on the right, which is orthogonal to the plane.</p>
+              <p className="text-muted-foreground">{T.explain}</p>
             </Section>
           </>
         ) : (
           <p role="alert" className="flex gap-xs text-destructive">
             <CircleAlert className="mt-[3px] size-4 shrink-0" />
-            The columns of X are linearly dependent, so XᵀX is singular and β is not unique.
+            {T.singular}
           </p>
         )}
       </Panel>

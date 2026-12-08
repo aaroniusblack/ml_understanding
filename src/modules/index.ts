@@ -1,25 +1,31 @@
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react'
 import { Box, Scaling, Crosshair, Mountain, TrendingDown, ChartLine, Orbit, Split, Shapes, BrainCircuit, Layers, Sparkles, type LucideIcon } from 'lucide-react'
+import type { Dict } from '@/i18n/en'
+
+/** Titles and group names live in the i18n dictionary (`app.titles`, `app.groups`). */
+export type ModuleId = keyof Dict['app']['titles']
+export type GroupId = keyof Dict['app']['groups']
 
 export interface ModuleDef {
-  id: string
-  title: string
-  group: 'Playground' | 'Foundations' | 'Classical ML' | 'Neural Networks'
+  id: ModuleId
+  group: GroupId
   icon: LucideIcon
   Component: LazyExoticComponent<ComponentType>
 }
 
+export const GROUPS: GroupId[] = ['playground', 'foundations', 'classical', 'neural']
+
 export const MODULES: ModuleDef[] = [
-  { id: 'sandbox', title: 'Vector Space Sandbox', group: 'Playground', icon: Box, Component: lazy(() => import('./Sandbox')) },
-  { id: 'determinant', title: 'Matrices & Determinants', group: 'Foundations', icon: Scaling, Component: lazy(() => import('./Determinant')) },
-  { id: 'eigen', title: 'Eigenvalues & Eigenvectors', group: 'Foundations', icon: Crosshair, Component: lazy(() => import('./Eigen')) },
-  { id: 'quadratic', title: 'Quadratic Forms', group: 'Foundations', icon: Mountain, Component: lazy(() => import('./Quadratic')) },
-  { id: 'optimization', title: 'Gradients & Optimization', group: 'Foundations', icon: TrendingDown, Component: lazy(() => import('./Optimization')) },
-  { id: 'regression', title: 'Analytical Regression', group: 'Classical ML', icon: ChartLine, Component: lazy(() => import('./Regression')) },
-  { id: 'pca', title: 'Principal Component Analysis', group: 'Classical ML', icon: Orbit, Component: lazy(() => import('./PCA')) },
-  { id: 'svm', title: 'Support Vector Machines', group: 'Classical ML', icon: Split, Component: lazy(() => import('./SVM')) },
-  { id: 'gmm', title: 'Gaussian Mixtures & EM', group: 'Classical ML', icon: Shapes, Component: lazy(() => import('./GMM')) },
-  { id: 'nn', title: 'Neural Network Training', group: 'Neural Networks', icon: BrainCircuit, Component: lazy(() => import('./NeuralNet')) },
-  { id: 'resnet', title: 'Residual Connections', group: 'Neural Networks', icon: Layers, Component: lazy(() => import('./ResNet')) },
-  { id: 'attention', title: 'Attention & Embeddings', group: 'Neural Networks', icon: Sparkles, Component: lazy(() => import('./Attention')) },
+  { id: 'sandbox', group: 'playground', icon: Box, Component: lazy(() => import('./Sandbox')) },
+  { id: 'determinant', group: 'foundations', icon: Scaling, Component: lazy(() => import('./Determinant')) },
+  { id: 'eigen', group: 'foundations', icon: Crosshair, Component: lazy(() => import('./Eigen')) },
+  { id: 'quadratic', group: 'foundations', icon: Mountain, Component: lazy(() => import('./Quadratic')) },
+  { id: 'optimization', group: 'foundations', icon: TrendingDown, Component: lazy(() => import('./Optimization')) },
+  { id: 'regression', group: 'classical', icon: ChartLine, Component: lazy(() => import('./Regression')) },
+  { id: 'pca', group: 'classical', icon: Orbit, Component: lazy(() => import('./PCA')) },
+  { id: 'svm', group: 'classical', icon: Split, Component: lazy(() => import('./SVM')) },
+  { id: 'gmm', group: 'classical', icon: Shapes, Component: lazy(() => import('./GMM')) },
+  { id: 'nn', group: 'neural', icon: BrainCircuit, Component: lazy(() => import('./NeuralNet')) },
+  { id: 'resnet', group: 'neural', icon: Layers, Component: lazy(() => import('./ResNet')) },
+  { id: 'attention', group: 'neural', icon: Sparkles, Component: lazy(() => import('./Attention')) },
 ]

@@ -4,23 +4,26 @@ import { derivative, parse } from 'mathjs'
 import { CircleAlert, CircleCheck, Pause, Play, RotateCcw, StepForward } from 'lucide-react'
 import { Stage } from '@/components/Stage'
 import { Arrow, Dots, PlaneQuad, Segs, Surface } from '@/components/three'
-import { M, MatrixInput, Panel, Section, SliderRow, Stat, Stats, Toggle } from '@/components/controls'
+import { M, MatrixInput, Panel, Section, SliderRow, Stat, Stats, Toggle, Tx } from '@/components/controls'
 import { Button } from '@/components/ui/button'
 import { fmt, type V3 } from '@/lib/math'
 import { isoLines, sampleGrid } from '@/lib/contour'
 import { C } from '@/lib/palette'
 import { cn } from '@/lib/utils'
+import { useT } from '@/i18n'
+import type { Dict } from '@/i18n/en'
 
-interface Preset { name: string; expr: string; c: [number, number]; r: number; start: [number, number]; log: boolean; lr: number }
+interface Preset { key: keyof Dict['optimization']['presets']; expr: string; c: [number, number]; r: number; start: [number, number]; log: boolean; lr: number }
 const PRESETS: Preset[] = [
-  { name: 'Narrow bowl', expr: '0.3*x^2 + 3*y^2', c: [0, 0], r: 3, start: [-2.7, 1.4], log: false, lr: -0.6 },
-  { name: 'Rosenbrock', expr: '(1 - x)^2 + 10*(y - x^2)^2', c: [0, 1], r: 2.2, start: [-1.6, 2.6], log: true, lr: -2.4 },
-  { name: 'Himmelblau', expr: '((x^2 + y - 11)^2 + (x + y^2 - 7)^2) / 20', c: [0, 0], r: 5, start: [-0.3, -0.6], log: true, lr: -1.3 },
-  { name: 'Bumpy', expr: 'sin(1.5*x)*cos(1.5*y) + 0.1*(x^2 + y^2)', c: [0, 0], r: 3, start: [2.3, 1.9], log: false, lr: -0.6 },
-  { name: 'Saddle', expr: 'x^2 - y^2 + 0.15*y^4', c: [0, 0], r: 2.6, start: [2.2, 0.02], log: false, lr: -1 },
+  { key: 'narrow', expr: '0.3*x^2 + 3*y^2', c: [0, 0], r: 3, start: [-2.7, 1.4], log: false, lr: -0.6 },
+  { key: 'rosenbrock', expr: '(1 - x)^2 + 10*(y - x^2)^2', c: [0, 1], r: 2.2, start: [-1.6, 2.6], log: true, lr: -2.4 },
+  { key: 'himmelblau', expr: '((x^2 + y - 11)^2 + (x + y^2 - 7)^2) / 20', c: [0, 0], r: 5, start: [-0.3, -0.6], log: true, lr: -1.3 },
+  { key: 'bumpy', expr: 'sin(1.5*x)*cos(1.5*y) + 0.1*(x^2 + y^2)', c: [0, 0], r: 3, start: [2.3, 1.9], log: false, lr: -0.6 },
+  { key: 'saddle', expr: 'x^2 - y^2 + 0.15*y^4', c: [0, 0], r: 2.6, start: [2.2, 0.02], log: false, lr: -1 },
 ]
 const H = 2.8 // display height of the landscape
 type P2 = [number, number]
+type Status = keyof Dict['optimization']['status']
 
 function compile(expr: string) {
   const node = parse(expr)
@@ -30,16 +33,18 @@ function compile(expr: string) {
     const c = n.compile()
     return (x: number, y: number) => Number(c.evaluate({ x, y }))
   })
-  if (!Number.isFinite(f(0.31, 0.27))) throw new Error('f must be a real function of x and y')
+  if (!Number.isFinite(f(0.31, 0.27))) throw new Error('f must be a real function of x and y') // not shown; the panel shows a translated message
   return { f, fx, fy, tex: { f: node.toTex(), dx: dx.toTex(), dy: dy.toTex() } }
 }
 
 export default function Optimization() {
+  const t = useT()
+  const T = t.optimization
   const [preset, setPreset] = useState(0)
   const [expr, setExpr] = useState(PRESETS[0].expr)
   const [logH, setLogH] = useState(PRESETS[0].log)
   const [lr, setLr] = useState(PRESETS[0].lr) // log10 η
-  const [status, setStatus] = useState<string | null>(null)
+  const [status, setStatus] = useState<Status | null>(null)
   const [beta, setBeta] = useState(0)
   const [path, setPath] = useState<P2[]>([PRESETS[0].start])
   const [playing, setPlaying] = useState(false)
@@ -53,9 +58,9 @@ export default function Optimization() {
   const parsed = useMemo(() => {
     try {
       good.current = compile(expr)
-      return { fn: good.current, error: null }
-    } catch (e) {
-      return { fn: good.current, error: (e as Error).message }
+      return { fn: good.current, error: false }
+    } catch {
+      return { fn: good.current, error: true }
     }
   }, [expr])
   const fn = parsed.fn
@@ -93,7 +98,7 @@ export default function Optimization() {
     const eta = 10 ** lr
     const v: P2 = [beta * vel.current[0] - eta * g[0], beta * vel.current[1] - eta * g[1]]
     const nx: P2 = [x + v[0], y + v[1]]
-    const st = Math.hypot(...g) < 1e-5 ? 'Converged: ‖∇f‖ ≈ 0' : p.length > 600 ? 'Stopped after 600 steps' : !nx.every(Number.isFinite) || Math.max(Math.abs(nx[0] - c[0]), Math.abs(nx[1] - c[1])) > 1.5 * r ? 'Diverged: the step overshot, so lower η' : null
+    const st: Status | null = Math.hypot(...g) < 1e-5 ? 'converged' : p.length > 600 ? 'stopped' : !nx.every(Number.isFinite) || Math.max(Math.abs(nx[0] - c[0]), Math.abs(nx[1] - c[1])) > 1.5 * r ? 'diverged' : null
     if (st) return setStatus(st), setPlaying(false)
     vel.current = v
     pathRef.current = [...p, nx]
@@ -127,7 +132,7 @@ export default function Optimization() {
 
   return (
     <>
-      <Stage dim={3} camPos={[7.5, -9.5, 8]} target={[0, 0, 0.6]} label="3D loss landscape f(x, y) with the gradient descent path and tangent plane">
+      <Stage dim={3} camPos={[7.5, -9.5, 8]} target={[0, 0, 0.6]} label={T.stage}>
         <Surface f={fd} range={3} opacity={0.88} onClick={(e) => e.delta < 4 && (e.stopPropagation(), setPlaying(false), reset([e.point.x / s + c[0], e.point.y / s + c[1]]))} />
         {contours && iso.map((d, i) => <Segs key={i} data={d} color={C.guide} opacity={0.35} width={1} />)}
         {path.length > 1 && <Line points={path.map((p) => toD(p))} color={C.amber} lineWidth={3} />}
@@ -146,12 +151,12 @@ export default function Optimization() {
           </>
         )}
       </Stage>
-      <Panel title="Gradients & Nonlinear Optimization" formula="\mathbf{v}_{k+1} = \beta\mathbf{v}_k - \eta\nabla f(\mathbf{x}_k),\quad \mathbf{x}_{k+1} = \mathbf{x}_k + \mathbf{v}_{k+1}" hint="Click on the landscape to place a starting point">
-        <Section title="Loss landscape">
+      <Panel title={T.title} formula="\mathbf{v}_{k+1} = \beta\mathbf{v}_k - \eta\nabla f(\mathbf{x}_k),\quad \mathbf{x}_{k+1} = \mathbf{x}_k + \mathbf{v}_{k+1}" hint={T.hint}>
+        <Section title={T.landscape}>
           <div className="flex flex-wrap gap-2xs">
             {PRESETS.map((p, i) => (
-              <Button key={p.name} size="sm" aria-pressed={i === preset} onClick={() => pick(i)}>
-                {p.name}
+              <Button key={p.key} size="sm" aria-pressed={i === preset} onClick={() => pick(i)}>
+                {T.presets[p.key]}
               </Button>
             ))}
           </div>
@@ -159,10 +164,10 @@ export default function Optimization() {
             value={expr}
             onChange={(e) => setExpr(e.target.value)}
             name="loss-expression"
-            aria-label="Loss function f(x, y)"
-            aria-invalid={!!parsed.error}
+            aria-label={T.exprName}
+            aria-invalid={parsed.error}
             aria-describedby={parsed.error ? 'expr-error' : undefined}
-            placeholder="e.g. x^2 + 3*y^2…"
+            placeholder={T.exprPlaceholder}
             autoComplete="off"
             autoCorrect="off"
             autoCapitalize="off"
@@ -171,53 +176,51 @@ export default function Optimization() {
             translate="no"
             className={cn('h-8 w-full rounded-md border bg-background px-xs font-mono transition-colors duration-150', parsed.error ? 'border-destructive' : 'border-input hover:border-muted-foreground')}
           />
-          {parsed.error && <div id="expr-error" className="text-destructive">{parsed.error}. Use x and y, e.g. x^2 + 3*y^2.</div>}
+          {parsed.error && <div id="expr-error" className="text-destructive">{T.exprError}</div>}
           <div className="math-scroll flex flex-col gap-2xs">
             <div><M>{`\\tfrac{\\partial f}{\\partial x} = ${fn.tex.dx}`}</M></div>
             <div><M>{`\\tfrac{\\partial f}{\\partial y} = ${fn.tex.dy}`}</M></div>
           </div>
-          <Toggle label="Logarithmic height" checked={logH} onChange={setLogH} />
+          <Toggle label={T.logHeight} checked={logH} onChange={setLogH} />
         </Section>
-        <Section title="Gradient descent">
-          <SliderRow label={<>learning rate <M>{'\\eta'}</M></>} name="Learning rate η" value={lr} min={-3} max={0} onChange={setLr} format={(v) => (10 ** v).toPrecision(2)} />
-          <SliderRow label={<>momentum <M>{'\\beta'}</M></>} name="Momentum β" value={beta} min={0} max={0.95} onChange={setBeta} />
+        <Section title={T.descent}>
+          <SliderRow label={<Tx>{t.common.learningRate}</Tx>} name={t.common.learningRateName} value={lr} min={-3} max={0} onChange={setLr} format={(v) => (10 ** v).toPrecision(2)} />
+          <SliderRow label={<Tx>{T.momentum}</Tx>} name={T.momentumName} value={beta} min={0} max={0.95} onChange={setBeta} />
           <MatrixInput
             label="\mathbf{x}_0 ="
-            name="Start point"
+            name={T.start}
             value={[path[0]]}
             onChange={([[x, y]]) => (setPlaying(false), reset([x, y]))}
-            cellLabel={(_, j) => `Start point ${j ? 'y' : 'x'}₀`}
+            cellLabel={(_, j) => T.startCell(j ? 'y' : 'x')}
           />
           <div className="flex gap-xs">
-            <Button variant="default" onClick={() => setPlaying(!playing)}>{playing ? <Pause /> : <Play />}{playing ? 'Pause' : 'Run'}</Button>
-            <Button onClick={step}><StepForward />Step</Button>
-            <Button onClick={() => (setPlaying(false), reset(path[0]))}><RotateCcw />Reset</Button>
+            <Button variant="default" onClick={() => setPlaying(!playing)}>{playing ? <Pause /> : <Play />}{playing ? t.common.pause : t.common.run}</Button>
+            <Button onClick={step}><StepForward />{t.common.step}</Button>
+            <Button onClick={() => (setPlaying(false), reset(path[0]))}><RotateCcw />{t.common.reset}</Button>
           </div>
           <span role="status" className="sr-only">
-            {status ?? ''}
+            {status ? T.status[status] : ''}
           </span>
           {status && (
-            <p aria-hidden className={cn('flex items-center gap-xs', status.startsWith('Div') && 'text-destructive')}>
-              {status.startsWith('Div') ? <CircleAlert className="size-4 shrink-0" /> : <CircleCheck className="size-4 shrink-0 text-muted-foreground" />}
-              {status}
+            <p aria-hidden className={cn('flex items-center gap-xs', status === 'diverged' && 'text-destructive')}>
+              {status === 'diverged' ? <CircleAlert className="size-4 shrink-0" /> : <CircleCheck className="size-4 shrink-0 text-muted-foreground" />}
+              {T.status[status]}
             </p>
           )}
           <Stats>
-            <Stat label="iteration k">{path.length - 1}</Stat>
+            <Stat label={T.iteration}>{path.length - 1}</Stat>
             <Stat label="f(xₖ)">{fmt(f0, 4)}</Stat>
             <Stat label="xₖ">({fmt(cur[0])}, {fmt(cur[1])})</Stat>
             <Stat label="‖∇f‖">{gn.toExponential(2)}</Stat>
           </Stats>
         </Section>
-        <Section title="Local linearization">
-          <Toggle label="Tangent plane & gradient" checked={tangent} onChange={setTangent} />
-          <Toggle label="Contours" checked={contours} onChange={setContours} />
+        <Section title={T.linearization}>
+          <Toggle label={T.tangent} checked={tangent} onChange={setTangent} />
+          <Toggle label={T.contours} checked={contours} onChange={setContours} />
           <div className="math-scroll">
             <M>{`f(\\mathbf{x}) \\approx f(\\mathbf{x}_k) + J_f(\\mathbf{x}_k)(\\mathbf{x}-\\mathbf{x}_k),\\; J_f = \\begin{bmatrix}${fmt(g[0])} & ${fmt(g[1])}\\end{bmatrix}`}</M>
           </div>
-          <p className="text-muted-foreground">
-            The gradient is perpendicular to the contours and points uphill on the tangent plane. If η is too large, the steps zig-zag across narrow valleys or diverge. Momentum smooths the zig-zag.
-          </p>
+          <p className="text-muted-foreground">{T.explain}</p>
         </Section>
       </Panel>
     </>

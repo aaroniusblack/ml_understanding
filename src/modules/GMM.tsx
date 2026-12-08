@@ -5,11 +5,12 @@ import { Line } from '@react-three/drei'
 import { Pause, Play, RotateCcw, Shuffle, StepForward } from 'lucide-react'
 import { Stage } from '@/components/Stage'
 import { Axes, Dots } from '@/components/three'
-import { Bar, M, Panel, Section, Segmented, SliderRow, Stat, Stats, Swatch } from '@/components/controls'
+import { Bar, M, Panel, Section, Segmented, SliderRow, Stat, Stats, Swatch, Tx } from '@/components/controls'
 import { Button } from '@/components/ui/button'
 import { emStep, initGMM, sampleClusters } from '@/lib/gmm'
 import { eig, fmt, lerp, type Mat, type V3, type Vec } from '@/lib/math'
 import { C } from '@/lib/palette'
+import { useT } from '@/i18n'
 
 const pad3 = (S: Mat): Mat => [0, 1, 2].map((i) => [0, 1, 2].map((j) => S[i]?.[j] ?? (i === j ? 1e-4 : 0)))
 const RING: V3[] = Array.from({ length: 65 }, (_, k) => [Math.cos((k / 64) * 2 * Math.PI), Math.sin((k / 64) * 2 * Math.PI), 0])
@@ -66,6 +67,8 @@ function Gaussian({ mu, S, color, dim }: { mu: Vec; S: Mat; color: string; dim: 
 const det3 = (B: Mat) => B[0][0] * (B[1][1] * B[2][2] - B[1][2] * B[2][1]) - B[0][1] * (B[1][0] * B[2][2] - B[1][2] * B[2][0]) + B[0][2] * (B[1][0] * B[2][1] - B[1][1] * B[2][0])
 
 export default function GMMModule() {
+  const t = useT()
+  const T = t.gmm
   const [dim, setDim] = useState<2 | 3>(2)
   const [K, setK] = useState(3)
   const [dataSeed, setDataSeed] = useState(4)
@@ -105,35 +108,35 @@ export default function GMMModule() {
 
   return (
     <>
-      <Stage dim={dim} extent={4.5} camPos={[8, -9.5, 7]} label={`${dim}D data coloured by responsibility, with ${K} Gaussian components as 1σ and 2σ ${dim === 2 ? 'ellipses' : 'ellipsoids'}`}>
+      <Stage dim={dim} extent={4.5} camPos={[8, -9.5, 7]} label={T.stage(dim, K)}>
         <Axes dim={dim} extent={5} opacity={0.2} />
         <Dots pts={pts} colors={colors} r={dim === 2 ? 0.05 : 0.055} />
         {g.mu.map((m, k) => <Gaussian key={`${k}-${dim}`} mu={m} S={g.S[k]} color={C.palette[k]} dim={dim} />)}
       </Stage>
-      <Panel title="Mixture of Gaussians & EM" formula="p(\mathbf{x}) = \sum_{k=1}^{K}\pi_k\,\mathcal{N}(\mathbf{x}\mid\boldsymbol\mu_k,\Sigma_k)" hint="Solid = 1σ, dashed/wire = 2σ. Point colour blends the responsibilities γ_ik.">
-        <Section title="Data" aside={<Button size="sm" variant="ghost" onClick={() => setDataSeed(dataSeed + 1)}><Shuffle />New data</Button>}>
-          <Segmented label="Dimension" value={dim} onChange={setDim} options={[{ value: 2, label: '2D ellipses' }, { value: 3, label: '3D ellipsoids' }]} />
-          <SliderRow label="components K" value={K} min={1} max={6} step={1} onChange={setK} format={(v) => String(v)} />
+      <Panel title={T.title} formula="p(\mathbf{x}) = \sum_{k=1}^{K}\pi_k\,\mathcal{N}(\mathbf{x}\mid\boldsymbol\mu_k,\Sigma_k)" hint={T.hint}>
+        <Section title={t.common.data} aside={<Button size="sm" variant="ghost" onClick={() => setDataSeed(dataSeed + 1)}><Shuffle />{T.newData}</Button>}>
+          <Segmented label={t.common.dimension} value={dim} onChange={setDim} options={[{ value: 2, label: T.dims[2] }, { value: 3, label: T.dims[3] }]} />
+          <SliderRow label={T.components} value={K} min={1} max={6} step={1} onChange={setK} format={(v) => String(v)} />
         </Section>
-        <Section title="Expectation–Maximization">
+        <Section title={T.em}>
           <div className="flex gap-xs">
-            <Button variant="default" onClick={() => setPlaying(!playing)}>{playing ? <Pause /> : <Play />}{playing ? 'Pause' : 'Run'}</Button>
-            <Button onClick={step}><StepForward />Step</Button>
-            <Button onClick={() => setInitSeed(initSeed + 1)}><RotateCcw />Re-init</Button>
+            <Button variant="default" onClick={() => setPlaying(!playing)}>{playing ? <Pause /> : <Play />}{playing ? t.common.pause : t.common.run}</Button>
+            <Button onClick={step}><StepForward />{t.common.step}</Button>
+            <Button onClick={() => setInitSeed(initSeed + 1)}><RotateCcw />{T.reinit}</Button>
           </div>
           <Stats>
-            <Stat label="iteration">{g.iter}</Stat>
-            <Stat label="avg log-likelihood">{fmt(g.ll, 4)}</Stat>
+            <Stat label={t.common.iteration}>{g.iter}</Stat>
+            <Stat label={T.ll}>{fmt(g.ll, 4)}</Stat>
           </Stats>
-          <svg viewBox="0 0 300 60" role="img" aria-label={`Average log-likelihood over ${hist.length} iterations, now ${fmt(g.ll, 3)}`} className="w-full border-y border-border">
+          <svg viewBox="0 0 300 60" role="img" aria-label={T.chart(hist.length, fmt(g.ll, 3))} className="w-full border-y border-border">
             <polyline fill="none" stroke={C.pos} strokeWidth={2} points={hist.map((v, i) => `${(i / Math.max(1, hist.length - 1)) * 296 + 2},${56 - ((v - lo) / (hi - lo || 1)) * 52}`).join(' ')} />
           </svg>
-          <div className="text-label text-muted-foreground">log-likelihood never decreases under EM</div>
+          <div className="text-label text-muted-foreground">{T.monotone}</div>
         </Section>
-        <Section title={<>Mixing weights <M>{'\\pi_k'}</M></>}>
+        <Section title={<Tx>{T.weights}</Tx>}>
           {g.pi.map((p, k) => <Bar key={k} label={<><Swatch color={C.palette[k]} />π{k + 1}</>} value={p} color={C.palette[k]} />)}
         </Section>
-        <Section title="Updates">
+        <Section title={T.updates}>
           <div className="math-scroll flex flex-col gap-xs">
             <div><span className="text-muted-foreground">E: </span><M>{'\\gamma_{ik} = \\frac{\\pi_k\\mathcal{N}(\\mathbf{x}_i\\mid\\boldsymbol\\mu_k,\\Sigma_k)}{\\sum_j \\pi_j\\mathcal{N}(\\mathbf{x}_i\\mid\\boldsymbol\\mu_j,\\Sigma_j)}'}</M></div>
             <div><span className="text-muted-foreground">M: </span><M>{'\\boldsymbol\\mu_k = \\tfrac{1}{N_k}\\textstyle\\sum_i\\gamma_{ik}\\mathbf{x}_i,\\ \\Sigma_k = \\tfrac{1}{N_k}\\sum_i\\gamma_{ik}(\\mathbf{x}_i-\\boldsymbol\\mu_k)(\\cdot)^\\top'}</M></div>

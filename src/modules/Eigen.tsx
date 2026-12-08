@@ -3,17 +3,19 @@ import { Line } from '@react-three/drei'
 import { Stage } from '@/components/Stage'
 import { TriangleAlert } from 'lucide-react'
 import { Arrow, Axes, Grid, Label, PointerPlane } from '@/components/three'
-import { M, MatrixInput, Panel, PlayBar, Presets, Section, SliderRow, Stat, Stats, Swatch, Toggle } from '@/components/controls'
+import { M, MatrixInput, Panel, PlayBar, Presets, Section, SliderRow, Stat, Stats, Swatch, Toggle, Tx } from '@/components/controls'
 import { det, dot, eig, fmt, lerpMat, mulMV, norm, scale, texVec, to3, toMatrix4, type Mat, type Vec } from '@/lib/math'
 import { C } from '@/lib/palette'
+import { useT } from '@/i18n'
+import type { Dict } from '@/i18n/en'
 
-const PRESETS: { name: string; value: Mat }[] = [
-  { name: 'Distinct', value: [[3, 1], [0, 2]] },
-  { name: 'Symmetric', value: [[2, 1], [1, 2]] },
-  { name: 'Shear', value: [[1, 1], [0, 1]] },
-  { name: 'Rotation', value: [[0.8, -0.6], [0.6, 0.8]] },
-  { name: 'Reflection', value: [[0, 1], [1, 0]] },
-  { name: 'Negative λ', value: [[-1, 0.5], [0.5, 1.5]] },
+const PRESETS: { key: keyof Dict['eigen']['presets']; value: Mat }[] = [
+  { key: 'distinct', value: [[3, 1], [0, 2]] },
+  { key: 'symmetric', value: [[2, 1], [1, 2]] },
+  { key: 'shear', value: [[1, 1], [0, 1]] },
+  { key: 'rotation', value: [[0.8, -0.6], [0.6, 0.8]] },
+  { key: 'reflection', value: [[0, 1], [1, 0]] },
+  { key: 'negative', value: [[-1, 0.5], [0.5, 1.5]] },
 ]
 const RING = 28
 const EIG_C = [C.amber, C.violet]
@@ -23,12 +25,14 @@ const angle = (a: Vec, b: Vec) => {
 }
 
 export default function Eigen() {
+  const t = useT()
+  const T = t.eigen
   const [A, setA] = useState<Mat>([[3, 1], [0, 2]])
-  const [t, setT] = useState(1)
+  const [tt, setT] = useState(1)
   const [probe, setProbe] = useState<Vec>([1.2, 1.6])
   const [drag, setDrag] = useState(false)
   const [ring, setRing] = useState(true)
-  const At = useMemo(() => lerpMat(A, t), [A, t])
+  const At = useMemo(() => lerpMat(A, tt), [A, tt])
   const M4 = useMemo(() => toMatrix4(At), [At])
   const e = useMemo(() => eig(A), [A])
   const Av = mulMV(At, probe)
@@ -42,7 +46,7 @@ export default function Eigen() {
 
   return (
     <>
-      <Stage dim={2} extent={4} pan={false} label="2D view: eigenlines of A, a ring of test vectors and the probe vector v with its image A_t v">
+      <Stage dim={2} extent={4} pan={false} label={T.stage}>
         <Grid extent={10} opacity={0.08} />
         <Grid extent={10} matrix={M4} color={C.warp} opacity={0.18} />
         <Axes extent={10} opacity={0.3} />
@@ -66,19 +70,19 @@ export default function Eigen() {
           <circleGeometry args={[0.13, 24]} />
           <meshBasicMaterial color={drag ? C.amber : C.white} />
         </mesh>
-        {aligned && <Label position={[probe[0] * 0.5, probe[1] * 0.5 - 0.35, 0]} color={C.green}>on an eigenline ✓</Label>}
+        {aligned && <Label position={[probe[0] * 0.5, probe[1] * 0.5 - 0.35, 0]} color={C.green}>{T.onLine}</Label>}
         <PointerPlane onDown={(p) => (setDrag(true), setProbe([p.x, p.y]))} onMove={(p) => drag && setProbe([p.x, p.y])} onUp={() => setDrag(false)} />
       </Stage>
-      <Panel title="Eigenvalues & Eigenvectors" formula="A\mathbf{v} = \lambda\mathbf{v}\quad\Longleftrightarrow\quad \det(A-\lambda I)=0" hint="Click and drag anywhere to move v. Find the directions A only stretches.">
-        <Section title="Matrix">
+      <Panel title={t.app.titles.eigen} formula="A\mathbf{v} = \lambda\mathbf{v}\quad\Longleftrightarrow\quad \det(A-\lambda I)=0" hint={T.hint}>
+        <Section title={t.common.matrix}>
           <MatrixInput label="A =" value={A} onChange={setA} />
-          <Presets items={PRESETS} onPick={setA} />
+          <Presets items={PRESETS.map((p) => ({ name: T.presets[p.key], value: p.value }))} onPick={setA} />
         </Section>
-        <Section title="Animate">
-          <PlayBar t={t} onChange={setT} />
-          <Toggle label="Ring of test vectors" checked={ring} onChange={setRing} />
+        <Section title={t.common.animate}>
+          <PlayBar t={tt} onChange={setT} />
+          <Toggle label={T.ring} checked={ring} onChange={setRing} />
         </Section>
-        <Section title="Characteristic polynomial">
+        <Section title={T.charPoly}>
           <div className="math-scroll">
             <M>{`\\lambda^2 - ${fmt(tr)}\\,\\lambda + ${fmt(det(A))} = 0`}</M>
           </div>
@@ -91,9 +95,7 @@ export default function Eigen() {
             ))}
           </Stats>
           {e.complex ? (
-            <p className="text-muted-foreground">
-              Complex eigenvalues: A rotates every direction, so no real vector stays on its span. Watch the ring. Every arrow turns.
-            </p>
+            <p className="text-muted-foreground">{T.complex}</p>
           ) : (
             <div className="math-scroll flex gap-sm">
               {e.vectors.map((v, i) => (
@@ -102,18 +104,18 @@ export default function Eigen() {
             </div>
           )}
           {!e.complex && Math.abs(Math.abs(dot(e.vectors[0], e.vectors[1])) - 1) < 1e-6 && (
-            <p className="flex gap-xs"><TriangleAlert className="mt-[3px] size-4 shrink-0 text-muted-foreground" />Repeated eigenvalue with one eigen-direction: the matrix is defective (e.g. a shear).</p>
+            <p className="flex gap-xs"><TriangleAlert className="mt-[3px] size-4 shrink-0 text-muted-foreground" />{T.defective}</p>
           )}
         </Section>
-        <Section title="Probe vector">
-          <SliderRow label={<>direction of <M>{'\\mathbf{v}'}</M></>} name="Probe direction" value={probeDeg} min={0} max={360} step={1} keyStep={1} onChange={(d) => setPolar(d, probeLen)} format={(d) => `${d.toFixed(0)}°`} />
-          <SliderRow label={<>length <M>{'\\|\\mathbf{v}\\|'}</M></>} name="Probe length" value={probeLen} min={0.2} max={4} step={0.05} onChange={(r) => setPolar(probeDeg, r)} />
+        <Section title={T.probe}>
+          <SliderRow label={<Tx>{T.direction}</Tx>} name={T.directionName} value={probeDeg} min={0} max={360} step={1} keyStep={1} onChange={(d) => setPolar(d, probeLen)} format={(d) => `${d.toFixed(0)}°`} />
+          <SliderRow label={<Tx>{T.length}</Tx>} name={T.lengthName} value={probeLen} min={0.2} max={4} step={0.05} onChange={(r) => setPolar(probeDeg, r)} />
           <Stats>
-            <Stat label="angle(v, A_t v)">{fmt((angle(probe, Av) * 180) / Math.PI, 1)}°</Stat>
-            <Stat label="Rayleigh vᵀAv / vᵀv">{fmt(lam)}</Stat>
+            <Stat label={T.angle}>{fmt((angle(probe, Av) * 180) / Math.PI, 1)}°</Stat>
+            <Stat label={T.rayleigh}>{fmt(lam)}</Stat>
           </Stats>
           <span role="status" className="sr-only">
-            {aligned ? `v is on an eigenline: A v = ${fmt(lam)} v` : ''}
+            {aligned ? T.status(fmt(lam)) : ''}
           </span>
         </Section>
       </Panel>
