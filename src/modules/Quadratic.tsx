@@ -2,7 +2,7 @@ import { useCallback, useMemo, useState } from 'react'
 import { Line } from '@react-three/drei'
 import { Stage } from '@/components/Stage'
 import { Arrow, Label, Segs, Surface } from '@/components/three'
-import { M, Panel, Presets, Section, SliderRow, Stat, Stats, Toggle, Tx } from '@/components/controls'
+import { Explainer, M, Panel, Presets, Section, SliderRow, Stat, Stats, Toggle, Tx } from '@/components/controls'
 import { det, eig, fmt, mulMM, rot2, texMat, transpose, type V3 } from '@/lib/math'
 import { isoLines, sampleGrid } from '@/lib/contour'
 import { C } from '@/lib/palette'
@@ -68,6 +68,15 @@ export default function Quadratic() {
         <Arrow to={[0, 0, 1.2]} color={C.guide} width={1.5} head={0.15} label={<M>{'f'}</M>} />
       </Stage>
       <Panel title={t.app.titles.quadratic} formula="f(\mathbf{x}) = \mathbf{x}^\top A\,\mathbf{x} = \lambda_1 (\mathbf{q}_1^\top\mathbf{x})^2 + \lambda_2 (\mathbf{q}_2^\top\mathbf{x})^2" hint={T.hint}>
+        <Explainer
+          id="quadratic"
+          content={T.plain}
+          actions={[undefined, () => {
+            const [a, b] = PRESETS.find((p) => p.key === 'valley')!.value
+            setL1(a)
+            setL2(b)
+          }]}
+        />
         <Section title={<>{T.spectrum} <M>{'A = Q\\Lambda Q^\\top'}</M></>}>
           <SliderRow label={<M>{'\\lambda_1'}</M>} name={T.eigenvalue(1)} value={l1} min={-2} max={2} onChange={setL1} />
           <SliderRow label={<M>{'\\lambda_2'}</M>} name={T.eigenvalue(2)} value={l2} min={-2} max={2} onChange={setL2} />

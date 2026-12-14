@@ -4,7 +4,7 @@ import { Line } from '@react-three/drei'
 import { Shuffle } from 'lucide-react'
 import { Stage } from '@/components/Stage'
 import { Arrow, Dots, Label } from '@/components/three'
-import { M, Panel, PlayBar, Section, Segmented, SliderRow, Stat, Stats, Swatch, Tx } from '@/components/controls'
+import { Explainer, M, Panel, PlayBar, Section, Segmented, SliderRow, Stat, Stats, Swatch, Tx } from '@/components/controls'
 import { Button } from '@/components/ui/button'
 import { add, identity, lerpV, mulMM, mulMV, norm, rng, sub, type Mat, type V3, type Vec } from '@/lib/math'
 import { C, pointHue } from '@/lib/palette'
@@ -90,7 +90,7 @@ export default function ResNet() {
   const l0 = Math.min(L - 1, Math.floor(lf)), fr = lf - l0
   const at = (traj: Vec[][]) => traj[l0].map((x, i) => lerpV(x, traj[Math.min(L, l0 + 1)][i], lf >= L ? 1 : fr))
   const towers = [
-    { name: T.plain, traj: sim.plain, off: -OFF, color: C.neg, cur: at(sim.plain), rule: 'x_{\\ell+1} = \\sigma(W_\\ell x_\\ell)' },
+    { name: T.plainNet, traj: sim.plain, off: -OFF, color: C.neg, cur: at(sim.plain), rule: 'x_{\\ell+1} = \\sigma(W_\\ell x_\\ell)' },
     { name: T.residual, traj: sim.res, off: OFF, color: C.green, cur: at(sim.res), rule: 'x_{\\ell+1} = x_\\ell + F(x_\\ell)' },
   ]
   const shift = (v: Vec, o: number): V3 => [v[0] + o, v[1], v[2]]
@@ -123,6 +123,16 @@ export default function ResNet() {
         <Arrow from={[-OFF, 0, 0]} to={shift(sim.plain[l0 + 1][0], -OFF)} color={C.amber} width={3} head={0.14} />
       </Stage>
       <Panel title={tr.app.titles.resnet} formula="\frac{\partial x_L}{\partial x_\ell} = \prod_{k}\big(I + \tfrac{1}{\sqrt L}D_k W_k\big)\ \text{ vs. }\ \prod_{k} D_k W_k" hint={T.hint}>
+        <Explainer
+          id="resnet"
+          content={T.plain}
+          actions={[
+            undefined,
+            () => setL(60),
+            // Seed 2, L = 30, tanh, σw = 3: plain states saturate near the cube corners (spread ≈ 107 %), yet ‖∂x_L/∂x₀‖ ≈ 5e-11.
+            () => (setL(30), setSw(3), setAct('tanh'), setSeed(2)),
+          ]}
+        />
         <Section title={T.network} aside={<Button size="sm" variant="ghost" onClick={() => setSeed(seed + 1)}><Shuffle />{T.resample}</Button>}>
           <SliderRow label={T.depth} value={L} min={2} max={60} step={1} onChange={setL} format={(v) => String(v)} />
           <SliderRow label={<Tx>{T.weightScale}</Tx>} name={T.weightScaleName} value={sw} min={0.2} max={3} onChange={setSw} />

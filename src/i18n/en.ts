@@ -90,6 +90,17 @@ export const en = {
     removeVector: 'Remove vector',
     vectorCell: (i: number, axis: string) => `Vector ${i} ${axis}`,
     presets: { rot90: 'Rotate 90°', shear: 'Shear', scale: 'Scale', reflect: 'Reflect', project: 'Project', rotz: 'Rotate z', stretch: 'Stretch', flatten: 'Flatten' },
+    plain: explain({
+      picture: 'A matrix is a recipe for deforming the whole space: stretch, rotate, shear, mirror. Straight lines stay straight, and the origin stays where it is.',
+      watch: 'The blue grid is the deformed space, the grey one beneath it the original. The red and green arrows show where the basis vectors $\\hat{\\imath}$ and $\\hat{\\jmath}$ land. The faint arrows are your vectors before, the strong ones after.',
+      try: [
+        { text: 'Press Play. The grid deforms step by step from “do nothing” to A.' },
+        { text: 'Change a number in the first column of A. Of the two basis vectors only the red $\\hat{\\imath}$ moves; the green $\\hat{\\jmath}$ stays put.' },
+        { text: 'Load “Project”. The whole plane falls onto a line, and $\\det(A)$ becomes 0.', action: 'Load Project' },
+      ],
+      aha: 'The **columns** of A are exactly where the **basis vectors** land. Every other vector follows from them: $A\\mathbf{v} = v_1\\mathbf{a}_1 + v_2\\mathbf{a}_2$. That is why the map is called **linear**.',
+      pitfall: 'The t slider only plays a film from $I$ to $A$, namely $A_t = (1-t)I + tA$. The frames in between are not a true rotation: with “Rotate 90°” the grid shrinks on the way, and at $t = 0.5$, $\\det(A_t) = 0.5$.',
+    }),
   },
   determinant: {
     title: 'Matrices & Determinants',
@@ -107,6 +118,17 @@ export const en = {
     negative: (d: D, s: string) => `Negative determinant: the ${d === 2 ? 'area' : 'volume'} scales by ${s} and orientation flips (a mirror image).`,
     positive: (d: D, s: string) => `Every region's ${d === 2 ? 'area' : 'volume'} is multiplied by ${s}. This holds for any shape, not only the unit ${d === 2 ? 'square' : 'cube'}.`,
     presets: { stretch: 'Stretch', shear: 'Shear', flip: 'Flip', singular: 'Singular', mirror: 'Mirror', plane: '→ plane', line: '→ line' },
+    plain: explain({
+      picture: 'Lay a paper square on the grid and let the matrix loose on it. It turns into a slanted quadrilateral. The determinant tells you by what factor its area changes.',
+      watch: 'The coloured shape is the image of the unit square. Cyan means the orientation is kept. Magenta means it was mirrored. Gold means it is flat and the area is 0.',
+      try: [
+        { text: 'Load “Stretch”. The square gets 2 times as wide and 1.5 times as high, so its area becomes 3 times as large.', action: 'Load Stretch' },
+        { text: 'Load “Flip” and press Play. On the way the square turns into a line, then it flips over. At the end $\\det = -1$.', action: 'Load Flip' },
+        { text: 'Load “Singular”. The square lies flat on a line, and the rank drops to 1.', action: 'Load Singular' },
+      ],
+      aha: 'The **determinant** is the factor by which the matrix changes every area, not just the square’s. Its sign says whether it mirrors. If it is 0, a direction is lost and A has no **inverse**.',
+      pitfall: 'Same area does not mean same shape. “Shear” makes the square very slanted, and still $\\det = 1$.',
+    }),
   },
   eigen: {
     stage: '2D view: eigenlines of A, a ring of test vectors and the probe vector v with its image A_t v',
@@ -157,6 +179,17 @@ export const en = {
     explain:
       'Level sets are ellipses when both eigenvalues share a sign and hyperbolas when the signs differ. A zero eigenvalue turns them into parallel lines. The Hessian of f is $2A$, so the same test classifies critical points of any smooth function.',
     presets: { bowl: 'Bowl', saddle: 'Saddle', valley: 'Valley', cap: 'Cap' },
+    plain: explain({
+      picture: 'Turn a matrix into a landscape: above every point $\\mathbf{x}$ sits the height $f(\\mathbf{x}) = \\mathbf{x}^\\top A\\mathbf{x}$. The result is always one of four shapes: bowl, cap, saddle or valley.',
+      watch: 'The gold and the violet curve run along the two eigenvectors. Along each, the surface is a parabola, opening upward for positive λ and downward for negative. Cyan contours lie above zero, magenta ones below.',
+      try: [
+        { text: 'Slide $\\lambda_2$ slowly from negative to positive. The saddle briefly becomes a valley at 0, then a bowl. Further down, the panel names each shape.' },
+        { text: 'Load “Valley”. One eigenvalue is 0, and in its direction the surface is completely flat. There is a whole line of lowest points.', action: 'Load Valley' },
+        { text: 'Turn the “Rotation θ of Q” slider. The shape only turns with it. The numbers in A change, but $\\det A$ and the trace stay the same.' },
+      ],
+      aha: 'The **eigenvalues** set the shape, the **eigenvectors** its orientation. If both are positive, it is a bowl and the matrix is called **positive definite**. Opposite signs give a saddle. The same test tells you whether a flat point is a minimum, then with the **Hessian**.',
+      pitfall: 'You cannot read the shape off the entries. $\\begin{pmatrix}0.5&1\\\\1&0.5\\end{pmatrix}$ has only positive numbers and is still a saddle: its eigenvalues are $1.5$ and $-0.5$.',
+    }),
   },
   optimization: {
     title: 'Gradients & Nonlinear Optimization',
@@ -208,6 +241,17 @@ export const en = {
     dataSpace: 'Same fit in data space',
     explain: 'The vertical residuals on the left are the components of the single vector e on the right, which is orthogonal to the plane.',
     singular: 'The columns of X are linearly dependent, so XᵀX is singular and β is not unique.',
+    plain: explain({
+      picture: 'You have three measurements and want to draw a line through them. Hitting all three exactly almost never works. Least squares takes the line for which the sum of the squared vertical distances is smallest.',
+      watch: 'Further down, the panel shows the familiar picture: gold points, a green line, magenta distances. The 3D view shows the same thing differently. Each axis is one measurement, so the three y values together are a single gold arrow $\\mathbf{y}$. The predictions of all possible lines form the violet plane, and the green arrow $\\hat{\\mathbf{y}}$ is its point closest to $\\mathbf{y}$.',
+      try: [
+        { text: 'Press Play. $\\mathbf{y}$ moves to the plane along the shortest path. The white corner shows that the error $\\mathbf{e}$ is perpendicular to it.' },
+        { text: 'Put the three points exactly on a line. Then $\\mathbf{y}$ already lies in the plane, and the error (SSE) becomes 0.', action: 'Put points on a line' },
+        { text: 'Give all three points the same x value. Then there is no single best line, and the app reports that $X^\\top X$ is singular.', action: 'Set equal x values' },
+      ],
+      aha: 'Least squares is a **projection**: $\\hat{\\mathbf{y}}$ is the shadow of $\\mathbf{y}$ on the plane of possible predictions. There the error is perpendicular to both columns of X, so $X^\\top\\mathbf{e} = \\mathbf{0}$. The **normal equations** $X^\\top X\\boldsymbol\\beta = X^\\top\\mathbf{y}$ follow directly.',
+      pitfall: 'The axes of the 3D view are not x and y but the three measurements. A point in the plot below is one row of the table; an arrow above is a whole column.',
+    }),
   },
   pca: {
     stage: '3D point cloud with its principal component arrows and 2σ covariance ellipsoid',
@@ -294,6 +338,28 @@ export const en = {
     boundary2d: '2D boundary: ',
     kernelExplain:
       "No straight line separates the rings in 2D. After lifting with φ, a plane does. The SVM only needs the inner products $K(\\mathbf{x},\\mathbf{x}')$, so φ never has to be computed explicitly. This is the kernel trick.",
+    plain: explain({
+      picture: 'Two groups of points lie on a table. Place the widest possible ruler between them so that neither group pokes into it. The centre line of the ruler is the boundary.',
+      watch: 'The white line separates the classes, and the dashed lines are the edges of the ruler. Gold rings mark the points the ruler rests against. The background colour shows which class the model predicts at each spot.',
+      try: [
+        { text: 'Put a point far from the line on its own class’s side, by clicking or with “Add point”. The line does not move.' },
+        { text: 'Drag the C slider to the left. The ruler gets wider, points may poke into it, and there are more gold rings.' },
+        { text: 'Load “circles” with the linear kernel. No straight line separates a ring from its centre, so the accuracy stays far below 100%. Then switch to “RBF kernel”: the boundary closes around the centre.', action: 'Load circles, linear' },
+      ],
+      aha: 'The ringed points are the **support vectors**. Only they define the boundary; you could delete all the others. The SVM looks for the **maximum margin**, the widest ruler, with width $2/\\|\\mathbf{w}\\|$.',
+      pitfall: 'Gold rings do not only sit on the edges. With a small C, points inside the margin or on the wrong side count as support vectors too.',
+    }),
+    kernelPlain: explain({
+      picture: 'Cyan points sit in the middle, magenta ones in a ring around them. A ruler cannot get between them. But lift every point, the farther out the higher: then the ring is on top, the middle at the bottom, and a flat board fits in between.',
+      watch: 'The points rise onto a bowl of height $x_1^2 + x_2^2$. The transparent plane separates them. Where it cuts the bowl lies the gold circle. The white circle is the same one, down on the floor.',
+      try: [
+        { text: 'Press Play. The higher the points rise, the clearer the plane appears.' },
+        { text: 'Drag C all the way to the left. More points become support vectors (gold spheres), yet the split stays almost error-free.', action: 'Set C = 0.1' },
+        { text: 'Make new data with “New”. The plane tilts a little, and down below the boundary stays a circle.' },
+      ],
+      aha: "This is the **kernel trick**: what is not linearly separable in 2D becomes so after lifting with $\\varphi$. The SVM only needs the inner products $K(\\mathbf{x},\\mathbf{x}')$, so $\\varphi$ never has to be computed. Here it is computed only so you can see it.",
+      pitfall: 'This $\\varphi$ only suits round patterns. The RBF kernel in the other mode lifts the points into infinitely many dimensions and also separates moons and XOR.',
+    }),
   },
   gmm: {
     title: 'Mixture of Gaussians & EM',
@@ -309,6 +375,17 @@ export const en = {
     monotone: 'log-likelihood never decreases under EM',
     weights: 'Mixing weights $\\pi_k$',
     updates: 'Updates',
+    plain: explain({
+      picture: 'A pile of points without labels. You suspect they come from K clouds. EM takes turns guessing: which point belongs to which cloud? And then, where is each cloud?',
+      watch: 'Each ellipse is a cloud. The solid line encloses its core (1σ), the dashed one most of it (2σ). A point has the colour of the cloud it belongs to. If it is undecided, the colours mix.',
+      try: [
+        { text: 'Press Step a few times. Each step moves the ellipses to their points and then recolours the points. The curve below rises.' },
+        { text: 'Load a bad start and press Run. EM gets stuck: one ellipse covers two clouds, and two share the third. The log-likelihood ends near −2.0 instead of −1.33.', action: 'Load a bad start' },
+        { text: 'Set K to 6 and let EM run. The clouds get cut into pieces, and the log-likelihood still ends higher than with K = 3.' },
+      ],
+      aha: 'This is **expectation–maximization**. The E-step computes each point’s **responsibility** $\\gamma_{ik}$, how much it belongs to cloud k. The M-step resets the centre, shape and weight of every cloud. The log-likelihood cannot decrease along the way. (The app gives every ellipse a minimum width, so the fourth decimal occasionally wobbles.)',
+      pitfall: 'Not decreasing does not mean finding the best. EM climbs the nearest hill, and which one that is depends on the start. And with more clouds the model almost always fits better, even when there are no more groups.',
+    }),
   },
   nn: {
     title: 'How Hidden Layers Warp Space',
@@ -326,11 +403,22 @@ export const en = {
     morphName: 'Morph t, input to hidden space',
     explain:
       'At $t=0$ you see the input plane, coloured by the prediction, with the curved decision boundary in gold. At $t=1$ every point sits at its hidden activation $\\mathbf{h}(\\mathbf{x})$. The sheet is folded and stretched until the classes can be split by a flat plane, because the output layer is only linear.',
+    plain: explain({
+      picture: 'Cyan points sit in the middle, magenta ones in a ring around them. No straight line separates them. The network kneads the plane like dough until a flat board separates the two classes.',
+      watch: 'The sheet is the input plane, coloured by the prediction. The gold line is the boundary where the network is torn 50 to 50. The t slider turns the flat plane into the space of the last hidden layer.',
+      try: [
+        { text: 'Drag t to 1. The sheet folds in space, and a flat gold plane separates the classes.' },
+        { text: 'Load XOR with the small network 2 → 3 → 1. The accuracy gets stuck just under 80%, however long you wait.', action: 'XOR with small network' },
+        { text: 'Then press “Re-initialize” until it works. Here the second try is enough: with different starting weights the same network reaches almost 100%.' },
+      ],
+      aha: 'Each layer is a linear map followed by an **activation function** (here tanh) that bends space. The output layer is linear and can only split with a flat plane. So the **hidden layers** learn to deform space until a plane is enough.',
+      pitfall: 'The accuracy only counts the training points. 100% does not mean the network classifies new points correctly.',
+    }),
   },
   resnet: {
     chart: (p: string, r: string) => `Gradient norm by layer, log scale: plain ${p} versus residual ${r} at the first layer`,
     chartAxis: 'log₁₀‖∂x_L/∂x_ℓ‖ · layer ℓ →',
-    plain: 'Plain',
+    plainNet: 'Plain',
     residual: 'Residual',
     stage: "3D hidden states of a plain and a residual network, with each input's path through the layers",
     hint: 'Each coloured dot is one input vector in a 3D hidden state; trails show its path through the layers',
@@ -352,6 +440,17 @@ export const en = {
     residualGrad: 'residual ‖∂x_L/∂x₀‖',
     backwardExplain:
       "The identity term keeps each layer's Jacobian close to $I$, so the product neither vanishes nor explodes and early layers still receive gradient. Spectral norms are computed by SVD.",
+    plain: explain({
+      picture: 'A game of telephone with 30 people: each passes the message on slightly changed, and nonsense arrives at the end. In the residual network each person passes the message on unchanged and only attaches a short note.',
+      watch: 'Left is the plain network, right the residual one. Each coloured dot is one input, its trail the path through the layers, and the grey dots the start. The curve below shows how much gradient still arrives at each layer on the way back.',
+      try: [
+        { text: 'Press Play. On the left all points run together into one clump and the spread drops to 0%. On the right the cloud survives.' },
+        { text: 'Look at the curve: in the plain network (magenta) the gradient shrinks to below $10^{-4}$ toward the input, while in the residual network (green) it stays on the order of 1. At depth 60 the gap grows even larger.', action: 'Set depth 60' },
+        { text: 'Turn the weight scale up to 3. Now the points on the left stay apart, because tanh pushes them into the corners of a cube. The gradient still vanishes, even more strongly.', action: 'Set σw = 3' },
+      ],
+      aha: 'Without a shortcut the gradient is multiplied layer by layer, and many factors below 1 leave almost nothing: the **vanishing gradient**. The **skip connection** $x_{\\ell+1} = x_\\ell + F(x_\\ell)$ puts an identity matrix into every factor, so something always gets through.',
+      pitfall: 'Nothing is trained here. The weights are random; the scene only shows how signal and gradient pass through the layers. The branch $F$ is also scaled down by $1/\\sqrt{L}$.',
+    }),
   },
   attention: {
     title: 'Sequence Models: Attention',
@@ -374,6 +473,17 @@ export const en = {
     summary: (q: string, top: string) => `Query ${q} attends most to ${top}.`,
     explain:
       'Each row is a probability distribution. The query “it” scores highest against nearby noun embeddings, so its output $\\mathbf{z}$ moves toward “cat”. Lower τ sharpens the softmax, and rotating $W_Q$ changes what each token looks for.',
+    plain: explain({
+      picture: 'Who is “it” in “the cat sat on the mat because it was tired”? You look at the other words and decide which one fits. Attention does exactly that: every word spreads 100% of its attention over all words, itself included.',
+      watch: 'Each sphere is a word as a point in space. The gold word is the one asking. The thicker the line and sphere, the more attention a word gets; the percentages sit next to it. The green arrow $\\mathbf{z}$ is the weighted average, the answer.',
+      try: [
+        { text: 'The question comes from “it”: 55% goes to “cat”, 22% to “it” itself. Click “mat”: it looks mostly at itself and at “on”.' },
+        { text: 'Lower the temperature τ all the way. The distribution gets sharp: for “it” almost 100% goes to “cat”, and the entropy drops toward 0.', action: 'Set τ = 0.15' },
+        { text: 'Rotate $W_Q$ by 90°. “it” now asks for something else and looks mostly at “sat” and “was”.', action: 'Set θ = 90°' },
+      ],
+      aha: 'This is **attention**: the **query** is compared with every **key** by an inner product, **softmax** turns the scores into weights that add up to 1, and the output is the weighted sum of the **values**. Every row of the matrix is such a distribution.',
+      pitfall: 'The word vectors here are placed by hand, and $W_K = W_V = I$. In a real transformer the embeddings and all three matrices are learned, usually with hundreds of dimensions instead of three.',
+    }),
   },
 }
 

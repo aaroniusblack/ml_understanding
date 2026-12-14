@@ -5,7 +5,7 @@ import { Line } from '@react-three/drei'
 import { Pause, Play, RotateCcw, Shuffle, StepForward } from 'lucide-react'
 import { Stage } from '@/components/Stage'
 import { Axes, Dots } from '@/components/three'
-import { Bar, M, Panel, Section, Segmented, SliderRow, Stat, Stats, Swatch, Tx } from '@/components/controls'
+import { Bar, Explainer, M, Panel, Section, Segmented, SliderRow, Stat, Stats, Swatch, Tx } from '@/components/controls'
 import { Button } from '@/components/ui/button'
 import { emStep, initGMM, sampleClusters } from '@/lib/gmm'
 import { eig, fmt, lerp, type Mat, type V3, type Vec } from '@/lib/math'
@@ -105,6 +105,17 @@ export default function GMMModule() {
   const colors = g.resp.map((r) => r.reduce((acc, w, k) => acc.add(pal[k].clone().multiplyScalar(w)), new THREE.Color(0, 0, 0)))
   const pts = X.map((x) => [x[0], x[1], x[2] ?? 0] as V3)
   const lo = Math.min(...hist), hi = Math.max(...hist)
+  // Data seed 4, K = 3, init seed 15 in 2D: EM converges to a local optimum (avg log-likelihood ≈ −2.005 vs. ≈ −1.329).
+  const badStart = () => {
+    const g0 = initGMM(sampleClusters(450, 3, 2, 4), 3, 15)
+    setDim(2)
+    setK(3)
+    setDataSeed(4)
+    setInitSeed(15)
+    setG(g0)
+    setHist([g0.ll])
+    setPlaying(false)
+  }
 
   return (
     <>
@@ -114,6 +125,7 @@ export default function GMMModule() {
         {g.mu.map((m, k) => <Gaussian key={`${k}-${dim}`} mu={m} S={g.S[k]} color={C.palette[k]} dim={dim} />)}
       </Stage>
       <Panel title={T.title} formula="p(\mathbf{x}) = \sum_{k=1}^{K}\pi_k\,\mathcal{N}(\mathbf{x}\mid\boldsymbol\mu_k,\Sigma_k)" hint={T.hint}>
+        <Explainer id="gmm" content={T.plain} actions={[undefined, badStart]} />
         <Section title={t.common.data} aside={<Button size="sm" variant="ghost" onClick={() => setDataSeed(dataSeed + 1)}><Shuffle />{T.newData}</Button>}>
           <Segmented label={t.common.dimension} value={dim} onChange={setDim} options={[{ value: 2, label: T.dims[2] }, { value: 3, label: T.dims[3] }]} />
           <SliderRow label={T.components} value={K} min={1} max={6} step={1} onChange={setK} format={(v) => String(v)} />

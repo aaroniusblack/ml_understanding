@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { Plus, Minus } from 'lucide-react'
 import { Stage } from '@/components/Stage'
 import { Arrow, Axes, Grid } from '@/components/three'
-import { M, MatrixInput, Panel, PlayBar, Presets, Section, Segmented, Stat, Stats, Toggle } from '@/components/controls'
+import { Explainer, M, MatrixInput, Panel, PlayBar, Presets, Section, Segmented, Stat, Stats, Toggle } from '@/components/controls'
 import { Button } from '@/components/ui/button'
 import { det, identity, lerpMat, mulMV, texMat, to3, toMatrix4, fmt, type Mat } from '@/lib/math'
 import { C } from '@/lib/palette'
@@ -65,6 +65,11 @@ export default function Sandbox() {
         ))}
       </Stage>
       <Panel title={t.app.titles.sandbox} formula="A_t = (1-t)\,I + t\,A,\qquad \mathbf{v}\mapsto A_t\mathbf{v}" hint={t.sandbox.hint}>
+        <Explainer
+          id="sandbox"
+          content={t.sandbox.plain}
+          actions={[undefined, undefined, () => (setSpace('2D'), setMats({ ...mats, 2: PRESETS[2].find((p) => p.key === 'project')!.value }), setT(1))]}
+        />
         <Section title={t.common.space}>{selector}</Section>
         <Section title={t.sandbox.transformation}>
           <MatrixInput label="A =" value={A} onChange={(m) => setMats({ ...mats, [dim]: m })} />

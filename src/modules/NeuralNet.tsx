@@ -4,7 +4,7 @@ import { useFrame } from '@react-three/fiber'
 import { Pause, Play, RotateCcw } from 'lucide-react'
 import { Stage } from '@/components/Stage'
 import { Axes } from '@/components/three'
-import { Panel, PlayBar, Section, Segmented, SliderRow, Stat, Stats, Tx } from '@/components/controls'
+import { Explainer, Panel, PlayBar, Section, Segmented, SliderRow, Stat, Stats, Tx } from '@/components/controls'
 import { Button } from '@/components/ui/button'
 import { makeDataset, type DatasetName } from '@/lib/data'
 import { createMLP, forward, trainStep, type MLP } from '@/lib/mlp'
@@ -161,6 +161,22 @@ export default function NeuralNet() {
         <NNScene net={net} data={data} t={t} playing={playing} lr={10 ** lr} onStats={setStats} />
       </Stage>
       <Panel title={T.title} formula="\mathbf{h} = \tanh(W\mathbf{x}+\mathbf{b}) \in (-1,1)^3,\qquad \hat{y} = \sigma(\mathbf{w}^\top\mathbf{h} + b_{\text{out}})" hint={T.hint}>
+        <Explainer
+          id="nn"
+          content={T.plain}
+          actions={[
+            undefined,
+            // XOR, 2-3-1, seed 1, η = 10^-1.5 stalls near 79 %; seeds 2 and 3 (two re-inits) reach 79 % and 99 %.
+            () => {
+              setDs('xor')
+              setArch('2-3-1')
+              setSeed(1)
+              setLr(-1.5)
+              net.current = createMLP([...ARCH['2-3-1']], 1)
+              setPlaying(true)
+            },
+          ]}
+        />
         <Section title={T.task}>
           <Segmented label={tr.common.dataset} value={ds} onChange={setDs} options={(['circles', 'moons', 'xor', 'spiral'] as const).map((d) => ({ value: d, label: tr.common.datasets[d] }))} />
           <Segmented label={T.architecture} value={arch} onChange={setArch} options={[{ value: '2-3-1', label: '2 → 3 → 1' }, { value: '2-8-3-1', label: '2 → 8 → 3 → 1' }]} />

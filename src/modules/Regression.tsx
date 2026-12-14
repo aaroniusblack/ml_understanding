@@ -4,7 +4,7 @@ import { Matrix, QrDecomposition, inverse } from 'ml-matrix'
 import { CircleAlert } from 'lucide-react'
 import { Stage } from '@/components/Stage'
 import { Arrow, Axes, Label, PlaneQuad } from '@/components/three'
-import { M, MatrixInput, Panel, PlayBar, Section, Stat, Stats, Toggle, Tx } from '@/components/controls'
+import { Explainer, M, MatrixInput, Panel, PlayBar, Section, Stat, Stats, Toggle, Tx } from '@/components/controls'
 import { Button } from '@/components/ui/button'
 import { add, det, fmt, lerpV, norm, normalize, rng, scale, sub, texMat, texVec, to3, type Mat, type V3 } from '@/lib/math'
 import { C } from '@/lib/palette'
@@ -48,10 +48,12 @@ function DataPlot({ X, y, beta }: { X: Mat; y: number[]; beta: number[] }) {
   )
 }
 
+const X0: Mat = [[1, -1], [1, 0.5], [1, 2]]
+
 export default function Regression() {
   const t = useT()
   const T = t.regression
-  const [X, setX] = useState<Mat>([[1, -1], [1, 0.5], [1, 2]])
+  const [X, setX] = useState<Mat>(X0)
   const [Y, setY] = useState<Mat>([[0.4], [2.2], [1.6]])
   const [tt, setT] = useState(1)
   const [combo, setCombo] = useState(true)
@@ -108,6 +110,17 @@ export default function Regression() {
         {scene}
       </Stage>
       <Panel title={T.title} formula="\hat{\mathbf{y}} = X(X^\top X)^{-1}X^\top\mathbf{y},\quad X^\top\mathbf{e} = \mathbf{0}" hint={T.hint}>
+        <Explainer
+          id="regression"
+          content={T.plain}
+          actions={[
+            undefined,
+            // y = 0.5 + x for x = −1, 0.5, 2: y lies in the column space, so e = 0.
+            () => (setX(X0), setY([[-0.5], [1], [2.5]]), setT(1)),
+            // Equal x values make both columns (1, 1, 1): XᵀX is singular.
+            () => setX([[1, 1], [1, 1], [1, 1]]),
+          ]}
+        />
         <Section title={T.design} aside={<Button size="sm" variant="ghost" onClick={randomize}>{T.randomize}</Button>}>
           <div className="flex gap-sm">
             <div className="flex-[2]"><MatrixInput label="X =" value={X} onChange={setX} cellLabel={(i, j) => T.xCell(i + 1, j + 1)} /></div>

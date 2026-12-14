@@ -73,6 +73,17 @@ export const de: Dict = {
     removeVector: 'Vektor entfernen',
     vectorCell: (i, axis) => `Vektor ${i} ${axis}`,
     presets: { rot90: 'Drehen 90°', shear: 'Scherung', scale: 'Skalieren', reflect: 'Spiegeln', project: 'Projizieren', rotz: 'Drehen um z', stretch: 'Strecken', flatten: 'Plattdrücken' },
+    plain: {
+      picture: 'Eine Matrix ist eine Bauanleitung, um den ganzen Raum zu verformen: dehnen, drehen, scheren, spiegeln. Gerade Linien bleiben dabei gerade, und der Ursprung bleibt, wo er ist.',
+      watch: 'Das blaue Gitter ist der verformte Raum, das graue darunter der ursprüngliche. Der rote und der grüne Pfeil zeigen, wo die Basisvektoren $\\hat{\\imath}$ und $\\hat{\\jmath}$ landen. Die blassen Pfeile sind deine Vektoren vorher, die kräftigen nachher.',
+      try: [
+        { text: 'Drück Abspielen. Das Gitter verformt sich Schritt für Schritt von „nichts tun“ bis zu A.' },
+        { text: 'Ändere eine Zahl in der ersten Spalte von A. Von den beiden Basisvektoren bewegt sich nur der rote $\\hat{\\imath}$, der grüne $\\hat{\\jmath}$ bleibt stehen.' },
+        { text: 'Lade „Projizieren“. Die ganze Ebene fällt auf eine Gerade, und $\\det(A)$ wird 0.', action: 'Projizieren laden' },
+      ],
+      aha: 'Die **Spalten** von A sind genau die Stellen, an denen die **Basisvektoren** landen. Jeder andere Vektor folgt daraus: $A\\mathbf{v} = v_1\\mathbf{a}_1 + v_2\\mathbf{a}_2$. Deshalb heißt die Abbildung **linear**.',
+      pitfall: 'Der Regler t zeigt nur einen Film von $I$ nach $A$, nämlich $A_t = (1-t)I + tA$. Die Zwischenbilder sind keine echte Drehung: Bei „Drehen 90°“ schrumpft das Gitter unterwegs, bei $t = 0.5$ ist $\\det(A_t) = 0.5$.',
+    },
   },
   determinant: {
     title: 'Matrizen & Determinanten',
@@ -90,6 +101,17 @@ export const de: Dict = {
     negative: (d, s) => `Negative Determinante: ${theUnit(d)} wird mit ${s} skaliert, und die Orientierung kehrt sich um (ein Spiegelbild).`,
     positive: (d, s) => `${theUnit(d)} jedes Bereichs wird mit ${s} multipliziert. Das gilt für jede Form, nicht nur für ${d === 2 ? 'das Einheitsquadrat' : 'den Einheitswürfel'}.`,
     presets: { stretch: 'Strecken', shear: 'Scherung', flip: 'Vertauschen', singular: 'Singulär', mirror: 'Spiegeln', plane: '→ Ebene', line: '→ Gerade' },
+    plain: {
+      picture: 'Leg ein Quadrat aus Papier aufs Gitter und lass die Matrix darauf los. Es wird zu einem schiefen Viereck. Die Determinante sagt, um welchen Faktor sich seine Fläche ändert.',
+      watch: 'Die gefärbte Fläche ist das Bild des Einheitsquadrats. Türkis heißt: Die Orientierung bleibt. Magenta heißt: Es wurde gespiegelt. Gelb heißt: Es ist platt, die Fläche ist 0.',
+      try: [
+        { text: 'Lade „Strecken“. Die Breite wird 2-mal so groß, die Höhe 1.5-mal, die Fläche also 3-mal.', action: 'Strecken laden' },
+        { text: 'Lade „Vertauschen“ und drück Abspielen. Unterwegs wird das Quadrat zu einem Strich, dann klappt es um. Am Ende ist $\\det = -1$.', action: 'Vertauschen laden' },
+        { text: 'Lade „Singulär“. Das Quadrat liegt platt auf einer Linie, der Rang fällt auf 1.', action: 'Singulär laden' },
+      ],
+      aha: 'Die **Determinante** ist der Faktor, um den die Matrix jede Fläche ändert, nicht nur die des Quadrats. Ihr Vorzeichen sagt, ob gespiegelt wird. Ist sie 0, geht eine Richtung verloren, und A hat keine **Inverse**.',
+      pitfall: 'Gleiche Fläche heißt nicht gleiche Form. „Scherung“ macht das Quadrat ganz schief, und trotzdem ist $\\det = 1$.',
+    },
   },
   eigen: {
     stage: '2D-Ansicht: Eigengeraden von A, ein Ring aus Testvektoren und der Probevektor v mit seinem Bild A_t v',
@@ -140,6 +162,17 @@ export const de: Dict = {
     explain:
       'Niveaumengen sind Ellipsen, wenn beide Eigenwerte dasselbe Vorzeichen haben, und Hyperbeln, wenn die Vorzeichen verschieden sind. Ein Eigenwert null macht daraus parallele Geraden. Die Hesse-Matrix von f ist $2A$, also klassifiziert derselbe Test die kritischen Punkte jeder glatten Funktion.',
     presets: { bowl: 'Schüssel', saddle: 'Sattel', valley: 'Rinne', cap: 'Kappe' },
+    plain: {
+      picture: 'Mach aus einer Matrix eine Landschaft: Über jedem Punkt $\\mathbf{x}$ steht die Höhe $f(\\mathbf{x}) = \\mathbf{x}^\\top A\\mathbf{x}$. Heraus kommt immer eine von vier Formen: Schüssel, Kappe, Sattel oder Rinne.',
+      watch: 'Die gelbe und die violette Kurve laufen entlang der beiden Eigenvektoren. Entlang jeder ist die Fläche eine Parabel, nach oben offen bei positivem λ, nach unten bei negativem. Türkise Höhenlinien liegen über null, magentafarbene darunter.',
+      try: [
+        { text: 'Schieb $\\lambda_2$ langsam von negativ nach positiv. Der Sattel wird bei 0 kurz zur Rinne, dann zur Schüssel. Unten im Panel steht jeweils der Name.' },
+        { text: 'Lade „Rinne“. Ein Eigenwert ist 0, in seiner Richtung ist die Fläche ganz flach. Es gibt eine ganze Linie von Tiefpunkten.', action: 'Rinne laden' },
+        { text: 'Dreh am Regler „Drehung θ von Q“. Die Form dreht sich nur mit. Die Zahlen in A ändern sich, $\\det A$ und die Spur bleiben gleich.' },
+      ],
+      aha: 'Die **Eigenwerte** bestimmen die Form, die **Eigenvektoren** ihre Lage. Sind beide positiv, ist es eine Schüssel, und die Matrix heißt **positiv definit**. Verschiedene Vorzeichen geben einen Sattel. Mit demselben Test prüft man, ob ein flacher Punkt ein Minimum ist, dann mit der **Hesse-Matrix**.',
+      pitfall: 'Den Einträgen sieht man die Form nicht an. $\\begin{pmatrix}0.5&1\\\\1&0.5\\end{pmatrix}$ hat nur positive Zahlen und ist trotzdem ein Sattel: Die Eigenwerte sind $1.5$ und $-0.5$.',
+    },
   },
   optimization: {
     title: 'Gradienten & nichtlineare Optimierung',
@@ -191,6 +224,17 @@ export const de: Dict = {
     dataSpace: 'Dieselbe Anpassung im Datenraum',
     explain: 'Die senkrechten Residuen links sind die Komponenten des einen Vektors e rechts, der orthogonal zur Ebene steht.',
     singular: 'Die Spalten von X sind linear abhängig, also ist XᵀX singulär und β nicht eindeutig.',
+    plain: {
+      picture: 'Du hast drei Messpunkte und willst eine Gerade hindurchlegen. Genau durch alle drei klappt fast nie. Kleinste Quadrate nimmt die Gerade, bei der die Summe der quadrierten senkrechten Abstände am kleinsten ist.',
+      watch: 'Unten im Panel siehst du das vertraute Bild: gelbe Punkte, grüne Gerade, magentafarbene Abstände. Die 3D-Ansicht zeigt dasselbe anders. Jede Achse ist eine Messung, also sind die drei y-Werte zusammen ein einziger gelber Pfeil $\\mathbf{y}$. Die Vorhersagen aller möglichen Geraden bilden die violette Ebene, und der grüne Pfeil $\\hat{\\mathbf{y}}$ ist ihr Punkt, der $\\mathbf{y}$ am nächsten liegt.',
+      try: [
+        { text: 'Drück Abspielen. $\\mathbf{y}$ wandert auf kürzestem Weg zur Ebene. Der weiße Winkel zeigt: Der Fehler $\\mathbf{e}$ steht senkrecht auf ihr.' },
+        { text: 'Leg die drei Punkte genau auf eine Gerade. Dann liegt $\\mathbf{y}$ schon in der Ebene, und der Fehler (SSE) wird 0.', action: 'Punkte auf eine Gerade legen' },
+        { text: 'Gib allen drei Punkten denselben x-Wert. Dann gibt es keine eindeutig beste Gerade, und die App meldet, dass $X^\\top X$ singulär ist.', action: 'Gleiche x-Werte setzen' },
+      ],
+      aha: 'Kleinste Quadrate ist eine **Projektion**: $\\hat{\\mathbf{y}}$ ist der Schatten von $\\mathbf{y}$ auf der Ebene der möglichen Vorhersagen. Dort steht der Fehler senkrecht auf beiden Spalten von X, also $X^\\top\\mathbf{e} = \\mathbf{0}$. Daraus folgt direkt die **Normalengleichung** $X^\\top X\\boldsymbol\\beta = X^\\top\\mathbf{y}$.',
+      pitfall: 'Die Achsen der 3D-Ansicht sind nicht x und y, sondern die drei Messungen. Ein Punkt im Diagramm unten ist eine Zeile der Tabelle, ein Pfeil oben eine ganze Spalte.',
+    },
   },
   pca: {
     stage: '3D-Punktwolke mit den Pfeilen ihrer Hauptkomponenten und dem 2σ-Kovarianzellipsoid',
@@ -277,6 +321,28 @@ export const de: Dict = {
     boundary2d: '2D-Grenze: ',
     kernelExplain:
       "In 2D trennt keine Gerade die Ringe. Nach dem Anheben mit φ schafft das eine Ebene. Die SVM braucht nur die Skalarprodukte $K(\\mathbf{x},\\mathbf{x}')$, also muss φ nie explizit berechnet werden. Das ist der Kernel-Trick.",
+    plain: {
+      picture: 'Zwei Gruppen von Punkten liegen auf dem Tisch. Leg ein möglichst breites Lineal so dazwischen, dass keine Gruppe hineinragt. Die Mittellinie des Lineals ist die Trennlinie.',
+      watch: 'Die weiße Linie trennt die Klassen, die gestrichelten Linien sind die Kanten des Lineals. Gelbe Ringe markieren die Punkte, an denen das Lineal anliegt. Die Hintergrundfarbe zeigt, welche Klasse das Modell an jeder Stelle vorhersagt.',
+      try: [
+        { text: 'Setz weit weg von der Linie einen Punkt auf die Seite seiner Klasse, per Klick oder mit „Punkt hinzufügen“. Die Linie bewegt sich nicht.' },
+        { text: 'Zieh den Regler C nach links. Das Lineal wird breiter, dafür dürfen Punkte hineinragen, und es gibt mehr gelbe Ringe.' },
+        { text: 'Lade „Kreise“ mit linearem Kernel. Keine Gerade trennt einen Ring von seiner Mitte, die Genauigkeit bleibt weit unter 100 %. Stell dann auf „RBF-Kernel“: Die Grenze schließt sich um die Mitte.', action: 'Kreise linear laden' },
+      ],
+      aha: 'Die Punkte mit Ring heißen **Stützvektoren**. Nur sie bestimmen die Trennlinie, alle anderen könnte man löschen. Die SVM sucht den **maximalen Rand**, also das breiteste Lineal mit der Breite $2/\\|\\mathbf{w}\\|$.',
+      pitfall: 'Gelbe Ringe sitzen nicht nur auf den Kanten. Bei kleinem C zählen auch Punkte im Rand oder auf der falschen Seite als Stützvektoren.',
+    },
+    kernelPlain: {
+      picture: 'Türkise Punkte liegen in der Mitte, magentafarbene im Ring drumherum. Mit einem Lineal kommst du nicht dazwischen. Heb aber jeden Punkt an, je weiter außen, desto höher: Dann liegt der Ring oben, die Mitte unten, und ein flaches Brett passt dazwischen.',
+      watch: 'Die Punkte steigen auf eine Schale mit der Höhe $x_1^2 + x_2^2$. Die durchsichtige Ebene trennt sie. Wo sie die Schale schneidet, liegt der gelbe Kreis. Der weiße Kreis ist derselbe, nur unten auf dem Boden.',
+      try: [
+        { text: 'Drück Abspielen. Je höher die Punkte steigen, desto deutlicher erscheint die Ebene.' },
+        { text: 'Zieh C ganz nach links. Mehr Punkte werden zu Stützvektoren (gelbe Kugeln), getrennt wird trotzdem fast fehlerfrei.', action: 'C = 0.1 setzen' },
+        { text: 'Erzeug mit „Neu“ andere Daten. Die Ebene kippt etwas, unten bleibt die Grenze ein Kreis.' },
+      ],
+      aha: "Das ist der **Kernel-Trick**: Was in 2D nicht linear trennbar ist, wird es nach dem Anheben mit $\\varphi$. Die SVM braucht dafür nur Skalarprodukte $K(\\mathbf{x},\\mathbf{x}')$, $\\varphi$ selbst muss man nie ausrechnen. Hier geschieht es nur zum Anschauen.",
+      pitfall: 'Dieses $\\varphi$ passt nur zu runden Mustern. Der RBF-Kernel im anderen Modus hebt die Punkte in unendlich viele Dimensionen und trennt auch Monde und XOR.',
+    },
   },
   gmm: {
     title: 'Gaußsches Mischmodell & EM',
@@ -292,6 +358,17 @@ export const de: Dict = {
     monotone: 'Unter EM sinkt die Log-Likelihood nie',
     weights: 'Mischgewichte $\\pi_k$',
     updates: 'Aktualisierungen',
+    plain: {
+      picture: 'Ein Haufen Punkte ohne Etiketten. Du vermutest, dass sie aus K Wolken stammen. EM rät abwechselnd: Welcher Punkt gehört zu welcher Wolke? Und wo liegt dann jede Wolke?',
+      watch: 'Jede Ellipse ist eine Wolke. Die volle Linie umschließt ihren Kern (1σ), die gestrichelte den Großteil (2σ). Ein Punkt hat die Farbe der Wolke, zu der er gehört. Ist er unentschieden, mischen sich die Farben.',
+      try: [
+        { text: 'Drück ein paarmal auf Schritt. Jeder Schritt schiebt die Ellipsen zu ihren Punkten und färbt die Punkte dann neu. Die Kurve darunter steigt.' },
+        { text: 'Lade einen ungünstigen Start und drück Start. EM bleibt hängen: Eine Ellipse umfasst zwei Wolken, zwei teilen sich die dritte. Die Log-Likelihood endet bei etwa −2.0 statt −1.33.', action: 'Ungünstigen Start laden' },
+        { text: 'Stell K auf 6 und lass EM laufen. Die Wolken werden in Stücke geteilt, und die Log-Likelihood landet trotzdem höher als mit K = 3.' },
+      ],
+      aha: 'Das ist **Expectation–Maximization**. Der E-Schritt berechnet für jeden Punkt die **Verantwortung** $\\gamma_{ik}$, also wie sehr er zu Wolke k gehört. Der M-Schritt setzt Mitte, Form und Gewicht jeder Wolke neu. Dabei kann die Log-Likelihood nicht sinken. (Die App gibt jeder Ellipse eine Mindestbreite, deshalb wackelt selten die vierte Nachkommastelle.)',
+      pitfall: 'Nicht sinken heißt nicht, das Beste zu finden. EM klettert auf den nächsten Hügel, und welcher das ist, hängt vom Start ab. Und mit mehr Wolken passt das Modell fast immer besser, auch wenn es gar nicht mehr Gruppen gibt.',
+    },
   },
   nn: {
     title: 'Wie verborgene Schichten den Raum verbiegen',
@@ -309,11 +386,22 @@ export const de: Dict = {
     morphName: 'Verformung t, Eingaberaum zu verborgenem Raum',
     explain:
       'Bei $t=0$ siehst du die Eingabeebene, gefärbt nach der Vorhersage, mit der gekrümmten Entscheidungsgrenze in Gold. Bei $t=1$ sitzt jeder Punkt an seiner verborgenen Aktivierung $\\mathbf{h}(\\mathbf{x})$. Die Fläche wird gefaltet und gedehnt, bis eine flache Ebene die Klassen trennen kann, denn die Ausgabeschicht ist nur linear.',
+    plain: {
+      picture: 'Türkise Punkte liegen in der Mitte, magentafarbene im Ring drumherum. Keine Gerade trennt sie. Das Netz knetet die Ebene wie einen Teig, bis ein flaches Brett die beiden Klassen trennt.',
+      watch: 'Die Fläche ist die Eingabeebene, gefärbt nach der Vorhersage. Die gelbe Linie ist die Grenze, an der das Netz 50 zu 50 schwankt. Der Regler t verwandelt die flache Ebene in den Raum der letzten verborgenen Schicht.',
+      try: [
+        { text: 'Zieh t auf 1. Die Ebene faltet sich im Raum, und eine flache gelbe Ebene trennt die Klassen.' },
+        { text: 'Lade XOR mit dem kleinen Netz 2 → 3 → 1. Die Genauigkeit bleibt bei knapp 80 % hängen, auch wenn du lange wartest.', action: 'XOR mit kleinem Netz' },
+        { text: 'Drück dann „Neu initialisieren“, bis es klappt. Hier reicht der zweite Versuch: Mit anderen Startgewichten schafft dasselbe Netz fast 100 %.' },
+      ],
+      aha: 'Jede Schicht ist eine lineare Abbildung, gefolgt von einer **Aktivierungsfunktion** (hier tanh), die den Raum biegt. Die Ausgabeschicht ist linear und trennt nur mit einer flachen Ebene. Also lernen die **verborgenen Schichten**, den Raum so zu verformen, dass eine Ebene reicht.',
+      pitfall: 'Die Genauigkeit zählt nur die Trainingspunkte. 100 % heißt nicht, dass das Netz neue Punkte richtig einordnet.',
+    },
   },
   resnet: {
     chart: (p, r) => `Gradientennorm pro Schicht, logarithmisch: einfach ${p} gegenüber residual ${r} in der ersten Schicht`,
     chartAxis: 'log₁₀‖∂x_L/∂x_ℓ‖ · Schicht ℓ →',
-    plain: 'Einfach',
+    plainNet: 'Einfach',
     residual: 'Residual',
     stage: '3D-Zustände der verborgenen Schichten eines einfachen und eines residualen Netzes, mit dem Weg jeder Eingabe durch die Schichten',
     hint: 'Jeder farbige Punkt ist ein Eingabevektor in einem verborgenen 3D-Zustand; die Spuren zeigen seinen Weg durch die Schichten',
@@ -335,6 +423,17 @@ export const de: Dict = {
     residualGrad: 'residual ‖∂x_L/∂x₀‖',
     backwardExplain:
       'Der Identitätsterm hält die Jacobi-Matrix jeder Schicht nahe bei $I$. Deshalb verschwindet das Produkt nicht und explodiert nicht, und frühe Schichten bekommen weiterhin Gradient. Die Spektralnormen werden per SVD berechnet.',
+    plain: {
+      picture: 'Stille Post mit 30 Leuten: Jeder gibt die Nachricht leicht verändert weiter, am Ende kommt Unsinn an. Im Residual-Netz gibt jeder die Nachricht unverändert weiter und hängt nur eine kleine Notiz an.',
+      watch: 'Links das einfache Netz, rechts das Residual-Netz. Jeder bunte Punkt ist eine Eingabe, seine Spur zeigt den Weg durch die Schichten, die grauen Punkte den Start. Die Kurve unten zeigt, wie viel Gradient auf dem Rückweg in jeder Schicht noch ankommt.',
+      try: [
+        { text: 'Drück Abspielen. Links laufen alle Punkte zu einem Klumpen zusammen, die Streuung fällt auf 0 %. Rechts bleibt die Wolke erhalten.' },
+        { text: 'Schau auf die Kurve: Im einfachen Netz (magenta) schrumpft der Gradient zum Eingang hin auf unter $10^{-4}$, im Residual-Netz (grün) bleibt er in der Größenordnung von 1. Mit Tiefe 60 wird der Abstand noch größer.', action: 'Tiefe 60 setzen' },
+        { text: 'Dreh die Gewichtsskala auf 3. Jetzt bleiben die Punkte links auseinander, weil tanh sie in die Ecken eines Würfels drückt. Der Gradient verschwindet trotzdem, sogar noch stärker.', action: 'σw = 3 setzen' },
+      ],
+      aha: 'Ohne Abkürzung wird der Gradient Schicht für Schicht multipliziert, und viele Faktoren unter 1 ergeben fast nichts: der **verschwindende Gradient**. Die **Skip-Verbindung** $x_{\\ell+1} = x_\\ell + F(x_\\ell)$ steckt in jeden Faktor eine Einheitsmatrix, also kommt immer etwas durch.',
+      pitfall: 'Hier wird nichts trainiert. Die Gewichte sind zufällig, die Szene zeigt nur, wie Signal und Gradient durch die Schichten kommen. Der Zweig $F$ ist außerdem mit $1/\\sqrt{L}$ verkleinert.',
+    },
   },
   attention: {
     title: 'Sequenzmodelle: Attention',
@@ -357,5 +456,16 @@ export const de: Dict = {
     summary: (q, top) => `Query ${q} achtet am meisten auf ${top}.`,
     explain:
       'Die Embeddings sind von Hand für englische Wörter gesetzt, deshalb ist der Beispielsatz englisch. Jede Zeile ist eine Wahrscheinlichkeitsverteilung. Die Query „it“ punktet am höchsten bei nahen Substantiv-Embeddings, also bewegt sich ihre Ausgabe $\\mathbf{z}$ zu „cat“. Ein kleineres τ schärft den Softmax, und das Drehen von $W_Q$ ändert, wonach jedes Token sucht.',
+    plain: {
+      picture: 'Wer ist „it“ in „the cat sat on the mat because it was tired“? Du schaust auf die anderen Wörter und entscheidest, welches passt. Attention macht genau das: Jedes Wort verteilt 100 % Aufmerksamkeit auf alle Wörter, sich selbst eingeschlossen.',
+      watch: 'Jede Kugel ist ein Wort als Punkt im Raum. Das gelbe Wort fragt gerade. Je dicker Linie und Kugel, desto mehr Aufmerksamkeit bekommt ein Wort; die Prozente stehen daneben. Der grüne Pfeil $\\mathbf{z}$ ist der gewichtete Mittelwert, also die Antwort.',
+      try: [
+        { text: 'Die Frage kommt von „it“: 55 % gehen an „cat“, 22 % an „it“ selbst. Klick auf „mat“: Es schaut vor allem auf sich selbst und auf „on“.' },
+        { text: 'Senk die Temperatur τ ganz ab. Die Verteilung wird spitz: Für „it“ gehen fast 100 % an „cat“, und die Entropie fällt gegen 0.', action: 'τ = 0.15 setzen' },
+        { text: 'Dreh $W_Q$ um 90°. „it“ fragt jetzt nach etwas anderem und schaut vor allem auf „sat“ und „was“.', action: 'θ = 90° setzen' },
+      ],
+      aha: 'Das ist **Attention**: Die **Query** wird per Skalarprodukt mit jedem **Key** verglichen, **Softmax** macht daraus Gewichte, die zusammen 1 ergeben, und die Ausgabe ist die gewichtete Summe der **Values**. Jede Zeile der Matrix ist so eine Verteilung.',
+      pitfall: 'Die Wortvektoren sind hier von Hand gesetzt, und $W_K = W_V = I$. In einem echten Transformer werden Embeddings und alle drei Matrizen gelernt, meist mit Hunderten Dimensionen statt drei.',
+    },
   },
 }

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Line } from '@react-three/drei'
 import { Stage } from '@/components/Stage'
 import { Arrow, Axes, Label } from '@/components/three'
-import { M, Panel, Section, SliderRow, Stat, Stats, Toggle, Tx } from '@/components/controls'
+import { Explainer, M, Panel, Section, SliderRow, Stat, Stats, Toggle, Tx } from '@/components/controls'
 import { add, dot, fmt, mulMV, rng, scale, to3, type Mat, type V3, type Vec } from '@/lib/math'
 import { C, tint } from '@/lib/palette'
 import { tweenStep } from '@/lib/tween'
@@ -84,6 +84,14 @@ export default function Attention() {
   const w = useTween(n ? A[q] : [])
   useEffect(() => () => void (document.body.style.cursor = ''), []) // a hovered sphere must not leave the pointer cursor behind
   const z = E.reduce((acc, e, j) => add(acc, scale(e, w[j] ?? 0)), [0, 0, 0])
+  /** Puts the query on “it” (if the sentence has it) and resets the other knobs, so the experiment matches the text. */
+  const setup = (th: number, tau: number) => {
+    setTheta(th)
+    setTemp(tau)
+    setPe(true)
+    setCausal(false)
+    if (tokens.includes('it')) setQi(tokens.indexOf('it'))
+  }
   const top = n ? A[q].map((a, j) => ({ a, t: tokens[j] })).sort((x, y) => y.a - x.a).slice(0, 3) : []
 
   return (
@@ -116,6 +124,7 @@ export default function Attention() {
         </Stage>
       )}
       <Panel title={T.title} formula="\operatorname{Attn}(Q,K,V) = \operatorname{softmax}\!\Big(\frac{QK^\top}{\sqrt{d}\,\tau}\Big)V" hint={T.hint}>
+        <Explainer id="attention" content={T.plain} actions={[undefined, () => setup(0, 0.15), () => setup(Math.PI / 2, 1)]} />
         <Section title={T.sequence}>
           <input
             value={text}

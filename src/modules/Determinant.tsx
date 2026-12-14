@@ -3,7 +3,7 @@ import * as THREE from 'three'
 import { Edges } from '@react-three/drei'
 import { Stage } from '@/components/Stage'
 import { Arrow, Axes, Grid } from '@/components/three'
-import { Bar, M, MatrixInput, Panel, PlayBar, Presets, Section, Segmented, Stat, Stats } from '@/components/controls'
+import { Bar, Explainer, M, MatrixInput, Panel, PlayBar, Presets, Section, Segmented, Stat, Stats } from '@/components/controls'
 import { det, fmt, identity, lerpMat, mulMV, rank, texMat, to3, toMatrix4, type Mat } from '@/lib/math'
 import { C } from '@/lib/palette'
 import { useT } from '@/i18n'
@@ -44,6 +44,7 @@ export default function Determinant() {
   const color = Math.abs(d) < 1e-3 ? C.amber : d > 0 ? C.pos : C.neg
   const unit = T.unit[dim]
   const presets = PRESETS[dim].map((p) => ({ name: T.presets[p.key], value: p.value }))
+  const load2 = (k: PresetKey) => (setDim(2), setMats({ ...mats, 2: PRESETS[2].find((p) => p.key === k)!.value }), setT(1))
 
   return (
     <>
@@ -62,6 +63,7 @@ export default function Determinant() {
         ))}
       </Stage>
       <Panel title={T.title} formula={T.formula(dim)} hint={T.hint}>
+        <Explainer id="determinant" content={T.plain} actions={[() => load2('stretch'), () => load2('flip'), () => load2('singular')]} />
         <Segmented label={t.common.dimension} value={dim} onChange={setDim} options={[{ value: 2, label: T.dims[2] }, { value: 3, label: T.dims[3] }]} />
         <Section title={t.common.matrix}>
           <MatrixInput label="A =" value={A} onChange={(m) => setMats({ ...mats, [dim]: m })} />

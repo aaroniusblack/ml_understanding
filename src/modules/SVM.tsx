@@ -4,7 +4,7 @@ import { Line } from '@react-three/drei'
 import { Eraser, Plus, Shuffle } from 'lucide-react'
 import { Stage } from '@/components/Stage'
 import { Arrow, Dots, PointerPlane, Segs, Surface } from '@/components/three'
-import { M, MatrixInput, Panel, PlayBar, Section, Segmented, SliderRow, Stat, Stats, Swatch, Tx } from '@/components/controls'
+import { Explainer, M, MatrixInput, Panel, PlayBar, Section, Segmented, SliderRow, Stat, Stats, Swatch, Tx } from '@/components/controls'
 import { Button } from '@/components/ui/button'
 import { makeDataset, type DatasetName, type P2 } from '@/lib/data'
 import { isoLines, sampleGrid } from '@/lib/contour'
@@ -92,6 +92,7 @@ function MarginView({ modeSwitch }: { modeSwitch: ReactNode }) {
         <PointerPlane onDown={(p) => addPoint(p.x, p.y)} />
       </Stage>
       <Panel title={t.app.titles.svm} formula={T.formula} hint={T.hint}>
+        <Explainer id="svm" content={T.plain} actions={[undefined, undefined, () => (load('circles'), setKernel('linear'), setLogC(1))]} />
         <Section title={t.common.mode}>{modeSwitch}</Section>
         <Section title={t.common.data} aside={<div className="flex gap-2xs"><Button size="sm" variant="ghost" onClick={() => load(ds)}><Shuffle />{t.common.new}</Button><Button size="sm" variant="ghost" onClick={() => setPts({ X: [], y: [] })}><Eraser />{t.common.clear}</Button></div>}>
           <Segmented label={t.common.dataset} value={ds} onChange={load} options={(['blobs', 'moons', 'circles', 'xor'] as const).map((d) => ({ value: d, label: t.common.datasets[d] }))} />
@@ -171,6 +172,7 @@ function KernelView({ modeSwitch }: { modeSwitch: ReactNode }) {
         )}
       </Stage>
       <Panel title={T.kernelTitle} formula="\varphi(x_1,x_2) = (x_1,\,x_2,\,x_1^2+x_2^2),\quad K(\mathbf{x},\mathbf{x}') = \mathbf{x}^\top\mathbf{x}' + \|\mathbf{x}\|^2\|\mathbf{x}'\|^2" hint={T.kernelHint}>
+        <Explainer id="svm-kernel" content={T.kernelPlain} actions={[undefined, () => setLogC(-1)]} />
         <Section title={tr.common.mode}>{modeSwitch}</Section>
         <Section title={T.lift} aside={<Button size="sm" variant="ghost" onClick={() => setSeed(seed + 1)}><Shuffle />{tr.common.new}</Button>}>
           <PlayBar t={t} onChange={setT} label="\mathbf{x}\to\varphi(\mathbf{x})" name={T.liftName} duration={2.5} />
