@@ -1,6 +1,6 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { animate, motion, type AnimationPlaybackControls } from 'framer-motion'
-import { InlineMath, BlockMath } from 'react-katex'
+import katex from 'katex'
 import { ChevronDown, Pause, Play } from 'lucide-react'
 import { Slider } from './ui/slider'
 import { Switch } from './ui/switch'
@@ -11,8 +11,17 @@ import { IDS, routeFocus, useReducedMotion } from '@/lib/a11y'
 import { useT } from '@/i18n'
 import type { Explain } from '@/i18n/en'
 
-export const M = ({ children }: { children: string }) => <InlineMath math={children} />
-export const MB = ({ children }: { children: string }) => <BlockMath math={children} />
+/**
+ * Rendered with the app's own KaTeX so the markup matches the loaded `katex/dist/katex.min.css`.
+ * (react-katex bundles KaTeX 0.16, whose class names such as `.base` no longer exist in the 0.19 stylesheet,
+ * so inline formulas lost `white-space: nowrap` and broke mid-symbol.)
+ */
+function Katex({ math, display = false }: { math: string; display?: boolean }) {
+  const html = useMemo(() => katex.renderToString(math, { displayMode: display, throwOnError: false }), [math, display])
+  return display ? <div dangerouslySetInnerHTML={{ __html: html }} /> : <span dangerouslySetInnerHTML={{ __html: html }} />
+}
+export const M = ({ children }: { children: string }) => <Katex math={children} />
+export const MB = ({ children }: { children: string }) => <Katex math={children} display />
 
 /** Translated prose with inline math between `$…$` and terms between `**…**` (the dictionary convention). */
 export function Tx({ children }: { children: string }) {
