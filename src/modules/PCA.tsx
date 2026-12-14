@@ -4,7 +4,7 @@ import { Line } from '@react-three/drei'
 import { Shuffle } from 'lucide-react'
 import { Stage } from '@/components/Stage'
 import { Arrow, Axes, Dots, PlaneQuad, Segs } from '@/components/three'
-import { Bar, M, Panel, PlayBar, Section, Segmented, SliderRow, Swatch, Tx } from '@/components/controls'
+import { Bar, Explainer, M, Panel, PlayBar, Section, Segmented, SliderRow, Swatch, Tx } from '@/components/controls'
 import { Button } from '@/components/ui/button'
 import { add, dot, eig, fmt, lerpV, mulMV, rng, rot3, scale, sub, texMat, toMatrix4, to3, type Vec } from '@/lib/math'
 import { C } from '@/lib/palette'
@@ -71,6 +71,7 @@ export default function PCA() {
         ))}
       </Stage>
       <Panel title={t.app.titles.pca} formula="\Sigma = V\Lambda V^\top,\quad \mathbf{z} = V_k^\top(\mathbf{x}-\bar{\mathbf{x}})" hint={T.hint}>
+        <Explainer id="pca" content={T.plain} actions={[undefined, () => setSig([sig[0], sig[1], 0.05])]} />
         <Section title={T.generate} aside={<Button size="sm" variant="ghost" onClick={() => setSeed(seed + 1)}><Shuffle />{t.common.resample}</Button>}>
           {sig.map((s, i) => (
             <SliderRow key={i} label={<M>{`\\sigma_${i + 1}`}</M>} name={T.sigma(i + 1)} value={s} min={0.05} max={2.5} onChange={(v) => setSig(sig.map((a, j) => (j === i ? v : a)))} />

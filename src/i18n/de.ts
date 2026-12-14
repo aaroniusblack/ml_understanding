@@ -59,6 +59,7 @@ export const de: Dict = {
     cellHint: 'Pfeil hoch oder runter ändert um 0.1, mit Umschalt um 1. Enter oder eine Ziffer startet die Eingabe; Ausdrücke wie cos(pi/4) funktionieren. Escape bricht ab.',
     datasets: { blobs: 'Wolken', moons: 'Monde', circles: 'Kreise', xor: 'XOR', spiral: 'Spirale' },
     quote: (s) => `„${s}“`,
+    explain: { title: 'Einfach erklärt', watch: 'Schau hin', try: 'Probier aus', aha: 'Aha', pitfall: 'Vorsicht' },
   },
   sandbox: {
     stage: (d) => `${d}D-Ansicht: Gitter, Basis und Vektoren, transformiert durch A_t`,
@@ -107,6 +108,17 @@ export const de: Dict = {
     rayleigh: 'Rayleigh vᵀAv / vᵀv',
     status: (lam) => `v liegt auf einer Eigengeraden: A v = ${lam} v`,
     presets: { distinct: 'Verschieden', symmetric: 'Symmetrisch', shear: 'Scherung', rotation: 'Drehung', reflection: 'Spiegelung', negative: 'Negatives λ' },
+    plain: {
+      picture: 'Eine Matrix packt jeden Pfeil an und verdreht ihn. Fast jeden. Ein paar Richtungen lässt sie stehen und macht die Pfeile dort nur länger oder kürzer.',
+      watch: 'Der Ring aus grauen Pfeilen zeigt, wohin A jeden Pfeil schickt. Wird ein Pfeil gelb, hat A seine Richtung nicht verändert. Liegt v auf so einer Richtung, wird $A\\mathbf{v}$ grün.',
+      try: [
+        { text: 'Zieh v auf eine gelbe Richtung oder dreh am Regler „Richtung von v“. Am grünen Pfeil steht dann, um wie viel A ihn streckt.' },
+        { text: 'Lade die Drehung. Jetzt bleibt kein Pfeil in seiner Richtung, und kein Ringpfeil wird gelb.', action: 'Drehung laden' },
+        { text: 'Lade „Negatives λ“. Auf einer der beiden Richtungen klappt der Pfeil um und zeigt nach hinten.', action: 'Negatives λ laden' },
+      ],
+      aha: 'Diese Richtungen heißen **Eigenvektoren**, der Streckfaktor **Eigenwert** $\\lambda$. Dort wirkt die Matrix wie eine einzige Zahl: $A\\mathbf{v} = \\lambda\\mathbf{v}$.',
+      pitfall: 'Ein Eigenvektor ist eine Richtung, keine feste Länge. Jedes Vielfache von v ist auch einer. Die App zeigt ihn mit Länge 1.',
+    },
   },
   quadratic: {
     stage: '3D-Fläche der quadratischen Form f(x) = xᵀAx mit ihren Eigenvektor-Kurven und Niveaumengen',
@@ -150,6 +162,17 @@ export const de: Dict = {
     contours: 'Höhenlinien',
     explain: 'Der Gradient steht senkrecht auf den Höhenlinien und zeigt auf der Tangentialebene bergauf. Ist η zu groß, springen die Schritte im Zickzack durch schmale Täler oder divergieren. Momentum glättet das Zickzack.',
     presets: { narrow: 'Schmale Schüssel', rosenbrock: 'Rosenbrock', himmelblau: 'Himmelblau', bumpy: 'Hügelig', saddle: 'Sattel' },
+    plain: {
+      picture: 'Stell dir eine Kugel auf einer Hügellandschaft vor. Sie rollt immer den steilsten Weg bergab. Wo es flach ist, bleibt sie liegen.',
+      watch: 'Der weiße Punkt ist die Kugel, die gelbe Spur ihr Weg. Der grüne Pfeil zeigt bergab, der magentafarbene bergauf. Nach 600 Schritten hält die Simulation an.',
+      try: [
+        { text: 'Drück auf Start. Die Kugel rollt in die schmale Rinne und springt dabei von Hang zu Hang.' },
+        { text: 'Mach die Schritte zu groß und drück dann auf Start. Die Kugel schießt über das Tal hinaus und fliegt davon.', action: 'η = 0.4 setzen' },
+        { text: 'Starte genau auf der Kammlinie des Sattels und drück auf Start. Die Kugel rollt in die Mitte und bleibt dort liegen, obwohl es zur Seite weiter bergab geht.', action: 'Am Sattelpunkt starten' },
+      ],
+      aha: 'Der **Gradient** zeigt dorthin, wo es am steilsten bergauf geht. Die Kugel läuft immer genau entgegen. Daher der Name **Gradientenabstieg**. Sie hält an, sobald der Gradient fast null ist ($\\|\\nabla f\\| < 10^{-5}$).',
+      pitfall: 'Flach heißt nicht tiefster Punkt. Auch an einem **Sattelpunkt** ist der Gradient null, und die Kugel bleibt liegen.',
+    },
   },
   regression: {
     title: 'Kleinste Quadrate als Projektion',
@@ -185,6 +208,17 @@ export const de: Dict = {
     keptPre: 'Behalten:',
     keptPost: (k) => `der Varianz mit ${k} von 3 Dimensionen.`,
     covariance: 'Kovarianz',
+    plain: {
+      picture: 'Fotografiere einen Bleistift. Von vorn siehst du nur einen Punkt, von der Seite den ganzen Stift. Dreh die Punktwolke so, dass du auf ihre breiteste Seite schaust.',
+      watch: 'Die Pfeile zeigen die Richtungen, in denen die Wolke am breitesten ist. Je länger ein Pfeil, desto mehr streuen die Punkte in diese Richtung. Das Drahtgitter umschließt den Großteil der Punkte.',
+      try: [
+        { text: 'Drück auf Abspielen. Die Punkte fallen auf die Ebene der zwei längsten Pfeile, und das Bild ändert sich erstaunlich wenig.' },
+        { text: 'Mach die Wolke flach. Dann erklären die ersten zwei Richtungen fast die ganze Streuung.', action: 'Wolke flach machen' },
+        { text: 'Stell auf k = 1. Jetzt fällt alles auf eine Gerade. Unter „Erklärte Varianz“ siehst du, wie viel dabei verloren geht.' },
+      ],
+      aha: 'Die Pfeile heißen **Hauptkomponenten**. Es sind die Eigenvektoren der **Kovarianzmatrix** $\\Sigma$, sortiert nach ihren Eigenwerten. Der Eigenwert sagt, wie viel **Varianz** in der Richtung steckt.',
+      pitfall: 'PCA sucht die Richtung mit der meisten Streuung, nicht die, die Gruppen am besten trennt. Die zwei Farben markieren nur, auf welcher Seite der Mitte ein Punkt entlang der ersten Richtung liegt.',
+    },
   },
   nd: {
     title: 'nD → 3D: Projektion & Schnitt',

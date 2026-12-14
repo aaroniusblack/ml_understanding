@@ -5,6 +5,21 @@
 
 type D = 2 | 3
 
+/** One "try this" step; `action` labels an optional button that sets up the scene for it. */
+export interface Experiment {
+  text: string
+  action?: string
+}
+/** "In plain words": an everyday picture first, the technical term after it. Prose may use `$…$` and `**bold**`. */
+export interface Explain {
+  picture: string
+  watch: string
+  try: Experiment[]
+  aha: string
+  pitfall?: string
+}
+const explain = (e: Explain): Explain => e
+
 export const en = {
   locale: 'en',
   app: {
@@ -61,6 +76,7 @@ export const en = {
     cellHint: 'Arrow up or down adjusts by 0.1, with Shift by 1. Enter or any digit starts typing; expressions like cos(pi/4) work. Escape cancels.',
     datasets: { blobs: 'blobs', moons: 'moons', circles: 'circles', xor: 'xor', spiral: 'spiral' },
     quote: (s: string) => `“${s}”`,
+    explain: { title: 'In plain words', watch: 'Watch', try: 'Try', aha: 'Aha', pitfall: 'Careful' },
   },
   sandbox: {
     stage: (d: D) => `${d}D view: grid, basis and vectors transformed by A_t`,
@@ -109,6 +125,17 @@ export const en = {
     rayleigh: 'Rayleigh vᵀAv / vᵀv',
     status: (lam: string) => `v is on an eigenline: A v = ${lam} v`,
     presets: { distinct: 'Distinct', symmetric: 'Symmetric', shear: 'Shear', rotation: 'Rotation', reflection: 'Reflection', negative: 'Negative λ' },
+    plain: explain({
+      picture: 'A matrix grabs every arrow and twists it. Almost every one. A few directions it leaves alone and only makes the arrows longer or shorter.',
+      watch: 'The ring of grey arrows shows where A sends each arrow. When an arrow turns gold, A did not change its direction. When v lies on such a direction, $A\\mathbf{v}$ turns green.',
+      try: [
+        { text: 'Drag v onto a gold direction, or turn the “direction of v” slider. The green arrow then shows how much A stretches it.' },
+        { text: 'Load the rotation. Now no arrow keeps its direction, and no ring arrow turns gold.', action: 'Load rotation' },
+        { text: 'Load “Negative λ”. Along one of the two directions the arrow flips over and points backwards.', action: 'Load negative λ' },
+      ],
+      aha: 'These directions are called **eigenvectors**, and the stretch factor is the **eigenvalue** $\\lambda$. Along them the matrix acts like a single number: $A\\mathbf{v} = \\lambda\\mathbf{v}$.',
+      pitfall: 'An eigenvector is a direction, not a fixed length. Any multiple of v is one too. The app shows it with length 1.',
+    }),
   },
   quadratic: {
     stage: '3D surface of the quadratic form f(x) = xᵀAx with its eigenvector curves and level sets',
@@ -152,6 +179,17 @@ export const en = {
     contours: 'Contours',
     explain: 'The gradient is perpendicular to the contours and points uphill on the tangent plane. If η is too large, the steps zig-zag across narrow valleys or diverge. Momentum smooths the zig-zag.',
     presets: { narrow: 'Narrow bowl', rosenbrock: 'Rosenbrock', himmelblau: 'Himmelblau', bumpy: 'Bumpy', saddle: 'Saddle' },
+    plain: explain({
+      picture: 'Picture a ball on a hilly landscape. It always rolls the steepest way downhill. Where the ground is flat, it stops.',
+      watch: 'The white dot is the ball, the gold trail its path. The green arrow points downhill, the magenta one uphill. The simulation stops after 600 steps.',
+      try: [
+        { text: 'Press Run. The ball rolls into the narrow valley, bouncing from slope to slope.' },
+        { text: 'Make the steps too large, then press Run. The ball overshoots the valley and flies off.', action: 'Set η = 0.4' },
+        { text: 'Start exactly on the ridge of the saddle and press Run. The ball rolls to the centre and stays there, even though the ground keeps falling to the sides.', action: 'Start at the saddle point' },
+      ],
+      aha: 'The **gradient** points where the ground rises most steeply. The ball always moves the opposite way. That is why it is called **gradient descent**. It stops once the gradient is almost zero ($\\|\\nabla f\\| < 10^{-5}$).',
+      pitfall: 'Flat does not mean lowest. At a **saddle point** the gradient is zero too, and the ball stays put.',
+    }),
   },
   regression: {
     title: 'Least Squares as Projection',
@@ -187,6 +225,17 @@ export const en = {
     keptPre: 'Kept:',
     keptPost: (k: number) => `of the variance with ${k} of 3 dimensions.`,
     covariance: 'Covariance',
+    plain: explain({
+      picture: 'Photograph a pencil. From the front you see a dot, from the side the whole pencil. Turn the point cloud until you look at its widest side.',
+      watch: 'The arrows show the directions in which the cloud is widest. The longer an arrow, the more the points spread that way. The wireframe encloses most of the points.',
+      try: [
+        { text: 'Press Play. The points drop onto the plane of the two longest arrows, and the picture changes surprisingly little.' },
+        { text: 'Flatten the cloud. Then the first two directions explain almost all of the spread.', action: 'Flatten the cloud' },
+        { text: 'Switch to k = 1. Now everything falls onto a line. “Explained variance” shows how much is lost.' },
+      ],
+      aha: 'The arrows are the **principal components**. They are the eigenvectors of the **covariance matrix** $\\Sigma$, sorted by their eigenvalues. Each eigenvalue says how much **variance** lies in that direction.',
+      pitfall: 'PCA looks for the direction of most spread, not the one that best separates groups. The two colours only mark on which side of the centre a point lies along the first direction.',
+    }),
   },
   nd: {
     title: 'nD → 3D Projection & Slicing',

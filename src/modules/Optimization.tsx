@@ -4,7 +4,7 @@ import { derivative, parse } from 'mathjs'
 import { CircleAlert, CircleCheck, Pause, Play, RotateCcw, StepForward } from 'lucide-react'
 import { Stage } from '@/components/Stage'
 import { Arrow, Dots, PlaneQuad, Segs, Surface } from '@/components/three'
-import { M, MatrixInput, Panel, Section, SliderRow, Stat, Stats, Toggle, Tx } from '@/components/controls'
+import { Explainer, M, MatrixInput, Panel, Section, SliderRow, Stat, Stats, Toggle, Tx } from '@/components/controls'
 import { Button } from '@/components/ui/button'
 import { fmt, type V3 } from '@/lib/math'
 import { isoLines, sampleGrid } from '@/lib/contour'
@@ -152,6 +152,17 @@ export default function Optimization() {
         )}
       </Stage>
       <Panel title={T.title} formula="\mathbf{v}_{k+1} = \beta\mathbf{v}_k - \eta\nabla f(\mathbf{x}_k),\quad \mathbf{x}_{k+1} = \mathbf{x}_k + \mathbf{v}_{k+1}" hint={T.hint}>
+        <Explainer
+          id="optimization"
+          content={T.plain}
+          actions={[
+            undefined,
+            // Narrow bowl with η = 0.4: the y-step factor 1 − 6η = −1.4 overshoots and diverges.
+            () => (pick(0), setLr(Math.log10(0.4))),
+            // Saddle x² − y² + 0.15y⁴ started at y = 0 exactly: ∂f/∂y stays 0, so the ball converges to the saddle at the origin.
+            () => (pick(4), reset([2, 0])),
+          ]}
+        />
         <Section title={T.landscape}>
           <div className="flex flex-wrap gap-2xs">
             {PRESETS.map((p, i) => (

@@ -3,7 +3,7 @@ import { Line } from '@react-three/drei'
 import { Stage } from '@/components/Stage'
 import { TriangleAlert } from 'lucide-react'
 import { Arrow, Axes, Grid, Label, PointerPlane } from '@/components/three'
-import { M, MatrixInput, Panel, PlayBar, Presets, Section, SliderRow, Stat, Stats, Swatch, Toggle, Tx } from '@/components/controls'
+import { Explainer, M, MatrixInput, Panel, PlayBar, Presets, Section, SliderRow, Stat, Stats, Swatch, Toggle, Tx } from '@/components/controls'
 import { det, dot, eig, fmt, lerpMat, mulMV, norm, scale, texVec, to3, toMatrix4, type Mat, type Vec } from '@/lib/math'
 import { C } from '@/lib/palette'
 import { useT } from '@/i18n'
@@ -74,6 +74,11 @@ export default function Eigen() {
         <PointerPlane onDown={(p) => (setDrag(true), setProbe([p.x, p.y]))} onMove={(p) => drag && setProbe([p.x, p.y])} onUp={() => setDrag(false)} />
       </Stage>
       <Panel title={t.app.titles.eigen} formula="A\mathbf{v} = \lambda\mathbf{v}\quad\Longleftrightarrow\quad \det(A-\lambda I)=0" hint={T.hint}>
+        <Explainer
+          id="eigen"
+          content={T.plain}
+          actions={[undefined, () => setA(PRESETS.find((p) => p.key === 'rotation')!.value), () => setA(PRESETS.find((p) => p.key === 'negative')!.value)]}
+        />
         <Section title={t.common.matrix}>
           <MatrixInput label="A =" value={A} onChange={setA} />
           <Presets items={PRESETS.map((p) => ({ name: T.presets[p.key], value: p.value }))} onPick={setA} />

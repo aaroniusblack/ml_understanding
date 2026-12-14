@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { animate, motion, type AnimationPlaybackControls } from 'framer-motion'
 import { InlineMath, BlockMath } from 'react-katex'
-import { Pause, Play } from 'lucide-react'
+import { ChevronDown, Pause, Play } from 'lucide-react'
 import { Slider } from './ui/slider'
 import { Switch } from './ui/switch'
 import { Button } from './ui/button'
@@ -9,13 +9,94 @@ import { cn } from '@/lib/utils'
 import { fmt, parseExpr, type Mat } from '@/lib/math'
 import { IDS, routeFocus, useReducedMotion } from '@/lib/a11y'
 import { useT } from '@/i18n'
+import type { Explain } from '@/i18n/en'
 
 export const M = ({ children }: { children: string }) => <InlineMath math={children} />
 export const MB = ({ children }: { children: string }) => <BlockMath math={children} />
 
-/** Translated prose with inline math between `$…$` (the dictionary convention). */
+/** Translated prose with inline math between `$…$` and terms between `**…**` (the dictionary convention). */
 export function Tx({ children }: { children: string }) {
-  return children.split('$').map((s, i) => (i % 2 ? <M key={i}>{s}</M> : s))
+  return children.split('$').map((s, i) =>
+    i % 2 ? (
+      <M key={i}>{s}</M>
+    ) : (
+      s.split('**').map((w, j) => (j % 2 ? <strong key={`${i}-${j}`} className="font-semibold text-foreground">{w}</strong> : w))
+    ),
+  )
+}
+
+const explainKey = (id: string) => `vsl-explain-${id}`
+const readOpen = (id: string) => {
+  try {
+    return localStorage.getItem(explainKey(id)) !== '0' // first visit: open
+  } catch {
+    return true
+  }
+}
+
+/**
+ * "In plain words" section at the top of a panel. Open on a module's first visit; the state is saved per module.
+ * `actions[i]` wires the optional button of experiment i to the scene.
+ */
+export function Explainer({ id, content, actions = [] }: { id: string; content: Explain; actions?: ((() => void) | undefined)[] }) {
+  const t = useT()
+  const L = t.common.explain
+  const [open, setOpen] = useState(() => readOpen(id))
+  const bodyId = useId()
+  const toggle = () => {
+    setOpen(!open)
+    try {
+      localStorage.setItem(explainKey(id), open ? '0' : '1')
+    } catch {
+      // storage blocked: the state lasts for this visit only
+    }
+  }
+  const label = (s: string) => <span className="font-semibold text-foreground">{s}</span>
+  return (
+    <section className="flex flex-col gap-sm">
+      <h3 className="flex min-h-6 items-center">
+        <button type="button" aria-expanded={open} aria-controls={bodyId} onClick={toggle} className="type-eyebrow flex w-full items-center justify-between gap-xs rounded-xs text-left">
+          {L.title}
+          <ChevronDown aria-hidden className={cn('size-4 shrink-0 text-muted-foreground', open && 'rotate-180')} />
+        </button>
+      </h3>
+      <div id={bodyId} hidden={!open} className="max-w-[65ch] text-body">
+        <div className="flex flex-col gap-sm">
+          <p className="text-foreground">
+            <Tx>{content.picture}</Tx>
+          </p>
+          <p className="text-muted-foreground">
+            {label(L.watch)} <Tx>{content.watch}</Tx>
+          </p>
+          <div className="flex flex-col gap-xs text-muted-foreground">
+            {label(L.try)}
+            <ol className="flex list-decimal flex-col gap-xs pl-md marker:text-muted-foreground">
+              {content.try.map((x, i) => (
+                <li key={i}>
+                  <Tx>{x.text}</Tx>
+                  {x.action && actions[i] && (
+                    <div className="pt-xs">
+                      <Button size="sm" onClick={actions[i]}>
+                        {x.action}
+                      </Button>
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ol>
+          </div>
+          <p className="text-muted-foreground">
+            {label(L.aha)} <Tx>{content.aha}</Tx>
+          </p>
+          {content.pitfall && (
+            <p className="text-muted-foreground">
+              {label(L.pitfall)} <Tx>{content.pitfall}</Tx>
+            </p>
+          )}
+        </div>
+      </div>
+    </section>
+  )
 }
 
 const EASE = [0.25, 1, 0.5, 1] as const // ease-out-quart
