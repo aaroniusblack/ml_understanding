@@ -180,8 +180,8 @@ export const en = {
       'Level sets are ellipses when both eigenvalues share a sign and hyperbolas when the signs differ. A zero eigenvalue turns them into parallel lines. The Hessian of f is $2A$, so the same test classifies critical points of any smooth function.',
     presets: { bowl: 'Bowl', saddle: 'Saddle', valley: 'Valley', cap: 'Cap' },
     plain: explain({
-      picture: 'Turn a matrix into a landscape: above every point $\\mathbf{x}$ sits the height $f(\\mathbf{x}) = \\mathbf{x}^\\top A\\mathbf{x}$. The result is always one of four shapes: bowl, cap, saddle or valley.',
-      watch: 'The gold and the violet curve run along the two eigenvectors. Along each, the surface is a parabola, opening upward for positive λ and downward for negative. Cyan contours lie above zero, magenta ones below.',
+      picture: 'Turn a matrix into a landscape. The result is one of four shapes: bowl, cap, saddle or valley.',
+      watch: 'The height above every point $\\mathbf{x}$ is $f(\\mathbf{x}) = \\mathbf{x}^\\top A\\mathbf{x}$. The gold and the violet curve run along the two eigenvectors. Along each, the surface is a parabola, opening upward for positive λ and downward for negative. Cyan contours lie above zero, magenta ones below.',
       try: [
         { text: 'Slide $\\lambda_2$ slowly from negative to positive. The saddle briefly becomes a valley at 0, then a bowl. Further down, the panel names each shape.' },
         { text: 'Load “Valley”. One eigenvalue is 0, and in its direction the surface is completely flat. There is a whole line of lowest points.', action: 'Load Valley' },

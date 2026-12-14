@@ -163,8 +163,8 @@ export const de: Dict = {
       'Niveaumengen sind Ellipsen, wenn beide Eigenwerte dasselbe Vorzeichen haben, und Hyperbeln, wenn die Vorzeichen verschieden sind. Ein Eigenwert null macht daraus parallele Geraden. Die Hesse-Matrix von f ist $2A$, also klassifiziert derselbe Test die kritischen Punkte jeder glatten Funktion.',
     presets: { bowl: 'Schüssel', saddle: 'Sattel', valley: 'Rinne', cap: 'Kappe' },
     plain: {
-      picture: 'Mach aus einer Matrix eine Landschaft: Über jedem Punkt $\\mathbf{x}$ steht die Höhe $f(\\mathbf{x}) = \\mathbf{x}^\\top A\\mathbf{x}$. Heraus kommt immer eine von vier Formen: Schüssel, Kappe, Sattel oder Rinne.',
-      watch: 'Die gelbe und die violette Kurve laufen entlang der beiden Eigenvektoren. Entlang jeder ist die Fläche eine Parabel, nach oben offen bei positivem λ, nach unten bei negativem. Türkise Höhenlinien liegen über null, magentafarbene darunter.',
+      picture: 'Mach aus einer Matrix eine Landschaft. Heraus kommt eine von vier Formen: Schüssel, Kappe, Sattel oder Rinne.',
+      watch: 'Die Höhe über jedem Punkt $\\mathbf{x}$ ist $f(\\mathbf{x}) = \\mathbf{x}^\\top A\\mathbf{x}$. Die gelbe und die violette Kurve laufen entlang der beiden Eigenvektoren. Entlang jeder ist die Fläche eine Parabel, nach oben offen bei positivem λ, nach unten bei negativem. Türkise Höhenlinien liegen über null, magentafarbene darunter.',
       try: [
         { text: 'Schieb $\\lambda_2$ langsam von negativ nach positiv. Der Sattel wird bei 0 kurz zur Rinne, dann zur Schüssel. Unten im Panel steht jeweils der Name.' },
         { text: 'Lade „Rinne“. Ein Eigenwert ist 0, in seiner Richtung ist die Fläche ganz flach. Es gibt eine ganze Linie von Tiefpunkten.', action: 'Rinne laden' },

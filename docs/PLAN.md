@@ -1,6 +1,6 @@
 # Plan: German/English, collapsible sidebar, plain-language explanations
 
-Status: planned, not implemented. Order: **1 → 2 → 3**. Feature 3 needs the i18n structure from feature 1.
+Status: all three features are implemented, in the order **1 → 2 → 3** (feature 3 needs the i18n structure from feature 1).
 
 ---
 
@@ -55,14 +55,16 @@ Status: planned, not implemented. Order: **1 → 2 → 3**. Feature 3 needs the 
 ### Structure per module (in the i18n dictionary)
 
 ```ts
-explain: {
-  picture: string      // one everyday image in 1–2 sentences
+plain: {
+  picture: string      // one everyday image in a few short sentences
   watch: string        // what to look at in the scene right now
-  try: string[]        // 2–3 small experiments ("Click on…, watch…")
+  try: { text: string; action?: string }[]  // 2–3 small experiments; `action` labels an optional button
   aha: string          // the key insight, e.g. why the method has its name
   pitfall?: string     // a common misconception
 }
 ```
+
+The type is `Explain` in `src/i18n/en.ts`, rendered by `Explainer` in `src/components/controls.tsx`. SVM has a second block, `kernelPlain`, for its kernel mode. The nD view of the sandbox has none.
 
 ### UI
 

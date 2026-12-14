@@ -64,12 +64,12 @@ export function Explainer({ id, content, actions = [] }: { id: string; content: 
   return (
     <section className="flex flex-col gap-sm">
       <h3 className="flex min-h-6 items-center">
-        <button type="button" aria-expanded={open} aria-controls={bodyId} onClick={toggle} className="type-eyebrow flex w-full items-center justify-between gap-xs rounded-xs text-left">
+        <button type="button" aria-expanded={open} aria-controls={bodyId} onClick={toggle} className="type-eyebrow flex w-full items-center justify-between gap-xs rounded-xs text-left transition-colors duration-150 hover:text-foreground">
           {L.title}
           <ChevronDown aria-hidden className={cn('size-4 shrink-0 text-muted-foreground', open && 'rotate-180')} />
         </button>
       </h3>
-      <div id={bodyId} hidden={!open} className="max-w-[65ch] text-body">
+      <div id={bodyId} hidden={!open} className="max-w-[65ch] text-pretty text-body">
         <div className="flex flex-col gap-sm">
           <p className="text-foreground">
             <Tx>{content.picture}</Tx>
