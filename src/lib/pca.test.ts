@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 import { correlation, covariance } from 'ml-matrix'
-import { dot, eig, type Mat } from './math'
-import { covarianceEntry, directionPreset, fitPCA, practiceRows, projectDirection } from './pca'
+import { dot, eig, mulMM, rank, type Mat } from './math'
+import { directionBreakdown, explainedVariance, orthogonalAngle, reconstruct, slideSpectrum, spectralSum, covarianceEntry, directionPreset, fitPCA, practiceRows, projectDirection } from './pca'
 
 function fit(...args: Parameters<typeof fitPCA>) {
   const result = fitPCA(...args)
@@ -90,4 +90,81 @@ it('reaches the largest eigenvalue only at the two leading directions for the ti
   expect(Math.max(...grid.map(p => p.variance))).toBeCloseTo(1.8, 12)
   expect(grid[450].variance).toBeCloseTo(1.8, 12)
   expect(grid[1350].variance).toBeCloseTo(0.2, 12)
+})
+
+it('rebuilds the slide and sample matrices from rank-one scaled projections', () => {
+  for (const model of [{ ...slideSpectrum, S: [[6, 2], [2, 3]] }, fit(rows, 'sample', true)]) {
+    const { layers, sum } = spectralSum(model, model.values.map(() => true))
+    close(sum, model.S)
+    layers.forEach((layer, i) => {
+      expect(rank(layer)).toBe(1)
+      const P = layer.map(row => row.map(x => x / model.values[i]))
+      close(mulMM(P, P), P)
+    })
+  }
+  close(spectralSum(slideSpectrum, [true, false]).sum, [[5.6, 2.8], [2.8, 1.4]])
+  close(spectralSum(slideSpectrum, [false, false]).sum, [[0, 0], [0, 0]])
+})
+
+it('matches deck 06 at 75° and bounds every weighted mean, including ties', () => {
+  const model = directionPreset(false)
+  const slide = directionBreakdown(model, projectDirection(model, 75).v)
+  close([slide.coordinates, slide.weights], [[Math.sqrt(0.75), 0.5], [0.75, 0.25]])
+  expect(slide.average).toBeCloseTo(1.4)
+  for (const f of [model, directionPreset(true)]) {
+    for (let angle = 0; angle < 360; angle += 3) {
+      const { v, variance } = projectDirection(f, angle)
+      const { weights, average } = directionBreakdown(f, v)
+      expect(weights[0] + weights[1]).toBeCloseTo(1, 12)
+      expect(average).toBeCloseTo(variance, 12)
+      expect(average).toBeGreaterThanOrEqual(f.values[1] - 1e-12)
+      expect(average).toBeLessThanOrEqual(f.values[0] + 1e-12)
+    }
+    for (const reverse of [false, true]) {
+      const { v, variance } = projectDirection(f, orthogonalAngle(f, reverse))
+      expect(dot(f.vectors[0], v)).toBeCloseTo(0, 12)
+      expect(dot(f.vectors[1], v)).toBeCloseTo(reverse ? -1 : 1, 12)
+      expect(variance).toBeCloseTo(f.values[1], 12)
+    }
+  }
+})
+
+it('accounts for score variance and the full squared error in fitting coordinates', () => {
+  expect(explainedVariance([0, 0, 0])).toBeNull()
+  for (const divisor of ['n', 'sample'] as const) {
+    for (const standardized of [true, false]) {
+      const f = fit(rows, divisor, standardized, 3)
+      const { shares, cumulative } = explainedVariance(f.values)!
+      expect(cumulative[2]).toBeCloseTo(1, 12)
+      f.vectors.forEach((q, i) => {
+        const scores = f.X.map(x => dot(x, q))
+        expect(dot(scores, scores) / f.d).toBeCloseTo(f.values[i], 11)
+        if (i) expect(shares[i]).toBeLessThanOrEqual(shares[i - 1])
+      })
+      for (const k of [1, 2]) {
+        const best = reconstruct(f, k, 0)
+        expect(best.error).toBeCloseTo(best.minimum, 10)
+        for (const angle of [1, 30, 60, 90]) {
+          const alt = reconstruct(f, k, angle)
+          expect(alt.error).toBeGreaterThan(best.error)
+          expect(alt.error - best.error).toBeCloseTo(f.d * (f.values[k - 1] - f.values[k]) * Math.sin(angle * Math.PI / 180) ** 2, 10)
+        }
+      }
+    }
+  }
+})
+
+it('matches the four-parcel error experiment and keeps all tied fits optimal', () => {
+  const parcels = fit(practiceRows, 'n', false)
+  expect(reconstruct(parcels, 1, 0).error).toBeCloseTo(6.4384, 4)
+  expect(reconstruct(parcels, 2, 0).error).toBeCloseTo(2.4384, 4)
+  expect(reconstruct(parcels, 2, 90).error).toBeCloseTo(4, 12)
+  const tied = directionPreset(true)
+  for (const degrees of [0, 15, 75, 90]) {
+    const { error, minimum } = reconstruct(tied, 1, degrees)
+    expect(error).toBeCloseTo(minimum, 12)
+  }
+  const zero = fit([[1, 3], [1, 3]], 'n', false)
+  expect(explainedVariance(zero.values)).toBeNull()
+  expect(reconstruct(zero, 1, 30).error).toBe(0)
 })

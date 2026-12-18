@@ -39,7 +39,7 @@ Keep the app offline-capable. Provide keyboard equivalents for canvas actions, v
 
 After implementing a roadmap item and passing the applicable checks above, update `docs/ROADMAP.md` before reporting completion.
 
-- Mark each verified item with ✅ in §2 and beside its detailed entry. Split grouped items when only part is complete. Leave unfinished or unverified work unmarked and note any remaining gaps.
+- Mark each verified item with ✅ immediately before its ID in the detailed entry (before `Batch NN` for a standalone §5 module). Split grouped items when only part is complete. Leave unfinished or unverified work unmarked and note any remaining gaps.
 - Update the current coverage in §1 and revise or remove stale descriptions and risks. Keep the sources, examples and test criteria.
-- Check the app against §2 in order and update the **Next** line to the first unfinished item.
+- Check the app against §2 in order. Run `npm run roadmap` after verification, including after a partial batch and before starting another batch. It synchronizes the §2 item marks, marks a batch ✅ only when all its detailed items are verified and sets **Next** to the first unfinished item. Review the diff before reporting completion.
 - When committing, include the roadmap update in the same commit as the implementation.

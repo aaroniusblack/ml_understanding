@@ -20,7 +20,7 @@ npm run build    # type-check + production bundle in dist/
 | | **Quadratic forms** | `xᵀAx` with `A = QΛQᵀ` driven by λ₁, λ₂, θ. Bowl, saddle, valley and cap, with level sets and eigen-curves. |
 | | **Optimization** | Type any `f(x,y)`; mathjs differentiates it symbolically. Tangent plane (Jacobian linearization), ±∇f, and GD with momentum. Click the surface to set the start. |
 | Classical ML | **Regression** | `y ∈ ℝ³` projected onto `C(X)`. ŷ, orthogonal residual, β-combination, plus the same fit in data space. |
-| | **PCA** | 3D Gaussian cloud, interactive 2D direction with projected scores and variance, four-observation covariance exercise, selectable divisors, unit scaling, standardization, covariance eigenvectors, 2σ ellipsoid, animated projection onto the top-k PCs, explained variance. |
+| | **PCA** | 3D Gaussian cloud, interactive 2D direction with projected scores and variance, four-observation covariance exercise, selectable divisors, unit scaling, standardization, covariance eigenvectors, 2σ ellipsoid, animated projection onto the top-k PCs, spectral sum, eigenvector weights, orthogonal second component, scree and cumulative curves, reconstruction error against a tilted line or plane. |
 | | **SVM** | Click-to-add points, SMO-trained soft margin (linear / RBF), support vectors, margins. Kernel mode lifts rings with `φ = (x, y, x²+y²)`. |
 | | **GMM & EM** | Step/run EM in 2D or 3D. Covariance ellipses/ellipsoids ease between iterations; log-likelihood trace. |
 | Neural Networks | **NN training** | A 2→3→1 (or 2→8→3→1) tanh MLP trains live. Scrub `t` to morph the input plane into hidden space, where a plane separates the classes. |
