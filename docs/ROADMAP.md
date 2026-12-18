@@ -1,6 +1,6 @@
 # Roadmap: next topics
 
-Reviewed 18 December 2026 against decks 00–06, the 13 registered modules and the two recommended books. This is a build plan. Section 1 describes the current app.
+Reviewed 18 December 2026 against decks 00–06, the 15 registered modules and the two recommended books. This is a build plan. Section 1 describes the current app.
 
 Finish the lecture derivations first. Then use ISLP for the core curriculum and ESL for mathematical depth, following deck 00, s. 4. Each lesson starts with something a student can change, asks for a prediction and ends with a calculation they can check by hand.
 
@@ -20,7 +20,7 @@ The topic map (deck 00, s. 3) has three columns. It is provisional. The optimiza
 
 | Lecture topic | Module today | Still to build from the slides | What the books add (section 4) |
 |---|---|---|---|
-| Matrices (deck 01) | Sandbox, Determinants | Dot product, projection, hyperplane distance (s. 6–8), linear systems (s. 10–12), product steps and Sarrus (E10) | Curse of dimensionality, det as volume in the Gaussian |
+| Matrices (deck 01) | Sandbox with a product mode (shapes, row × column, column × row layers), Dot product & projection with hyperplane distance, Linear systems & rank with row and column pictures, Determinants with Sarrus steps and row swaps | Deck 01 covered in 2D and 3D, for square systems only | Curse of dimensionality, det as volume in the Gaussian |
 | Eigenvalues (deck 02) | Eigen | Diagonalization (s. 7–8), powers `Aᵏ` (s. 9), spectral sum (s. 11, 17) | Power iteration, covariance axes, PageRank |
 | Quadratic forms (deck 03) | Spectrum, editable BᵀB, rank and symmetric/skew decomposition | Deck 03 covered in 2D | Mahalanobis distance and sphering, condition number |
 | Derivatives (deck 04) | Optimization with coordinate slices and slope tangents, least squares gradient in Regression | Deck 04 covered across both modules | Stochastic gradient descent, Newton, coordinate descent |
@@ -38,7 +38,7 @@ Not on the map at all, but central in both books: nearest neighbours, trees and 
 
 ## 2. Order
 
-**Next** — Batch 04, starting with E10 (Matrix products, Sarrus, projection and linear systems).
+**Next** — Batch 05, starting with E2 (Eigenvalue presets, diagonalization and matrix powers).
 
 ### Running a batch
 
@@ -72,7 +72,7 @@ Go from a matrix product to a projection, a rank test and a spectral sum.
 
 | Batch | Scope | Build in order |
 |---|---|---|
-| **04** | Matrix products, Sarrus, projection and linear systems | E10 → 5.3 → 5.4 |
+| ✅ **04** | Matrix products, Sarrus, projection and linear systems | ✅ E10 → ✅ 5.3 → ✅ 5.4 |
 | **05** | Eigenvalue presets, diagonalization and matrix powers | E2 → 5.2 |
 | **06** | Power iteration, covariance axes, distances, conditioning and Gaussian volume | B26 → B27 → B28 → B29 → B30 |
 
@@ -402,7 +402,7 @@ E5–E9 from deck 06 are listed under PCA in 4.2.
 | E2 · Batch 05 | Eigen | Presets `(4 2; 1 3)` and `(6 2; 2 3)`, so the hand calculation can be checked | Deck 02, s. 3–5, 11 |
 | ✅ E3 · Batch 02 | Quadratic Forms | Second mode "BᵀB": enter B, see the form `‖Bx‖²`. With dependent columns the bowl becomes a valley. Also split a non-symmetric A into its symmetric part and the rest. | Deck 03, s. 4–7 |
 | ✅ E4 · Batch 02 | Optimization | Toggle "partial derivatives": two slices through the surface with their slopes. Preset `2x² + 2xy + 2y²` from the slides, with gradient (2, 1) at (0.5, 0). | Deck 04, s. 3–4 |
-| E10 · Batch 04 | Sandbox and Determinants | Highlight a row and column, transpose a factor and show the dimensions. Rebuild the product as a sum of column × row layers. Step through the six signed Sarrus products for the 3×3 slide example, then swap two rows. | Deck 01, s. 2–5, 13–14 and deck 02, s. 14–17 |
+| ✅ E10 · Batch 04 | Sandbox and Determinants | Highlight a row and column, transpose a factor and show the dimensions. Rebuild the product as a sum of column × row layers. Step through the six signed Sarrus products for the 3×3 slide example, then swap two rows. | Deck 01, s. 2–5, 13–14 and deck 02, s. 14–17 |
 | ✅ E11 · Batch 02 | Optimization → Regression → Ridge | Step through the gradients of a linear term, squared norm and quadratic form. Expand RSS, highlight one partial derivative and stack them to obtain the normal equations. Add the penalty and recover the original offset after centering. | Deck 04, s. 5–8 and deck 05, s. 5–12 |
 
 **E10 hand check.** DE *„Folge einer Diagonale und multipliziere die drei Zahlen.“* EN *“Follow one diagonal and multiply its three numbers.”* Load `(2 1 1; 1 2 1; 1 1 2)`. The six products give `8 + 1 + 1 − 2 − 2 − 2 = 4`. Swap the first two rows to get −4. Test row swaps against the existing determinant function and the layer sum against rectangular multiplication. Sarrus applies only to 3×3.
@@ -511,7 +511,7 @@ Use the active scene and the same bilingual Explainer as in §3. Each first expe
 
 ### 5.3 Dot product, projection & hyperplane (`dot`, Foundations)
 
-**Batch 04**
+**✅ Batch 04**
 
 **Sources:** deck 01, s. 6–8. ISLP 9.1.1 for hyperplanes.
 
@@ -531,9 +531,11 @@ Use the active scene and the same bilingual Explainer as in §3. Each first expe
 
 **Leads to:** Regression (projection), SVM (margin), Attention (similarity), logistic regression (boundary).
 
+**Shipped differently:** length normalization is a “Normalize y” button that rescales y, not a toggle, so the input always shows the vector that is drawn. The hyperplane normal u is always scaled to length 1, as on s. 8.
+
 ### 5.4 Linear systems & rank (`systems`, Foundations)
 
-**Batch 04**
+**✅ Batch 04**
 
 **Sources:** deck 01, s. 10–13.
 
@@ -552,6 +554,8 @@ Use the active scene and the same bilingual Explainer as in §3. Each first expe
 - Careful: `det A = 0` does not mean "no solution". It means "not exactly one".
 
 **Math and tests:** `solveSystem()` returns the case, one solution and a basis of the null space. `Ax = b` for the returned solution; `A·n = 0` for every null vector; `rank(A) + dim null(A) = k`; the result matches the table for random matrices of known rank.
+
+**Gap:** only square systems (2 × 2 and 3 × 3). Over- and underdetermined systems (m ≠ k), such as three lines in the plane, are not built yet.
 
 ### 5.5 Logistic regression (`logistic`, Classical ML)
 
@@ -903,7 +907,7 @@ Each row adds a mode after its host lesson. Apply §3 before shipping. Prioritiz
 
 ## 7. Risks
 
-- **Sidebar:** it grows from 13 to 31 entries. Split "Classical ML" into "Supervised" and "Unsupervised" (PCA, GMM, clustering), and check scrolling at 1440×900, in the icon rail and in the mobile drawer.
+- **Sidebar:** it has 15 entries now and grows to 31. Split "Classical ML" into "Supervised" and "Unsupervised" (PCA, GMM, clustering), and check scrolling at 1440×900, in the icon rail and in the mobile drawer.
 - **Module size:** The plan adds several modes to the same module. Each mode gets its own "Einfach erklärt" `try` items, but the panel must stay short: use `Segmented` for modes and show only the controls of the active one.
 - **Ridge & Lasso (5.1b):** Ridge uses logarithmic height and a floor view for long valleys. Keep a common coefficient scale when adding the Lasso path. For rank-deficient OLS, Ridge marks the shortest solution and reports non-uniqueness.
 - **Speed:** 100 trees, 1000 bootstrap samples, 30 polynomial fits and the Lasso path must keep up with a slider. Compute them in `useMemo` with a fixed seed, and measure before considering a worker.

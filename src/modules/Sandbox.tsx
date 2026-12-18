@@ -9,6 +9,7 @@ import { C } from '@/lib/palette'
 import { useT } from '@/i18n'
 import type { Dict } from '@/i18n/en'
 import NDSpace from './NDSpace'
+import SandboxProduct from './SandboxProduct'
 
 export type Space = '2D' | '3D' | 'nD'
 
@@ -33,6 +34,7 @@ const BASIS_C = [C.i, C.j, C.k]
 
 export default function Sandbox() {
   const t = useT()
+  const [mode, setMode] = useState<'map' | 'product'>('map')
   const [space, setSpace] = useState<Space>('2D')
   const [mats, setMats] = useState<Record<2 | 3, Mat>>({ 2: [[1, 1], [0.5, 1.5]], 3: [[1, 0.5, 0], [0, 1, 0.4], [0.3, 0, 1.2]] })
   const [vecs, setVecs] = useState<Record<2 | 3, Mat>>({ 2: [[2, 1], [-1, 1.5]], 3: [[1, 1, 1]] })
@@ -46,7 +48,9 @@ export default function Sandbox() {
   const V = vecs[dim]
   const At = useMemo(() => lerpMat(A, tt), [A, tt])
   const M4 = useMemo(() => toMatrix4(At), [At])
-  if (space === 'nD') return <NDSpace selector={selector} />
+  const modeSwitch = <Segmented label={t.common.mode} value={mode} onChange={setMode} options={[{ value: 'map', label: t.sandbox.modes.map }, { value: 'product', label: t.sandbox.modes.product }]} />
+  if (mode === 'product') return <SandboxProduct modeSwitch={modeSwitch} />
+  if (space === 'nD') return <NDSpace selector={selector} modeSwitch={modeSwitch} />
 
   const ext = dim === 2 ? 8 : 2
   const presets = PRESETS[dim].map((p) => ({ name: t.sandbox.presets[p.key], value: p.value }))
@@ -70,6 +74,7 @@ export default function Sandbox() {
           content={t.sandbox.plain}
           actions={[undefined, undefined, () => (setSpace('2D'), setMats({ ...mats, 2: PRESETS[2].find((p) => p.key === 'project')!.value }), setT(1))]}
         />
+        <Section title={t.common.mode}>{modeSwitch}</Section>
         <Section title={t.common.space}>{selector}</Section>
         <Section title={t.sandbox.transformation}>
           <MatrixInput label="A =" value={A} onChange={(m) => setMats({ ...mats, [dim]: m })} />

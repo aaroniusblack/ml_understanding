@@ -14,8 +14,10 @@ npm run build    # type-check + production bundle in dist/
 
 | Group | Module | What you can do |
 |---|---|---|
-| Playground | **Vector Space Sandbox** | Switch 2D / 3D / nD→3D. Edit A and vectors, scrub `t` for `A_t = (1−t)I + tA`, toggle î ĵ k̂. In nD: rotate a 4–6D hypercube or hypersphere through higher planes, then project (perspective divide) or slice. |
-| Foundations | **Determinants** | Unit square/cube → parallelogram/parallelepiped; live `det`, orientation flip, collapse to plane/line at rank deficiency. |
+| Playground | **Vector Space Sandbox** | Switch 2D / 3D / nD→3D. Edit A and vectors, scrub `t` for `A_t = (1−t)I + tA`, toggle î ĵ k̂. In nD: rotate a 4–6D hypercube or hypersphere through higher planes, then project (perspective divide) or slice. In Product mode: Falk scheme with row × column highlight, shape check for AB, AᵀB, ABᵀ and BᵀAᵀ, and AB rebuilt from column × row layers. |
+| Foundations | **Dot product & projection** | Drag x and watch its shadow on y: `xᵀy`, lengths, angle, cosine similarity, perpendicular remainder. Hyperplane mode: `uᵀx = d` as a line or plane, signed distance and side of a point x₀. |
+| | **Linear systems & rank** | Edit `(A \| b)` in 2D or 3D. Row picture: lines/planes and their common point, line or nothing. Column picture: can b be mixed from the columns, else the closest point `Ax̂`. Ranks and the case table from the slides. |
+| | **Determinants** | Unit square/cube → parallelogram/parallelepiped; live `det`, orientation flip, collapse to plane/line at rank deficiency. Sarrus mode steps through the six signed diagonal products and swaps rows. |
 | | **Eigen** | Ring of test vectors, invariant eigen-lines, draggable probe that snaps green when `Av = λv`. Handles complex and defective cases. |
 | | **Quadratic forms** | `xᵀAx` with `A = QΛQᵀ` driven by λ₁, λ₂, θ. Bowl, saddle, valley and cap, with level sets and eigen-curves. Edit B to test `‖Bx‖²` or split A into symmetric and skew-symmetric parts. |
 | | **Optimization** | Type any `f(x,y)`; mathjs differentiates it symbolically. Tangent plane (Jacobian linearization), ±∇f, and GD with momentum. Click the surface to set the start. Compare two coordinate slices and their tangent slopes. |

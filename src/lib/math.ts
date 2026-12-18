@@ -106,5 +106,7 @@ export const fmt = (x: number, d = 2) => {
   const s = x.toFixed(d)
   return /^-0\.?0*$/.test(s) ? s.slice(1) : s
 }
+/** Hand-check numbers: integers without decimals (3, not 3.00), everything else like `fmt`. */
+export const num = (x: number, d = 2) => (Math.abs(x - Math.round(x)) < 1e-9 ? String(Math.round(x) || 0) : fmt(x, d))
 export const texMat = (A: Mat, d = 2) => `\\begin{bmatrix}${A.map((r) => r.map((x) => fmt(x, d)).join(' & ')).join(' \\\\ ')}\\end{bmatrix}`
 export const texVec = (v: Vec, d = 2) => texMat(v.map((x) => [x]), d)

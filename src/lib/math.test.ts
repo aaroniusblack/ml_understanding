@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  clamp, det, dot, eig, fmt, identity, lerpMat, lerpV, mulMM, mulMV, norm, normalize, parseExpr, rank, rng, rot2, rot3, scale, texMat, to3, toMatrix4, transpose,
+  clamp, det, dot, eig, fmt, identity, num, lerpMat, lerpV, mulMM, mulMV, norm, normalize, parseExpr, rank, rng, rot2, rot3, scale, texMat, to3, toMatrix4, transpose,
   type Mat, type Vec,
 } from './math'
 
@@ -235,5 +235,9 @@ describe('input and formatting', () => {
 
   it('texMat writes rows and columns in order', () => {
     expect(texMat([[1, 2], [3, 4]], 0)).toBe('\\begin{bmatrix}1 & 2 \\\\ 3 & 4\\end{bmatrix}')
+  })
+
+  it('num drops decimals only for whole numbers', () => {
+    expect([num(3), num(-2), num(-1e-12), num(0.6), num(-0.25), num(1 / 3, 3)]).toEqual(['3', '-2', '0', '0.60', '-0.25', '0.333'])
   })
 })

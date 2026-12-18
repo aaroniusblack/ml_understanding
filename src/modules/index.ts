@@ -1,5 +1,5 @@
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react'
-import { Box, Scaling, Crosshair, Mountain, TrendingDown, ChartLine, ChartSpline, Orbit, Split, Shapes, BrainCircuit, Layers, Sparkles, type LucideIcon } from 'lucide-react'
+import { Box, Hash, TriangleRight, Scaling, Crosshair, Mountain, TrendingDown, ChartLine, ChartSpline, Orbit, Split, Shapes, BrainCircuit, Layers, Sparkles, type LucideIcon } from 'lucide-react'
 import type { Dict } from '@/i18n/en'
 
 /** Titles and group names live in the i18n dictionary (`app.titles`, `app.groups`). */
@@ -17,6 +17,8 @@ export const GROUPS: GroupId[] = ['playground', 'foundations', 'classical', 'neu
 
 export const MODULES: ModuleDef[] = [
   { id: 'sandbox', group: 'playground', icon: Box, Component: lazy(() => import('./Sandbox')) },
+  { id: 'dot', group: 'foundations', icon: TriangleRight, Component: lazy(() => import('./Dot')) },
+  { id: 'systems', group: 'foundations', icon: Hash, Component: lazy(() => import('./Systems')) },
   { id: 'determinant', group: 'foundations', icon: Scaling, Component: lazy(() => import('./Determinant')) },
   { id: 'eigen', group: 'foundations', icon: Crosshair, Component: lazy(() => import('./Eigen')) },
   { id: 'quadratic', group: 'foundations', icon: Mountain, Component: lazy(() => import('./Quadratic')) },

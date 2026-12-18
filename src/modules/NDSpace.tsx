@@ -169,7 +169,7 @@ function NDScene({ p }: { p: Params }) {
   )
 }
 
-export default function NDSpace({ selector }: { selector: ReactNode }) {
+export default function NDSpace({ selector, modeSwitch }: { selector: ReactNode; modeSwitch: ReactNode }) {
   const t = useT()
   const T = t.nd
   const [n, setN] = useState(4)
@@ -193,6 +193,7 @@ export default function NDSpace({ selector }: { selector: ReactNode }) {
         formula={mode === 'project' ? 'y = R(\\theta)\\,x,\\quad (y_1,y_2,y_3)\\cdot\\tfrac{D}{D-w},\\ \\ w = \\tfrac{1}{\\sqrt{n-3}}\\textstyle\\sum_{k>3} y_k' : '\\{(a,b,c): R^\\top(a,b,c,s_4,\\dots,s_n)\\in \\mathcal{S}\\}'}
         hint={T.hint}
       >
+        <Section title={t.common.mode}>{modeSwitch}</Section>
         <Section title={t.common.space}>{selector}</Section>
         <Section title={T.object}>
           <SliderRow label={T.dimension} value={n} min={4} max={MAXN} step={1} onChange={setN} format={(v) => `${v}D`} />
