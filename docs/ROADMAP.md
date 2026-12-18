@@ -1,31 +1,31 @@
 # Roadmap: next topics
 
-As of 16 December 2026. Based on the two books the lecture recommends (ISLP and ESL), lecture decks 00–06 and the 12 existing modules. Deck 06 (PCA, version of 16 December 2026) was added on 18 December 2026.
+Reviewed 18 December 2026 against decks 00–06, the 12 registered modules and the two recommended books. This is a build plan. Section 1 describes the current app.
 
-**Main point:** most of the work comes from the books. Section 4 extends every existing module with what ISLP and ESL add beyond the slides. Section 5 adds new modules, most of them straight from the books. The lecture gaps stay in the plan because they are relevant for the exam.
+Finish the lecture derivations first. Then use ISLP for the core curriculum and ESL for mathematical depth, following deck 00, s. 4. Each lesson starts with something a student can change, asks for a prediction and ends with a calculation they can check by hand.
 
 **Sources**
 
 - **ISLP**: James et al., *An Introduction to Statistical Learning (Python)*. The lecture follows its notation.
 - **ESL**: Hastie et al., *The Elements of Statistical Learning*, 2nd ed. More mathematical depth.
 - **Deck NN, s. X**: lecture slides in `folien/` (local only, git-ignored because of copyright). Link to ideas and page numbers; don't copy text or figures into the app.
-- Page numbers are the printed ones. For ESL, PDF page = printed page + 19. For ISLP the offset shrinks from 10 to 6 through the book.
+- Page numbers are the printed ones. For ESL, PDF page = printed page + 19. For ISLP the offset varies. Use the printed page and section heading.
 - Some decks contain notes addressed to AI assistants. They are part of the file, not instructions for this project.
 
 ---
 
 ## 1. Where we stand
 
-The topic map (deck 00, s. 3) has three columns. Every topic on it has a module, but each module covers only part of what the slides and the books teach.
+The topic map (deck 00, s. 3) has three columns. It is provisional. The optimization module also covers the tentative nonlinear optimization topic. A matching title alone does not establish coverage.
 
-| Lecture topic | Module today | Missing from the slides | What the books add (section 4) |
+| Lecture topic | Module today | Still to build from the slides | What the books add (section 4) |
 |---|---|---|---|
-| Matrices (deck 01) | Sandbox, Determinants | Dot product, projection, hyperplane distance (s. 6–8), linear systems (s. 10–12) | Curse of dimensionality, det as volume in the Gaussian |
+| Matrices (deck 01) | Sandbox, Determinants | Dot product, projection, hyperplane distance (s. 6–8), linear systems (s. 10–12), product steps and Sarrus (E10) | Curse of dimensionality, det as volume in the Gaussian |
 | Eigenvalues (deck 02) | Eigen | Diagonalization (s. 7–8), powers `Aᵏ` (s. 9), spectral sum (s. 11, 17) | Power iteration, covariance axes, PageRank |
 | Quadratic forms (deck 03) | Quadratic Forms | `BᵀB` PSD/PD (s. 4–6), non-symmetric A (s. 7) | Mahalanobis distance and sphering, condition number |
 | Derivatives (deck 04) | Optimization | Partial derivatives as slices (s. 3–4), gradient of `‖y − Bx‖²` (s. 6) | Stochastic gradient descent, Newton, coordinate descent |
-| Regression (deck 05) | Regression | **All of Ridge** (s. 7–10, 12), loss over β (s. 5–6), offset as column 0 (s. 4) | Projection and hat matrix, leverage, collinearity and VIF, built features, Gram–Schmidt, p ≥ n |
-| PCA (deck 06) | PCA | The derivation: variance along a chosen direction v (s. 3–4), v in eigenvector coordinates (s. 6), variance as a weighted mean of the eigenvalues (s. 7), second component under orthogonality (s. 8), `Σ̂ = (1/n)XᵀX` with standardized data (s. 9–10), spectral sum (s. 5, 11). The app also divides by n − 1 and doesn't standardize, so its numbers differ from the slides | Variance explained, scaling, best low-rank fit, PCR |
+| Regression (deck 05) | Regression | **All of Ridge** (s. 7–10, 12), loss over β (s. 5–6), offset as column 0 (s. 4) | Hat matrix for the existing projection, leverage, collinearity and VIF, built features, Gram–Schmidt, p ≥ n |
+| PCA (deck 06) | PCA | The derivation: variance along a chosen direction v (s. 3–4), v in eigenvector coordinates (s. 6), variance as a weighted mean of the eigenvalues (s. 7), second component under orthogonality (s. 8), `Σ̂ = (1/n)XᵀX` with standardized data (s. 9–10), spectral sum (s. 5, 11). The app also divides by n − 1 and doesn't standardize, so its numbers differ from the slides | Scree curve, scaling, reconstruction error, PCR |
 | SVM | SVM | No deck yet | Kernels, hinge loss, perceptron, more than two classes |
 | Mixture of Gaussians & EM | GMM & EM | No deck yet | k-means, local optima and BIC, EM as a lower bound |
 | Neural networks & training | NN training | No deck yet | Test data, weight decay, early stopping, dropout, start values, softmax |
@@ -38,48 +38,28 @@ Not on the map at all, but central in both books: nearest neighbours, trees and 
 
 ## 2. Order
 
-Effort is relative: S = extension of an existing module, M = new module on existing building blocks, L = new module with new math or a new kind of scene.
+Within each row, build from left to right. The order is for development. For a first study pass, start with the foundations in decks 01–04 before deriving OLS and PCA.
 
-| # | Topic | Type | Effort | Main source |
-|---|---|---|---|---|
-| **Phase 0: deck 06, taught now** | | | | |
-| 0 | PCA E5–E9 | extension | S each | Deck 06 |
-| **Phase 1: book extensions to existing modules** | | | | |
-| 1 | Regression B1–B6 | extension | S each | ISLP 3, 6.4; ESL 3.2 |
-| 2 | PCA B7–B10 | extension | S each | ISLP 12.2, 6.3; ESL 14.5 |
-| 3 | Optimization B11–B13 | extension | S each | ISLP 10.7; ESL 3.8, 4.4 |
-| 4 | SVM B14–B18 | extension | S each, B14 M | ISLP 9.3–9.5; ESL 4.5, 12.3 |
-| 5 | GMM & EM B19–B21 | extension | S each | ISLP 12.4; ESL 7.7, 8.5, 14.3 |
-| 6 | NN training B22–B25 | extension | S each | ISLP 10.7, 4.3.5; ESL 11.5 |
-| 7 | Eigen, Quadratic, Determinants B26–B30 | extension | S each | ESL 3.4, 4.3, 14.10 |
-| 8 | Attention, nD view B31–B32 | extension | S each | ISLP 10.4; ESL 2.5 |
-| **Phase 2: new modules in both lecture and books** | | | | |
-| 9 | Ridge & Lasso | new, `ridge` | L | Deck 05; ISLP 6.2; ESL 3.4 |
-| 10 | Logistic regression | new, `logistic` | M | ISLP 4.3; ESL 4.4 |
-| 11 | Bias, variance & cross-validation | new, `biasvar` | L | ISLP 2.2, 5.1, 6.1; ESL 7 |
-| 12 | Discriminant analysis | new, `lda` | M | ISLP 4.4–4.5; ESL 4.3 |
-| 13 | Diagonalization, dot product, linear systems | new ×3 | M each | Decks 01–02 |
-| 14 | Lecture extensions E1–E4 | extension | S | Decks 02–05 |
-| **Phase 3: new modules from the books** | | | | |
-| 15 | SVD & low rank | new, `svd` | L | ESL 3.4.1, 14.5; ISLP 12.3 |
-| 16 | Nearest neighbours | new, `knn` | M | ISLP 2.2.3, 3.5; ESL 2.3, 13.3 |
-| 17 | Decision trees | new, `tree` | L | ISLP 8.1; ESL 9.2 |
-| 18 | Bagging, random forests & boosting | new, `ensemble` | L | ISLP 8.2; ESL 8.7, 10, 15 |
-| 19 | Clustering | new, `cluster` | M | ISLP 12.4; ESL 14.3 |
-| 20 | Splines & smoothers | new, `splines` | L | ISLP 7; ESL 5 |
-| 21 | Bootstrap | new, `bootstrap` | M | ISLP 5.2; ESL 7.11, 8.2 |
-| 22 | PageRank & Markov chains | new, `pagerank` | M | ESL 14.10 |
-| **Phase 4: neural networks** | | | | |
-| 23 | Convolution & pooling | new, `conv` | L | ISLP 10.3 |
-| 24 | Recurrent networks | new, `rnn` | M | ISLP 10.5 |
+| Order | Build | What a student should be able to do |
+|---|---|---|
+| 1 · Deck 06 | E8 + B8 → E5 → E9 → E6 → E7 → B7, B9 | Match a covariance entry by hand, turn v and explain why the leading direction wins. |
+| 2 · Decks 03–05 | E1, E3, E4, E11 → Ridge core (5.1) | Derive the normal equations, break uniqueness with duplicate columns and restore it with λ > 0. |
+| 3 · Decks 01–02 | E10 → dot product (5.3) → systems (5.4) → E2, diagonalization (5.2) → B26–B30 | Go from a matrix product to a projection, a rank test and a spectral sum. |
+| 4 · Learning and inference | B1–B5, B33 → bias and CV (5.6), B34 → bootstrap (5.16) → B6, B32 | Separate uncertainty in an estimate from prediction error and detect leakage. |
+| 5 · Model choice | SVD (5.14) → B11–B13 → Lasso and selection (5.1) → B10, B35 | Compare shrinkage, truncation and supervised directions on the same split. |
+| 6 · Classification | KNN (5.10) → logistic (5.5), B36 → discriminants (5.7) → B14–B18 | Choose a threshold and compare errors on the same data. |
+| 7 · Curves and trees | Splines (5.15), B37 → trees (5.11) → ensembles (5.12), B38 | Recognize interactions and check what a fitted model uses. |
+| 8 · Unsupervised learning | Clustering (5.13) with B19 → B20–B21, B39 → PageRank (5.17) | Compare assignments and densities, then use power iteration on a graph. |
+| 9 · Neural networks | B22–B25 → convolution (5.8) → RNN (5.9) → B31 | Trace how a signal and its gradient change with depth and order. |
+| 10 · Further applications | Survival (5.18) → multiple testing (5.19) → ESL investigations (§6) | Handle incomplete follow-up and quantify false discoveries. |
 
-Phase 0 comes first because deck 06 is being taught right now and the PCA module doesn't show its derivation. Phase 1 comes next because every item makes a module students already use deeper, and each one is small. If an exam is close, move phase 2 (Ridge first) ahead. When a new deck arrives, compare it with section 1 and move its topics forward.
+Deck 00, s. 2 says the exam follows the exercises. For each deck, give one small preset with the answer hidden until requested. Show intermediate steps on reveal. No exercise sheets are in `folien/`, so label original examples as practice. Revisit priorities when new decks arrive.
 
 ---
 
-## 3. Rules for every new module
+## 3. Rules for every chapter, module and extension
 
-New modules look, read and behave like the existing 12. A module is done when all of this holds.
+Follow the [shared teaching guidelines](../AGENTS.md) for all new and revised lessons, including individual modes and additions to existing modules. Apply the checklist below to the changed material. Registration and a new README row apply only to new modules.
 
 **Structure**
 - [ ] One file `src/modules/<Name>.tsx`, lazy-loaded and registered in `src/modules/index.ts` with a group and a lucide icon.
@@ -126,7 +106,7 @@ The "In plain words" lines below are drafts: write the German first, then the En
 
 ### 4.1 Regression (ISLP 3, 6.4; ESL 3.2)
 
-**B1 Projection view.** A toggle switches to observation space for n = 3. It shows y, the plane spanned by the columns of X, ŷ as the foot of the perpendicular and the residual at a right angle.
+**B1 Hat matrix.** Regression already projects y onto the column plane and draws the right angle. Highlight a row of H and move one entry of y by Δ. Show how every fitted value changes by the corresponding entry of that column of H times Δ. Use a full-rank design with intercept for B1–B2. Give B2–B4 a larger sample mode so residual degrees of freedom remain positive.
 - Source: ESL 3.2, p. 44–46 (Fig. 3.2).
 - Tests: `hatMatrix()` with `H² = H`, `Hᵀ = H`, `tr H = p + 1`, `Xᵀ(y − ŷ) = 0`.
 - DE: *„ŷ ist der Schatten von y auf der Ebene, die deine Spalten aufspannen."* EN: *"ŷ is the shadow of y on the plane your columns span."*
@@ -150,20 +130,20 @@ The "In plain words" lines below are drafts: write the German first, then the En
 - Tests: the z are orthogonal; the coefficient equals the OLS one; `QR` reproduces X.
 - Aha: a coefficient measures what `x_j` adds after the other columns have been taken out. That is why it changes when you add a column.
 
-**B6 More features than observations.** Slider p up to n. With p + 1 = n the line goes through every training point, whatever y is, and the test error explodes.
+**B6 More features than observations.** Move p through and beyond n. At full row rank the model interpolates. Compare test errors across seeds and show different coefficient vectors with the same fit when the null space is nontrivial.
 - Source: ISLP 6.4.2, p. 263–265.
-- Tests: for random X with p + 1 = n, the training RSS is 0 and `R² = 1`.
+- Tests: for full row rank, training RSS is zero and adding a null vector leaves predictions on X unchanged.
 
 ### 4.2 PCA (deck 06; ISLP 12.2, 6.3; ESL 14.5, 3.5)
 
 **From deck 06 first.** The module shows the result (arrows = eigenvectors of Σ) but not the derivation the slides teach. German terms from the deck: Hauptkomponente, Ladungsvektor, empirische Kovarianzmatrix, Spektralzerlegung, Summenform, gewichtetes Mittel.
 
-**E5 Choose a direction yourself.** A new mode "Richtung v": the student turns a unit vector v (two angle sliders, or one in a 2D preset). The projections `zᵢ = xᵢᵀv` appear as dots on the line of v and as a strip below it. A readout shows the variance `vᵀΣ̂v`. It is largest exactly at `q₁`, where it equals `λ₁`.
+**E5 Choose a direction yourself.** A new mode "Richtung v": the student turns a unit vector v (two angle sliders, or one in a 2D preset). The projections `zᵢ = xᵢᵀv` appear as dots on the line of v and as a strip below it. A readout shows the variance `vᵀΣ̂v`. The maximum is `λ₁`. Both signs work, and a tie allows any unit vector in the top eigenspace.
 - Source: deck 06, s. 2–4. ISLP 12.2.1, p. 505–508.
-- Tests: the mean of `zᵢ²` equals `vᵀΣ̂v` for any unit v; over a dense grid of directions the maximum lies at `±q₁` with value `λ₁`.
+- Tests: with centered data and divisor n, the mean of `zᵢ²` equals `vᵀΣ̂v` for any unit v; over a dense grid of directions the maximum lies at `±q₁` with value `λ₁`.
 - DE: *„Leuchte mit einer Taschenlampe von der Seite auf die Punktwolke. Der Schatten an der Wand ist mal schmal, mal breit. Gesucht ist die Richtung mit dem breitesten Schatten."* EN: *"Shine a torch on the point cloud from the side. Its shadow on the wall is sometimes narrow, sometimes wide. You are looking for the direction with the widest shadow."*
 
-**E6 v in eigenvector coordinates.** Next to E5, bars show `a_m = q_mᵀv` and the weights `a_m²`, which always add up to 1. The variance is drawn as the weighted mean `Σ λ_m a_m²`: a marker between `λ_p` and `λ₁` that only reaches `λ₁` when all the weight is on `q₁`.
+**E6 v in eigenvector coordinates.** Next to E5, bars show `a_m = q_mᵀv` and the weights `a_m²`, which always add up to 1. The variance is drawn as the weighted mean `Σ λ_m a_m²`: a marker between `λ_p` and `λ₁` that reaches `λ₁` when all weight lies in the top eigenspace.
 - Source: deck 06, s. 6–7.
 - Preset from s. 6: eigenvectors `(1, 1)/√2` and `(−1, 1)/√2`, `v = (cos 75°, sin 75°) = (0.26, 0.97)`, giving `a = (0.87, 0.50)` and weights 0.75 and 0.25 (checked).
 - Tests: `Σ a_m² = 1` for every unit v; `vᵀΣ̂v = Σ λ_m a_m²`; the result always lies between `λ_p` and `λ₁`.
@@ -175,33 +155,33 @@ The "In plain words" lines below are drafts: write the German first, then the En
 
 **E8 Building the covariance matrix.** Show `Σ̂ = (1/n)XᵀX` for centered and standardized data, with one entry highlighted as a sum of products over all observations. Add a switch for `1/n` (slides) versus `1/(n − 1)` (today's module, `ml-matrix`) and for standardizing, so the numbers match the slides. With standardizing on, the diagonal is 1 and the rest are correlations.
 - Source: deck 06, s. 9–10. Also fixes a silent mismatch: today the module uses `1/(n − 1)` on unstandardized data.
-- Tests: `(1/n)XᵀX` equals the entry-by-entry sum; it is symmetric; after standardizing the diagonal is exactly 1; the `1/n` and `1/(n − 1)` versions differ by the factor `(n − 1)/n` and have the same eigenvectors.
-- Careful: dividing by n or n − 1 changes the eigenvalues but not the directions.
+- Tests: `(1/n)XᵀX` equals the entry-by-entry sum; it is symmetric; standardize with the selected divisor and flag constant columns before dividing. For nonconstant features both standardized versions give the same correlation matrix within tolerance.
+- Careful: for fixed centered X, switching from n − 1 to n scales eigenvalues by (n − 1)/n and preserves eigenspaces. Recomputing standard deviations with the same divisor cancels that factor.
 
 **E9 Spectral sum.** Show `Σ̂` as the sum of the rank-one layers `λ_m q_m q_mᵀ`, with a toggle per layer.
 - Source: deck 06, s. 5 and 11.
 - Preset from s. 11: `(6 2; 2 3) = 7·(1/5)(4 2; 2 1) + 2·(1/5)(1 −2; −2 4)` with `q₁ = (2, 1)/√5`, `q₂ = (−1, 2)/√5` (checked). The same matrix is already in E2 and 5.2, so all three modules share it.
-- Tests: the layers add up to `Σ̂`; each layer has rank 1; `q_m q_mᵀ` is a projection (`P² = P`).
+- Tests: the layers add up to `Σ̂`; each nonzero layer has rank 1; `q_m q_mᵀ` is a projection (`P² = P`).
 
 **From the books:**
 
 
-**B7 Proportion of variance explained.** Scree plot and cumulative curve in the panel.
+**B7 Proportion of variance explained.** Keep the existing percentages and retained total. Add a scree plot and cumulative curve. Flag zero total variance.
 - Source: ISLP 12.2.3, p. 510–512.
 - Tests: `PVEₘ = λₘ / Σλ`, sums to 1, never increases with m.
 
-**B8 Scaling matters.** A "standardize" toggle, plus a slider that changes the unit of one feature. Without standardizing, the first component swings toward the feature with the largest numbers.
+**B8 Scaling matters.** Reuse the E8 switch and add a slider that changes the unit of one feature. Without standardizing, the first component swings toward the feature with the largest numbers.
 - Source: ISLP 12.2.4, p. 512–515.
 - Tests: PCA on standardized data equals the eigendecomposition of the correlation matrix.
 - DE: *„Miss eine Größe in Millimetern statt Metern, und plötzlich hält PCA sie für das Wichtigste."* EN: *"Measure one feature in millimetres instead of metres, and PCA suddenly thinks it matters most."*
 
-**B9 Best low-dimensional fit.** Shows the reconstruction of every point from the first M components and the residual lines.
+**B9 Best low-dimensional fit.** Keep the projected points and existing guide lines. Sum squared residual lengths over all points in the coordinates used to fit PCA and compare with a tilted subspace of the same dimension.
 - Source: ISLP 12.2.2, p. 508–510; ESL 14.5.1, p. 534–536.
-- Tests: the squared reconstruction error equals `(n − 1)·Σ` of the dropped eigenvalues.
+- Tests: the squared reconstruction error equals the sum of discarded eigenvalues times the selected divisor.
 
 **B10 Principal components regression.** Regress y on the first M components and compare the coefficients with Ridge.
 - Source: ISLP 6.3.1, p. 254–260; ESL 3.5.1, p. 79–80 (Fig. 3.17).
-- Tests: M = p equals OLS.
+- Tests: M = p equals OLS for full column rank with matching preprocessing.
 - Aha: PCR drops the small directions completely, while Ridge only shrinks them.
 
 ### 4.3 Optimization (ISLP 10.7; ESL 3.8, 4.4)
@@ -211,9 +191,9 @@ The "In plain words" lines below are drafts: write the German first, then the En
 - Tests: the mean over all minibatch gradients equals the full gradient; with a small step the loss falls on average.
 - DE: *„Statt die ganze Klasse zu fragen, fragst du jedes Mal nur fünf Leute. Die Richtung ist ungenauer, aber du bist viel schneller."* EN: *"Instead of asking the whole class, you ask five people each time. The direction is less exact, but you are much faster."*
 
-**B12 Newton's method.** On a quadratic surface one Newton step lands exactly in the minimum. On the other surfaces, compare it with gradient descent.
+**B12 Newton's method.** On a positive definite quadratic surface one Newton step lands exactly in the minimum. On the other surfaces, compare it with gradient descent.
 - Source: ESL 4.4.1, p. 120–122 (Newton–Raphson, IRLS).
-- Tests: one step solves a quadratic exactly; the Hessian matches the numerical one.
+- Tests: one step minimizes a positive definite quadratic exactly; the Hessian matches the numerical one.
 
 **B13 Coordinate descent.** Move along one axis at a time, which gives a staircase path. This is how the Lasso in 5.1 is solved.
 - Source: ESL 3.8.6, p. 92–93.
@@ -221,7 +201,7 @@ The "In plain words" lines below are drafts: write the German first, then the En
 
 ### 4.4 SVM (ISLP 9.3–9.5; ESL 4.5, 12.3)
 
-**B14 Kernel trick in 3D.** Lift `(x₁, x₂)` to `(x₁, x₂, x₁² + x₂²)`: a ring-shaped class becomes separable by a flat plane. Then show the polynomial and radial kernel boundaries back in 2D. Effort M, because it needs a dual (SMO) solver.
+**B14 Kernel trick in 3D.** Lift `(x₁, x₂)` to `(x₁, x₂, x₁² + x₂²)`: a ring-shaped class becomes separable by a flat plane. Then show the polynomial and radial kernel boundaries back in 2D. This needs a dual (SMO) solver.
 - Source: ISLP 9.3, p. 377–382; ESL 12.3, p. 423–426.
 - Tests: the Gram matrix is PSD; the degree-2 polynomial kernel equals the dot product of its explicit feature map; the linear kernel reproduces the current solver.
 - DE: *„Zwei Münzsorten liegen gemischt auf dem Tisch, die eine in der Mitte, die andere außen. Hebst du die äußeren an, trennt sie ein flaches Brett."* EN: *"Two kinds of coins lie on a table, one kind in the middle, the other around it. Lift the outer ones and a flat board separates them."*
@@ -259,9 +239,9 @@ The "In plain words" lines below are drafts: write the German first, then the En
 
 ### 4.6 NN training (ISLP 10.7, 4.3.5, 10.2; ESL 11.5)
 
-**B22 Test data, weight decay and early stopping.** Held-out test points and a train/test curve. The text already warns that 100% training accuracy proves little; this shows it.
+**B22 Validation, weight decay and early stopping.** Plot training and validation loss. Restore the best validation checkpoint before evaluating once on untouched test points. The text already warns that 100% training accuracy proves little; this shows it.
 - Source: ISLP 10.7.2, p. 429–431; ESL 11.5.2, p. 398.
-- Tests: weight decay adds `2λw` to the gradient (numerical check); test points never enter the gradient.
+- Tests: weight decay adds `2λw` to the gradient (numerical check); changing test labels cannot change training or checkpoint selection.
 
 **B23 Dropout.** A toggle; switched-off hidden units are greyed out during training.
 - Source: ISLP 10.7.3, p. 431.
@@ -280,7 +260,7 @@ The "In plain words" lines below are drafts: write the German first, then the En
 
 **B26 Power iteration (Eigen).** "Apply A again" normalizes x after each step. A readout shows the angle to the dominant eigenvector and the speed `|λ₂/λ₁|`. This leads to PageRank (5.17).
 - Source: ESL 14.10, p. 576–578.
-- Tests: converges to the dominant eigenvector when `|λ₁| > |λ₂|`; the error shrinks by about `|λ₂/λ₁|` per step.
+- Tests: for a symmetric matrix with a unique largest magnitude and a nonzero initial component along its eigenvector, the direction converges up to sign. Try starting on another eigenvector as a counterexample.
 
 **B27 Covariance preset (Eigen).** The covariance matrix of a point cloud: its eigenvectors are the axes of the ellipse and its eigenvalues the variances along them. This links Eigen to PCA and GMM.
 - Source: ISLP 12.2.1, p. 505–508; ESL 4.3, p. 113.
@@ -292,7 +272,7 @@ The "In plain words" lines below are drafts: write the German first, then the En
 
 **B29 Condition number (Quadratic Forms).** Readout `λ_max / λ_min` and how long the valley is. Preset `XᵀX` of nearly equal columns, then add `λI`.
 - Source: ESL 3.4.1, p. 64–66.
-- Tests: for positive definite A and λ > 0, `cond(A + λI) < cond(A)`.
+- Tests: for positive definite A and λ > 0, `cond(A + λI) ≤ cond(A)`, with equality for scalar multiples of I.
 
 **B30 Determinant in the Gaussian (Determinants).** The unit circle is mapped to an ellipse of area `π·|det A|`; the same factor appears as `√det Σ` in the Gaussian density and as `log det Σ` in QDA (5.7).
 - Source: ESL 4.3, p. 110 (eq. 4.12).
@@ -300,9 +280,9 @@ The "In plain words" lines below are drafts: write the German first, then the En
 
 ### 4.8 Attention and the nD view (ISLP 10.4–10.5; ESL 2.5)
 
-**B31 Does order matter? (Attention).** A "shuffle tokens" toggle: without positional encoding the outputs are shuffled in the same way, like the bag-of-words model in ISLP.
+**B31 Does order matter? (Attention).** A "shuffle tokens" toggle: without positional encoding the outputs are shuffled in the same way for unmasked self-attention. Compare with a bag of words, whose counts stay unchanged.
 - Source: ISLP 10.4, p. 413–416; 10.5.1, p. 418–420 (word embeddings).
-- Tests: with positional encoding off, permuting the inputs permutes the outputs.
+- Tests: with positional encoding and causal masking off, permuting the inputs permutes the outputs.
 
 **B32 Curse of dimensionality (Sandbox, nD view).** It is the only view without "In plain words"; add it. In 10 dimensions, a cube that holds 10% of the data needs about 80% of every edge.
 - Source: ESL 2.5, p. 22–27.
@@ -316,10 +296,56 @@ E5–E9 from deck 06 are listed under PCA in 4.2.
 
 | # | Module | Change | Source |
 |---|---|---|---|
-| E1 | Regression | Call the column of ones `x₀` and its coefficient `β₀`, as on the slides. Today they are `x₁` and `β₁`. | Deck 05, s. 4 |
+| E1 | Regression | Only when the first column is all ones, label that column `x₀` and its coefficient `β₀`, as on the slides. Today they are `x₁` and `β₁`. | Deck 05, s. 4 |
 | E2 | Eigen | Presets `(4 2; 1 3)` and `(6 2; 2 3)`, so the hand calculation can be checked | Deck 02, s. 3–5, 11 |
 | E3 | Quadratic Forms | Second mode "BᵀB": enter B, see the form `‖Bx‖²`. With dependent columns the bowl becomes a valley. Also split a non-symmetric A into its symmetric part and the rest. | Deck 03, s. 4–7 |
 | E4 | Optimization | Toggle "partial derivatives": two slices through the surface with their slopes. Preset `2x² + 2xy + 2y²` from the slides, with gradient (2, 1) at (0.5, 0). | Deck 04, s. 3–4 |
+| E10 | Sandbox and Determinants | Highlight a row and column, transpose a factor and show the dimensions. Rebuild the product as a sum of column × row layers. Step through the six signed Sarrus products for the 3×3 slide example, then swap two rows. | Deck 01, s. 2–5, 13–14 and deck 02, s. 14–17 |
+| E11 | Optimization → Regression → Ridge | Step through the gradients of a linear term, squared norm and quadratic form. Expand RSS, highlight one partial derivative and stack them to obtain the normal equations. Add the penalty and recover the original offset after centering. | Deck 04, s. 5–8 and deck 05, s. 5–12 |
+
+**E10 hand check.** DE *„Folge einer Diagonale und multipliziere die drei Zahlen.“* EN *“Follow one diagonal and multiply its three numbers.”* Load `(2 1 1; 1 2 1; 1 1 2)`. The six products give `8 + 1 + 1 − 2 − 2 − 2 = 4`. Swap the first two rows to get −4. Test row swaps against the existing determinant function and the layer sum against rectangular multiplication. Sarrus applies only to 3×3.
+
+**E11 hand check.** DE *„Zieh an einem Gewicht und schau, welche Fehler mitwandern.“* EN *“Move one weight and see which errors move with it.”* Try duplicate columns and then increase λ. Verify the analytic gradient against central differences and show why a zero gradient alone does not guarantee a unique minimum. Shift y by 5. Only the recovered offset `ȳ − x̄ᵀβ̂` should increase by 5.
+
+### 4.10 Core book extensions
+
+Use the active scene and the same bilingual Explainer as in §3. Each first experiment gets a preset button.
+
+**B33 Regression uncertainty and diagnostics** (ISLP §§3.1–3.3, ESL §3.2). Draw a confidence band for the mean and a prediction band for one new observation. Link a residual plot to each point. Show slope t, overall F, R² and residual standard error.
+- DE *„Wo liegt die mittlere Linie, und wo landet der nächste Punkt?“* EN *“Where is the average line, and where will the next point land?”*
+- Try doubling the sample size, then switch from constant to fan-shaped noise. More observations narrow uncertainty about the mean. They cannot remove the next observation’s noise.
+- Test the classical full-rank model with independent Gaussian errors of equal variance. Prediction variance exceeds mean estimation variance by σ². With one slope and an intercept, F = t². Disable inference when residual degrees of freedom vanish.
+
+**B34 Leakage and selection** (ISLP §§5.1, 6.1, ESL §§7.10.2, 18.3). Show the fold membership of every row. Generate pure noise, rank features by association with y and compare screening before splitting with screening inside each fold.
+- DE *„Hast du beim Üben schon die Lösungen gesehen?“* EN *“Did you see the answers while practising?”*
+- Try increasing p, then repeat across seeds. Compare best subset with forward and backward selection on a small design. Use inner folds for model choice and outer folds for evaluation.
+- Test that changing outer test labels cannot affect scaling, screening, tuning or fitting. A single split can hide the effect.
+
+**B35 Partial least squares** (ISLP §6.3.2, ESL §§3.5, 18.6). In B10 show the first PLS direction beside PC1. Let a narrow direction predict y.
+- DE *„Die schmale Seite der Wolke verrät dir die Antwort.“* EN *“The narrow side of the cloud gives away the answer.”*
+- Try rotating the signal while holding X fixed. PC1 stays put. PLS uses y, so recompute it inside each training fold.
+- Test that the first single-response weight is parallel to centered Xᵀy when nonzero. Report a degenerate case at zero.
+
+**B36 Thresholds and count models** (ISLP §§4.4–4.6). In 5.5 link ROC and the confusion matrix to precision, recall, specificity and the cost of mistakes. In count mode compare a line with a Poisson log-link curve over hourly rentals.
+- DE *„Wie viele Räder werden in der nächsten Stunde ausgeliehen?“* EN *“How many bikes will people rent in the next hour?”*
+- Try a rare class and raise the cost of a miss. Then switch to counts and move the slope. A count mean can exceed one and stay positive.
+- Test against direct counts, flag undefined ratios and verify that increasing a predictor by one multiplies its Poisson mean by exp(βⱼ), holding others fixed.
+
+**B37 Local regression and GAMs** (ISLP §§7.6–7.7, ESL §§6.1–6.3, 9.1). Slide a window along the data and draw the weighted local line. Then show two centered smooths and their sum as a surface.
+- DE *„Welche Punkte bestimmen die Kurve genau hier?“* EN *“Which points shape the curve right here?”*
+- Try widening the window, then fit a saddle generated by x₁x₂. Separate smooths miss the interaction.
+- Test exact recovery of a line with full local rank and zero mixed finite difference for the additive surface on the link scale.
+
+**B38 Interpreting ensembles** (ESL §§10.13, 15.3.2). In 5.12 permute one column of held-out data, show the error change and trace a partial dependence curve by averaging predictions over the remaining columns.
+- DE *„Was passiert, wenn du eine Spalte durcheinanderwürfelst?“* EN *“What happens when you shuffle one column?”*
+- Try a noise column, then duplicate a useful feature. Correlation makes individual importance hard to interpret. The curve does not establish cause.
+- Test an unused column for zero change and compare the curve with brute-force averaging.
+
+**B39 Kernel density estimation** (ESL §6.6). In GMM place a Gaussian bump at each sample and overlay their average beside a fitted mixture.
+- DE *„Jeder Punkt bekommt seinen eigenen kleinen Hügel.“* EN *“Each point gets its own little hill.”*
+- Try halving the bandwidth, then double it. Count the peaks that merge. Peaks need not correspond to distinct populations.
+- Test nonnegativity, unit integral within numerical tolerance on an expanded grid and invariance to sample order.
+
 
 ---
 
@@ -327,7 +353,7 @@ E5–E9 from deck 06 are listed under PCA in 4.2.
 
 ### 5.1 Ridge & Lasso (`ridge`, Classical ML)
 
-**Why first:** Ridge is half of deck 05 and the app doesn't have it. It also ties together what is already there: the valley from Quadratic Forms, the singular case from Regression and the descent from Optimization.
+**Why:** Ridge is half of deck 05 and the app doesn't have it. It also ties together what is already there: the valley from Quadratic Forms, the singular case from Regression and the descent from Optimization.
 
 **Sources:** deck 05, s. 5–10 and 12; deck 04, s. 6–7. ISLP 6.2, p. 240–249. ESL 3.4.1–3.4.3, p. 61–73 (shrinkage factors p. 66, ellipses with disk and diamond p. 71).
 
@@ -346,7 +372,7 @@ E5–E9 from deck 06 are listed under PCA in 4.2.
 - Careful: the penalty depends on the scale of the features, and the offset must not be penalized. That is why the slides center the data.
 
 **Math and tests:** `lib/ridge.ts` with `ridge()` and `lasso()` (coordinate descent).
-- Ridge: the gradient `−2Xᵀ(y − Xβ) + 2λβ` is 0; λ = 0 equals OLS; `‖β̂‖` never grows with λ; the solution exists for identical columns.
+- Ridge: the gradient `−2Xᵀ(y − Xβ) + 2λβ` is 0; λ = 0 equals OLS for full column rank; `‖β̂‖` never grows with λ; λ > 0 gives a unique solution for identical columns.
 - Lasso: the KKT conditions hold; with orthonormal columns it equals soft thresholding.
 - **Watch out:** ESL writes the Lasso with `½·RSS`, ISLP without the ½. We use `RSS + λΣ|βⱼ|`, so the threshold is `λ/2`.
 
@@ -368,7 +394,7 @@ E5–E9 from deck 06 are listed under PCA in 4.2.
 **In plain words**
 - DE: *„Ein Möbelstück passt nicht gerade durch die Tür. Du drehst es, schiebst es durch und drehst es zurück. Genau so macht die Diagonalisierung eine schwierige Matrix einfach."*
 - EN: *"A piece of furniture doesn't fit through the door straight on. You turn it, push it through and turn it back. Diagonalization makes a difficult matrix easy in just the same way."*
-- Try: step through the three stages · raise k and watch every start vector tilt toward the direction with the largest |λ| · load the shear, where the second direction is missing.
+- Try: step through the three stages · raise k with a unique dominant magnitude and a nonzero component along that eigenvector, then start on the other eigenvector · load the shear, where the second direction is missing.
 - Aha: in eigenvector coordinates a matrix only stretches, so `Aᵏ` just needs `λᵏ`.
 - Careful: not every matrix can be diagonalized. Symmetric ones always can, and then `P⁻¹ = Qᵀ`.
 
@@ -460,7 +486,7 @@ E5–E9 from deck 06 are listed under PCA in 4.2.
 - Aha: expected test error = bias² + variance + noise. Only the first two depend on the model.
 - Careful: a low training error proves nothing. And if you pick features using all the data before cross-validating, the estimate is far too good.
 
-**Math and tests:** `lib/polyfit.ts` with an orthogonal basis. The three parts add up to the simulated test error; training error never rises with flexibility; every observation is held out exactly once; the LOOCV shortcut (ISLP 5.2) equals refitting n times.
+**Math and tests:** `lib/polyfit.ts` with an orthogonal basis. The three parts add up to the simulated test error; training error never rises with flexibility; every observation is held out exactly once; the LOOCV shortcut (ISLP §5.1.2, eq. 5.2) equals refitting n times.
 
 **Stretch goal:** double descent (ISLP 10.8, p. 432–435). With random x values and plain polynomials the error peaks near 10¹⁰ in a quick test, so it would need the book's natural splines and a logarithmic axis.
 
@@ -474,7 +500,7 @@ E5–E9 from deck 06 are listed under PCA in 4.2.
 
 **Sources:** ISLP 4.4.1–4.4.3, p. 147–158. ESL 4.3, p. 106–116 (between LDA and QDA p. 112, sphering p. 113, Fisher p. 114–116).
 
-**Scene:** two or three Gaussian classes with ellipses and boundary. PlayBar "sphering": the shared covariance becomes a circle, and the boundary becomes the perpendicular bisector between the means. Second view: projection onto one line, with the LDA and PCA directions side by side.
+**Scene:** two or three Gaussian classes with ellipses and boundary. PlayBar "sphering": the shared covariance becomes a circle, and with equal priors the boundary becomes the perpendicular bisector between the means. Second view: projection onto one line, with the LDA and PCA directions side by side.
 
 **Controls:** LDA ↔ QDA slider (α) · class means and covariance · class sizes · compare PCA / LDA direction.
 
@@ -612,14 +638,14 @@ E5–E9 from deck 06 are listed under PCA in 4.2.
 
 **Sources:** ESL 3.4.1, p. 64–66; 14.5.1, p. 534–536. ISLP 12.2.2, p. 508–510; 12.3, p. 515–520 (matrix completion).
 
-**Scene, mode 1:** the unit circle goes through three steps on a PlayBar: `Vᵀ` rotates, `Σ` stretches, `U` rotates. This works for 2×2, 3×3 and a 3×2 matrix. **Mode 2:** a small generated grayscale pattern (no photo, so offline and copyright-free) is rebuilt from k rank-one layers. **Mode 3:** hide entries of a matrix and fill them in by repeated low-rank approximation (ISLP Algorithm 12.1).
+**Scene, mode 1:** the unit circle goes through three steps on a PlayBar: `Vᵀ` rotates or reflects, `Σ` stretches, `U` rotates or reflects. This works for 2×2, 3×3 and a 3×2 matrix. **Mode 2:** a small generated grayscale pattern (no photo, so offline and copyright-free) is rebuilt from k rank-one layers. **Mode 3:** hide entries of a matrix and fill them in by repeated low-rank approximation (ISLP Algorithm 12.1).
 
 **Controls:** mode · matrix · rank k · share of hidden entries.
 **Readouts:** singular values, `‖A − A_k‖_F`, share of energy kept.
 
 **In plain words**
-- DE: *„Jede Matrix ist Drehen, Strecken, Drehen. Mehr passiert nie."*
-- EN: *"Every matrix is rotate, stretch, rotate. Nothing else ever happens."*
+- DE: *„Dreh oder spiegle die Achsen, strecke oder stauche entlang der Achsen und dreh oder spiegle noch einmal."*
+- EN: *"Turn or flip the axes, stretch or flatten along them, then turn or flip again."*
 - Try: step through the three stages · raise k from 1 to 5 in the image · hide 30% of the entries and fill them in.
 - Aha: PCA is the SVD of the centered data, and Ridge shrinks each singular direction by `d²/(d² + λ)`.
 - Careful: the signs of the singular vectors are arbitrary; only the pairs `uⱼ, vⱼ` matter.
@@ -684,23 +710,60 @@ E5–E9 from deck 06 are listed under PCA in 4.2.
 
 ---
 
-## 6. Later and left out
+### 5.18 Survival and censoring (`survival`, Classical ML)
 
-**Later, if there is time**
-- **Spectral clustering** with the eigenvectors of a graph Laplacian (ESL 14.5.3, p. 544–547). It builds on 5.13 and 5.17.
-- **Kernel PCA** (ESL 14.5.4, p. 547–550) and **multidimensional scaling** (ESL 14.8, p. 570–572). They build on B14 and 5.14.
-- **Kernel density estimation** (ESL 6.6, p. 208–212) next to GMM.
-- **Least angle regression** (ESL 3.4.4, p. 73–79) as a third path in 5.1.
-- **Poisson regression and GLMs** (ISLP 4.6, p. 167–173).
+**Sources** ISLP §§11.1–11.7, pp. 469–489.
 
-**Deliberately left out:** survival analysis and multiple testing (ISLP 11, 13), association rules, graphical models, PRIM, MARS and wavelets (ESL 14.2, 17, 9.3, 9.4, 5.9). They gain little from a scene, or are far from the lecture.
+**Scene and controls** Line up individual timelines under a Kaplan–Meier staircase. Step through time, toggle event versus right censoring and split into two groups. Highlight who is still at risk just before each event. Show counts at risk, events and survival probability.
+
+**In plain words**
+- DE *„Ein Fahrrad verschwindet aus deiner Beobachtung. Du weißt nur, dass es bis dahin funktioniert hat.“*
+- EN *“A bike leaves your study. All you know is that it worked until then.”*
+- Try three bikes with a failure at time 1, censoring at 2 and a failure at 3. Change the censoring to a failure, then hide all failures.
+- Aha — censoring changes who counts at the next step. Only a failure lowers the curve.
+- Careful — if failing bikes are especially likely to disappear, the estimate can mislead.
+
+**Math and tests** `lib/survival.ts`. Multiply by `1 − d/r` at each event time. The preset gives 2/3, 2/3, 0. With no censoring recover the empirical survival fraction. Count tied events before removing those censored at the same time.
+
+**Next mode** Compare observed and expected failures by group for the log-rank test. Change a Cox coefficient and plot both hazards. Verify their ratio is exp(β) for a one-unit contrast. Try crossing hazards to expose the proportionality assumption.
+
+### 5.19 Multiple testing (`testing`, Classical ML)
+
+**Sources** ISLP §§13.1–13.5, pp. 558–582 and ESL §18.7.
+
+**Scene and controls** Each dot is one test with known simulated truth. Sort p-values, draw the cutoff and mark false positives and missed signals. Choose number of tests, effect size, fraction of true nulls, α, seed and method. Repeat experiments to estimate power, family-wise error and false discovery rate.
+
+**In plain words**
+- DE *„Wenn du hundertmal nach einem Muster suchst, wie oft findest du zufällig eins?“*
+- EN *“If you look for a pattern a hundred times, how often will chance give you one?”*
+- Try 20 independent true nulls at 0.05, then compare Bonferroni, Holm and Benjamini–Hochberg. Add real signals and watch power.
+- Aha — the chance of at least one false alarm and the average fraction of false discoveries answer different questions.
+- Careful — a 5% FDR target gives no guarantee for one particular run.
+
+**Math and tests** `lib/testing.ts`. Under independent uniform null p-values the unadjusted family-wise error is `1 − 0.95²⁰ ≈ 0.642`. Use zero false discovery proportion when nothing is rejected. For BH take the largest qualifying rank and reject through it. Test p-values [0.02, 0.03, 0.8] at 0.05, where the second rank qualifies and the first fails its own bound. Add a label permutation mode for exchangeable samples.
+
+---
+
+## 6. Further ESL investigations
+
+Each row adds a mode after its host lesson. Apply §3 before shipping. Prioritize the first three for mathematical depth. The plan covers central ideas across ISLP and selected ESL topics. Python labs, every proof and specialist variants such as PRIM, MARS, wavelets and BART remain outside the core.
+
+| Host and source | Experiment | Check |
+|---|---|---|
+| Logistic and Ridge · ESL §§8.2–8.4 | Move a Gaussian prior over a slope and overlay likelihood and posterior. Widen the prior. | With Gaussian noise and a flat intercept prior, the posterior mode matches Ridge at λ = σ²/τ² for slope prior variance τ². |
+| Ensembles · ESL §§8.8, 16.3 | Stack two predictors using out-of-fold predictions. Compare with training predictions and simple averaging. | No row trains the base model that supplies its stacking feature. |
+| GMM · ESL §§17.2–17.3 | Move a partial correlation in a three-variable Gaussian graph. Compare the marginal and conditional scatterplots. | A zero off-diagonal precision entry removes that conditional edge. Maintain positive definiteness. |
+| Clustering · ESL §14.5.3 | Connect two clouds with a weak edge, then remove it and inspect the graph Laplacian. | The multiplicity of zero equals the number of connected components for the unnormalized Laplacian. |
+| PCA · ESL §§14.5.4, 14.8 | Compare kernel PCA on rings with classical multidimensional scaling from distances. | Centered linear kernels recover PCA scores up to orthogonal alignment. Full Euclidean MDS recovers distances. |
+| Ridge · ESL §3.4.4 | Step through least angle regression as predictors join. | Active predictors have equal absolute residual correlations along a regular segment. |
+| Clustering · ESL §14.2 | Change item frequencies in a basket grid and compare support, confidence and lift. | Independent items with positive frequencies have lift one. |
 
 ---
 
 ## 7. Risks
 
-- **Sidebar:** it grows from 12 to 29 entries. Split "Classical ML" into "Supervised" and "Unsupervised" (PCA, GMM, clustering), and check scrolling at 1440×900, in the icon rail and in the mobile drawer.
-- **Module size:** phase 1 adds several modes to the same module. Each mode gets its own "Einfach erklärt" `try` items, but the panel must stay short: use `Segmented` for modes and show only the controls of the active one.
+- **Sidebar:** it grows from 12 to 31 entries. Split "Classical ML" into "Supervised" and "Unsupervised" (PCA, GMM, clustering), and check scrolling at 1440×900, in the icon rail and in the mobile drawer.
+- **Module size:** The plan adds several modes to the same module. Each mode gets its own "Einfach erklärt" `try` items, but the panel must stay short: use `Segmented` for modes and show only the controls of the active one.
 - **Ridge scene:** the valley is very long when the features are almost equal. Like Optimization, it needs a scaled or logarithmic height.
 - **Speed:** 100 trees, 1000 bootstrap samples, 30 polynomial fits and the Lasso path must keep up with a slider. Compute them in `useMemo` with a fixed seed, and measure before considering a worker.
 - **Kernel SVM:** B14 needs a dual solver. Keep the current primal solver for the linear case and test both against each other.

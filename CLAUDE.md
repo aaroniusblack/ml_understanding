@@ -1,5 +1,7 @@
 # Vector Space Lab
 
+@AGENTS.md
+
 Interactive linear algebra → ML visualizations. React 19 + TypeScript + Vite + Tailwind v4, 3D via `@react-three/fiber`/`drei`, math via `ml-matrix` + `mathjs`, formulas via KaTeX. Fully client-side; must work offline (fonts are bundled `@fontsource-variable/*` packages, no CDNs).
 
 ## Commands
