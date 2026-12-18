@@ -25,7 +25,7 @@ The topic map (deck 00, s. 3) has three columns. It is provisional. The optimiza
 | Quadratic forms (deck 03) | Quadratic Forms | `BᵀB` PSD/PD (s. 4–6), non-symmetric A (s. 7) | Mahalanobis distance and sphering, condition number |
 | Derivatives (deck 04) | Optimization | Partial derivatives as slices (s. 3–4), gradient of `‖y − Bx‖²` (s. 6) | Stochastic gradient descent, Newton, coordinate descent |
 | Regression (deck 05) | Regression | **All of Ridge** (s. 7–10, 12), loss over β (s. 5–6), offset as column 0 (s. 4) | Hat matrix for the existing projection, leverage, collinearity and VIF, built features, Gram–Schmidt, p ≥ n |
-| PCA (deck 06) | PCA | The derivation: variance along a chosen direction v (s. 3–4), v in eigenvector coordinates (s. 6), variance as a weighted mean of the eigenvalues (s. 7), second component under orthogonality (s. 8), `Σ̂ = (1/n)XᵀX` with standardized data (s. 9–10), spectral sum (s. 5, 11). The app also divides by n − 1 and doesn't standardize, so its numbers differ from the slides | Scree curve, scaling, reconstruction error, PCR |
+| PCA (deck 06) | PCA with entry-by-entry covariance, selectable divisor, standardization and unit scaling | Variance along a chosen direction v (s. 3–4), v in eigenvector coordinates (s. 6), variance as a weighted mean of the eigenvalues (s. 7), second component under orthogonality (s. 8), spectral sum (s. 5, 11) | Scree curve, reconstruction error, PCR |
 | SVM | SVM | No deck yet | Kernels, hinge loss, perceptron, more than two classes |
 | Mixture of Gaussians & EM | GMM & EM | No deck yet | k-means, local optima and BIC, EM as a lower bound |
 | Neural networks & training | NN training | No deck yet | Test data, weight decay, early stopping, dropout, start values, softmax |
@@ -40,9 +40,13 @@ Not on the map at all, but central in both books: nearest neighbours, trees and 
 
 Within each row, build from left to right. The order is for development. For a first study pass, start with the foundations in decks 01–04 before deriving OLS and PCA.
 
+✅ marks implemented and verified items.
+
+**Next** — E5, choose a direction yourself in PCA (§4.2).
+
 | Order | Build | What a student should be able to do |
 |---|---|---|
-| 1 · Deck 06 | E8 + B8 → E5 → E9 → E6 → E7 → B7, B9 | Match a covariance entry by hand, turn v and explain why the leading direction wins. |
+| 1 · Deck 06 | ✅ E8 + ✅ B8 → E5 → E9 → E6 → E7 → B7, B9 | Match a covariance entry by hand, turn v and explain why the leading direction wins. |
 | 2 · Decks 03–05 | E1, E3, E4, E11 → Ridge core (5.1) | Derive the normal equations, break uniqueness with duplicate columns and restore it with λ > 0. |
 | 3 · Decks 01–02 | E10 → dot product (5.3) → systems (5.4) → E2, diagonalization (5.2) → B26–B30 | Go from a matrix product to a projection, a rank test and a spectral sum. |
 | 4 · Learning and inference | B1–B5, B33 → bias and CV (5.6), B34 → bootstrap (5.16) → B6, B32 | Separate uncertainty in an estimate from prediction error and detect leakage. |
@@ -90,6 +94,7 @@ Follow the [shared teaching guidelines](../AGENTS.md) for all new and revised le
 **Checks**
 - [ ] `npm run typecheck`, `npm test`, `npm run build`, and the impeccable detector on `src` and on the running module.
 - [ ] Playwright screenshots in German and English at 1440×900 and 390×844.
+- [ ] After verification, update the completion marks, coverage, risks and next item as described in `AGENTS.md`.
 
 ---
 
@@ -136,7 +141,7 @@ The "In plain words" lines below are drafts: write the German first, then the En
 
 ### 4.2 PCA (deck 06; ISLP 12.2, 6.3; ESL 14.5, 3.5)
 
-**From deck 06 first.** The module shows the result (arrows = eigenvectors of Σ) but not the derivation the slides teach. German terms from the deck: Hauptkomponente, Ladungsvektor, empirische Kovarianzmatrix, Spektralzerlegung, Summenform, gewichtetes Mittel.
+**From deck 06 first.** Students can build the covariance matrix and inspect its eigenvectors. The next step is to explore why the leading direction maximizes projected variance. German terms from the deck: Hauptkomponente, Ladungsvektor, empirische Kovarianzmatrix, Spektralzerlegung, Summenform, gewichtetes Mittel.
 
 **E5 Choose a direction yourself.** A new mode "Richtung v": the student turns a unit vector v (two angle sliders, or one in a 2D preset). The projections `zᵢ = xᵢᵀv` appear as dots on the line of v and as a strip below it. A readout shows the variance `vᵀΣ̂v`. The maximum is `λ₁`. Both signs work, and a tie allows any unit vector in the top eigenspace.
 - Source: deck 06, s. 2–4. ISLP 12.2.1, p. 505–508.
@@ -153,8 +158,8 @@ The "In plain words" lines below are drafts: write the German first, then the En
 - Source: deck 06, s. 8.
 - Tests: restricted to `a₁ = 0`, the maximum is `λ₂` at `±q₂`; `Var(Z_m) = λ_m` for the scores of every component.
 
-**E8 Building the covariance matrix.** Show `Σ̂ = (1/n)XᵀX` for centered and standardized data, with one entry highlighted as a sum of products over all observations. Add a switch for `1/n` (slides) versus `1/(n − 1)` (today's module, `ml-matrix`) and for standardizing, so the numbers match the slides. With standardizing on, the diagonal is 1 and the rest are correlations.
-- Source: deck 06, s. 9–10. Also fixes a silent mismatch: today the module uses `1/(n − 1)` on unstandardized data.
+**✅ E8 Building the covariance matrix.** Select an entry to trace its sum of products across all observations. The four-parcel practice set hides the working until requested. The default uses centered data and `Σ̂ = (1/n)XᵀX`. Choose `n − 1` for sample covariance or enable standardization to obtain the correlation matrix with either divisor.
+- Source: deck 06, s. 9–10. To reproduce the standardized calculation, use `n` and enable standardization.
 - Tests: `(1/n)XᵀX` equals the entry-by-entry sum; it is symmetric; standardize with the selected divisor and flag constant columns before dividing. For nonconstant features both standardized versions give the same correlation matrix within tolerance.
 - Careful: for fixed centered X, switching from n − 1 to n scales eigenvalues by (n − 1)/n and preserves eigenspaces. Recomputing standard deviations with the same divisor cancels that factor.
 
@@ -170,7 +175,7 @@ The "In plain words" lines below are drafts: write the German first, then the En
 - Source: ISLP 12.2.3, p. 510–512.
 - Tests: `PVEₘ = λₘ / Σλ`, sums to 1, never increases with m.
 
-**B8 Scaling matters.** Reuse the E8 switch and add a slider that changes the unit of one feature. Without standardizing, the first component swings toward the feature with the largest numbers.
+**✅ B8 Scaling matters.** The feature 3 multiplier runs from 1 to 4. In the unit comparison preset, increasing it turns the first principal component toward the third axis. Standardization cancels the multiplier.
 - Source: ISLP 12.2.4, p. 512–515.
 - Tests: PCA on standardized data equals the eigendecomposition of the correlation matrix.
 - DE: *„Miss eine Größe in Millimetern statt Metern, und plötzlich hält PCA sie für das Wichtigste."* EN: *"Measure one feature in millimetres instead of metres, and PCA suddenly thinks it matters most."*
@@ -767,5 +772,5 @@ Each row adds a mode after its host lesson. Apply §3 before shipping. Prioritiz
 - **Ridge scene:** the valley is very long when the features are almost equal. Like Optimization, it needs a scaled or logarithmic height.
 - **Speed:** 100 trees, 1000 bootstrap samples, 30 polynomial fits and the Lasso path must keep up with a slider. Compute them in `useMemo` with a fixed seed, and measure before considering a worker.
 - **Kernel SVM:** B14 needs a dual solver. Keep the current primal solver for the linear case and test both against each other.
-- **Deck 06 versus the module:** the slides use `1/n` and standardized data, the module `1/(n − 1)` and raw data. Until E8 is done, a student's hand calculation will not match the panel.
+- **PCA units:** Standardization removes the effect of a positive unit conversion, but a constant feature has zero standard deviation. Keep the warning before division when adding new data sources.
 - **Page references:** they refer to the PDFs in `folien/`. Other editions have different page numbers.

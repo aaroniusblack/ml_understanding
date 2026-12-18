@@ -34,3 +34,12 @@ Keep the app offline-capable. Provide keyboard equivalents for canvas actions, v
 - Run `npm run typecheck`, `npm test`, `npm run build` and the design checks in roadmap §3.
 - Use Playwright to inspect German and English at 1440×900 and 390×844. Exercise every new mode and setup button, switch languages mid-experiment, check keyboard access and verify the stated results. Inspect screenshots for layout and readability.
 - Report what shipped, what was verified and any remaining gaps. Never mark an unverified check as passed.
+
+## Keep the roadmap current
+
+After implementing a roadmap item and passing the applicable checks above, update `docs/ROADMAP.md` before reporting completion.
+
+- Mark each verified item with ✅ in §2 and beside its detailed entry. Split grouped items when only part is complete. Leave unfinished or unverified work unmarked and note any remaining gaps.
+- Update the current coverage in §1 and revise or remove stale descriptions and risks. Keep the sources, examples and test criteria.
+- Check the app against §2 in order and update the **Next** line to the first unfinished item.
+- When committing, include the roadmap update in the same commit as the implementation.
