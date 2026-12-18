@@ -40,7 +40,7 @@ function OrthoCam({ extent }: { extent: number }) {
  * Exposed as one image to assistive tech: `label` names it, the panel's hint describes the pointer interaction.
  * Below md it takes the top 42% of <main>, above the panel's bottom sheet.
  */
-export function Stage({ dim, label, children, extent = 5, camPos = [7, -9, 6], target = [0, 0, 0], pan = true }: {
+export function Stage({ dim, label, children, extent = 5, camPos = [7, -9, 6], target = [0, 0, 0], pan = true, frameloop }: {
   dim: 2 | 3
   /** What the scene shows, e.g. "2D view: grid and vectors transformed by A_t". */
   label: string
@@ -49,6 +49,7 @@ export function Stage({ dim, label, children, extent = 5, camPos = [7, -9, 6], t
   camPos?: V3
   target?: V3
   pan?: boolean
+  frameloop?: 'always' | 'demand'
 }) {
   const layer = useRef<HTMLDivElement>(null)
   const panel = usePanelOffset()
@@ -56,7 +57,7 @@ export function Stage({ dim, label, children, extent = 5, camPos = [7, -9, 6], t
     <>
       {/* Labels are clipped at the panel's left edge so none sit hidden underneath it. Duplicates of the panel's math, so hidden from AT. */}
       <div ref={layer} aria-hidden className="pointer-events-none absolute inset-y-0 left-0 z-[1] overflow-hidden max-md:bottom-[58%]" style={{ right: panel }} />
-      <Canvas key={dim} dpr={[1, 2]} gl={{ antialias: true }} role="img" aria-label={label} aria-describedby={IDS.hint} className="!absolute inset-0 touch-none max-md:!h-[42%]">
+      <Canvas key={dim} frameloop={frameloop} dpr={[1, 2]} gl={{ antialias: true }} role="img" aria-label={label} aria-describedby={IDS.hint} className="!absolute inset-0 touch-none max-md:!h-[42%]">
         {dim === 2 ? (
           <>
             <OrthoCam extent={extent} />

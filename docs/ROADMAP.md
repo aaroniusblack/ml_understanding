@@ -1,6 +1,6 @@
 # Roadmap: next topics
 
-Reviewed 18 December 2026 against decks 00–06, the 12 registered modules and the two recommended books. This is a build plan. Section 1 describes the current app.
+Reviewed 18 December 2026 against decks 00–06, the 13 registered modules and the two recommended books. This is a build plan. Section 1 describes the current app.
 
 Finish the lecture derivations first. Then use ISLP for the core curriculum and ESL for mathematical depth, following deck 00, s. 4. Each lesson starts with something a student can change, asks for a prediction and ends with a calculation they can check by hand.
 
@@ -24,7 +24,7 @@ The topic map (deck 00, s. 3) has three columns. It is provisional. The optimiza
 | Eigenvalues (deck 02) | Eigen | Diagonalization (s. 7–8), powers `Aᵏ` (s. 9), spectral sum (s. 11, 17) | Power iteration, covariance axes, PageRank |
 | Quadratic forms (deck 03) | Spectrum, editable BᵀB, rank and symmetric/skew decomposition | Deck 03 covered in 2D | Mahalanobis distance and sphering, condition number |
 | Derivatives (deck 04) | Optimization with coordinate slices and slope tangents, least squares gradient in Regression | Deck 04 covered across both modules | Stochastic gradient descent, Newton, coordinate descent |
-| Regression (deck 05) | Projection, offset as column 0, RSS derivatives, normal equations, rank loss, penalty and offset recovery after centering | Ridge loss surface over β, path and spectral readouts (5.1a) | Hat matrix for the existing projection, leverage, collinearity and VIF, built features, Gram–Schmidt, p ≥ n |
+| Regression (deck 05) | Projection, offset as column 0, RSS derivatives, normal equations, rank loss, penalty and offset recovery after centering. Ridge adds the loss surface, RSS contours, constraint disk, coefficient path, eigenvalues and effective degrees of freedom | Deck 05 covered for two features | Hat matrix for the existing projection, leverage, collinearity and VIF, built features, Gram–Schmidt, p ≥ n |
 | PCA (deck 06) | Covariance entries, divisor, standardization, unit scaling, spectral sum, projected scores, eigenvector weights, orthogonal second component, scree and cumulative curves, reconstruction error for lines and planes | Deck 06 covered in the 2D and 3D experiments | Principal components regression (B10) |
 | SVM | SVM | No deck yet | Kernels, hinge loss, perceptron, more than two classes |
 | Mixture of Gaussians & EM | GMM & EM | No deck yet | k-means, local optima and BIC, EM as a lower bound |
@@ -38,7 +38,7 @@ Not on the map at all, but central in both books: nearest neighbours, trees and 
 
 ## 2. Order
 
-**Next** — Batch 03, starting with 5.1a (Ridge core).
+**Next** — Batch 04, starting with E10 (Matrix products, Sarrus, projection and linear systems).
 
 ### Running a batch
 
@@ -64,7 +64,7 @@ Derive the normal equations, break uniqueness with duplicate columns and restore
 | Batch | Scope | Build in order |
 |---|---|---|
 | ✅ **02** | Offset, quadratic forms, partial derivatives and normal equations | ✅ E1 → ✅ E3 → ✅ E4 → ✅ E11 |
-| **03** | Ridge core | 5.1a |
+| ✅ **03** | Ridge core | ✅ 5.1a |
 
 ### 3 · Decks 01–02
 
@@ -455,10 +455,10 @@ Use the active scene and the same bilingual Explainer as in §3. Each first expe
 
 ### 5.1 Ridge & Lasso (`ridge`, Classical ML)
 
-- **5.1a · Batch 03** — Build the shared loss scene, Ridge controls, path, readouts, preset and Ridge tests. Use the penalty derivation from E11.
+- **✅ 5.1a · Batch 03** — Build the shared loss scene, Ridge controls, path, readouts, preset and Ridge tests. Use the penalty derivation from E11.
 - **5.1b · Batch 14** — Extend the same module with Lasso, cross-validation, subset selection and the Lasso tests. Add the comparison of Ridge shrinkage with PCR alongside B10 in Batch 15.
 
-**Why:** Regression now derives the Ridge equations with a small centered example. The full loss surface and coefficient path remain to build. It also ties together what is already there: the valley from Quadratic Forms, the singular case from Regression and the descent from Optimization.
+**Why:** Regression now derives the Ridge equations with a small centered example. Ridge connects the loss surface and coefficient path to the valley from Quadratic Forms, the singular case from Regression and the descent from Optimization.
 
 **Sources:** deck 05, s. 5–10 and 12; deck 04, s. 6–7. ISLP 6.2, p. 240–249. ESL 3.4.1–3.4.3, p. 61–73 (shrinkage factors p. 66, ellipses with disk and diamond p. 71).
 
@@ -903,9 +903,9 @@ Each row adds a mode after its host lesson. Apply §3 before shipping. Prioritiz
 
 ## 7. Risks
 
-- **Sidebar:** it grows from 12 to 31 entries. Split "Classical ML" into "Supervised" and "Unsupervised" (PCA, GMM, clustering), and check scrolling at 1440×900, in the icon rail and in the mobile drawer.
+- **Sidebar:** it grows from 13 to 31 entries. Split "Classical ML" into "Supervised" and "Unsupervised" (PCA, GMM, clustering), and check scrolling at 1440×900, in the icon rail and in the mobile drawer.
 - **Module size:** The plan adds several modes to the same module. Each mode gets its own "Einfach erklärt" `try` items, but the panel must stay short: use `Segmented` for modes and show only the controls of the active one.
-- **Ridge scene (5.1a):** the valley is very long when the features are almost equal. Like Optimization, it needs a scaled or logarithmic height.
+- **Ridge & Lasso (5.1b):** Ridge uses logarithmic height and a floor view for long valleys. Keep a common coefficient scale when adding the Lasso path. For rank-deficient OLS, Ridge marks the shortest solution and reports non-uniqueness.
 - **Speed:** 100 trees, 1000 bootstrap samples, 30 polynomial fits and the Lasso path must keep up with a slider. Compute them in `useMemo` with a fixed seed, and measure before considering a worker.
 - **Kernel SVM:** B14 needs a dual solver. Keep the current primal solver for the linear case and test both against each other.
 - **PCA units:** Standardization removes the effect of a positive unit conversion, but a constant feature has zero standard deviation. Keep the warning before division when adding new data sources. When total variance is zero, explained shares are undefined.
