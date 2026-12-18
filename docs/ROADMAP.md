@@ -25,7 +25,7 @@ The topic map (deck 00, s. 3) has three columns. It is provisional. The optimiza
 | Quadratic forms (deck 03) | Quadratic Forms | `BᵀB` PSD/PD (s. 4–6), non-symmetric A (s. 7) | Mahalanobis distance and sphering, condition number |
 | Derivatives (deck 04) | Optimization | Partial derivatives as slices (s. 3–4), gradient of `‖y − Bx‖²` (s. 6) | Stochastic gradient descent, Newton, coordinate descent |
 | Regression (deck 05) | Regression | **All of Ridge** (s. 7–10, 12), loss over β (s. 5–6), offset as column 0 (s. 4) | Hat matrix for the existing projection, leverage, collinearity and VIF, built features, Gram–Schmidt, p ≥ n |
-| PCA (deck 06) | PCA with entry-by-entry covariance, selectable divisor, standardization and unit scaling | Variance along a chosen direction v (s. 3–4), v in eigenvector coordinates (s. 6), variance as a weighted mean of the eigenvalues (s. 7), second component under orthogonality (s. 8), spectral sum (s. 5, 11) | Scree curve, reconstruction error, PCR |
+| PCA (deck 06) | PCA with entry-by-entry covariance, selectable divisor, standardization, unit scaling and projected variance along a chosen 2D direction (s. 3–4) | v in eigenvector coordinates (s. 6), variance as a weighted mean of the eigenvalues (s. 7), second component under orthogonality (s. 8), spectral sum (s. 5, 11) | Scree curve, reconstruction error, PCR |
 | SVM | SVM | No deck yet | Kernels, hinge loss, perceptron, more than two classes |
 | Mixture of Gaussians & EM | GMM & EM | No deck yet | k-means, local optima and BIC, EM as a lower bound |
 | Neural networks & training | NN training | No deck yet | Test data, weight decay, early stopping, dropout, start values, softmax |
@@ -42,11 +42,11 @@ Within each row, build from left to right. The order is for development. For a f
 
 ✅ marks implemented and verified items.
 
-**Next** — E5, choose a direction yourself in PCA (§4.2).
+**Next** — E9, spectral sum in PCA (§4.2).
 
 | Order | Build | What a student should be able to do |
 |---|---|---|
-| 1 · Deck 06 | ✅ E8 + ✅ B8 → E5 → E9 → E6 → E7 → B7, B9 | Match a covariance entry by hand, turn v and explain why the leading direction wins. |
+| 1 · Deck 06 | ✅ E8 + ✅ B8 → ✅ E5 → E9 → E6 → E7 → B7, B9 | Match a covariance entry by hand, turn v and explain why the leading direction wins. |
 | 2 · Decks 03–05 | E1, E3, E4, E11 → Ridge core (5.1) | Derive the normal equations, break uniqueness with duplicate columns and restore it with λ > 0. |
 | 3 · Decks 01–02 | E10 → dot product (5.3) → systems (5.4) → E2, diagonalization (5.2) → B26–B30 | Go from a matrix product to a projection, a rank test and a spectral sum. |
 | 4 · Learning and inference | B1–B5, B33 → bias and CV (5.6), B34 → bootstrap (5.16) → B6, B32 | Separate uncertainty in an estimate from prediction error and detect leakage. |
@@ -141,9 +141,9 @@ The "In plain words" lines below are drafts: write the German first, then the En
 
 ### 4.2 PCA (deck 06; ISLP 12.2, 6.3; ESL 14.5, 3.5)
 
-**From deck 06 first.** Students can build the covariance matrix and inspect its eigenvectors. The next step is to explore why the leading direction maximizes projected variance. German terms from the deck: Hauptkomponente, Ladungsvektor, empirische Kovarianzmatrix, Spektralzerlegung, Summenform, gewichtetes Mittel.
+**From deck 06 first.** Students can build the covariance matrix, inspect its eigenvectors and search for the direction of greatest variance. Next, reconstruct the matrix from its spectral sum. German terms from the deck: Hauptkomponente, Ladungsvektor, empirische Kovarianzmatrix, Spektralzerlegung, Summenform, gewichtetes Mittel.
 
-**E5 Choose a direction yourself.** A new mode "Richtung v": the student turns a unit vector v (two angle sliders, or one in a 2D preset). The projections `zᵢ = xᵢᵀv` appear as dots on the line of v and as a strip below it. A readout shows the variance `vᵀΣ̂v`. The maximum is `λ₁`. Both signs work, and a tie allows any unit vector in the top eigenspace.
+**✅ E5 Choose a direction yourself.** In “Richtung v” / “Direction v”, turn a unit vector with an angle slider for five standardized 2D observations. The tilted preset gives 0.2 at 135° and 1.8 at both 45° and 225°. With equal eigenvalues the variance stays at 1 for every angle. The projections `zᵢ = xᵢᵀv` appear as dots on the line of v and as a strip below it. A readout shows the variance `vᵀΣ̂v`. The maximum is `λ₁`. Both signs work, and a tie allows any unit vector in the top eigenspace.
 - Source: deck 06, s. 2–4. ISLP 12.2.1, p. 505–508.
 - Tests: with centered data and divisor n, the mean of `zᵢ²` equals `vᵀΣ̂v` for any unit v; over a dense grid of directions the maximum lies at `±q₁` with value `λ₁`.
 - DE: *„Leuchte mit einer Taschenlampe von der Seite auf die Punktwolke. Der Schatten an der Wand ist mal schmal, mal breit. Gesucht ist die Richtung mit dem breitesten Schatten."* EN: *"Shine a torch on the point cloud from the side. Its shadow on the wall is sometimes narrow, sometimes wide. You are looking for the direction with the widest shadow."*

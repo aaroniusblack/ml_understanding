@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 import { correlation, covariance } from 'ml-matrix'
 import { dot, eig, type Mat } from './math'
-import { covarianceEntry, fitPCA, practiceRows } from './pca'
+import { covarianceEntry, directionPreset, fitPCA, practiceRows, projectDirection } from './pca'
 
 function fit(...args: Parameters<typeof fitPCA>) {
   const result = fitPCA(...args)
@@ -59,4 +59,35 @@ it('flags constant columns before standardizing', () => {
   expect(fitPCA(flat, 'n', true)).toEqual({ constant: 1 })
   expect(fit(flat, 'n', false).S[1][1]).toBe(0)
   expect(() => fitPCA([[1]], 'sample', false)).toThrow()
+})
+
+it('projects orthogonally and matches the centred second moment for arbitrary angles', () => {
+  for (const tied of [true, false]) {
+    const fit = directionPreset(tied)
+    for (const angle of [-90, 0, 17.34, 45, 93, 179.1, 270, 360]) {
+      const { scores, projected, v, variance } = projectDirection(fit, angle)
+      expect(dot(v, v)).toBeCloseTo(1, 12)
+      expect(scores.reduce((a, b) => a + b)).toBeCloseTo(0, 12)
+      expect(dot(scores, scores) / fit.d).toBeCloseTo(variance, 12)
+      projected.forEach((point, i) => {
+        expect(dot(point, v)).toBeCloseTo(dot(fit.X[i], v), 12)
+        expect(point[0] * v[1]).toBeCloseTo(point[1] * v[0], 12)
+      })
+      const opposite = projectDirection(fit, angle + 180)
+      close(opposite.projected, projected)
+      opposite.scores.forEach((z, i) => expect(z).toBeCloseTo(-scores[i], 12))
+      if (tied) expect(variance).toBeCloseTo(1, 12)
+    }
+  }
+})
+
+it('reaches the largest eigenvalue only at the two leading directions for the tilted cloud', () => {
+  const fit = directionPreset(false)
+  const grid = Array.from({ length: 3600 }, (_, i) => projectDirection(fit, i / 10))
+  const best = grid.filter(p => Math.abs(p.variance - fit.values[0]) < 1e-12)
+  expect(best).toHaveLength(2)
+  best.forEach(p => expect(Math.abs(dot(p.v, fit.vectors[0]))).toBeCloseTo(1, 12))
+  expect(Math.max(...grid.map(p => p.variance))).toBeCloseTo(1.8, 12)
+  expect(grid[450].variance).toBeCloseTo(1.8, 12)
+  expect(grid[1350].variance).toBeCloseTo(0.2, 12)
 })

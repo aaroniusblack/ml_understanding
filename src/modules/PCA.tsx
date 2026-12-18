@@ -1,12 +1,13 @@
-import { memo, useMemo, useState } from 'react'
-import { covarianceEntry, fitPCA, practiceRows } from '@/lib/pca'
+import { memo, type ReactNode, useMemo, useState } from 'react'
+import { covarianceEntry, directionPreset, projectDirection, fitPCA, practiceRows } from '@/lib/pca'
 import { Line } from '@react-three/drei'
 import { Shuffle } from 'lucide-react'
 import { Stage } from '@/components/Stage'
-import { Arrow, Axes, Dots, PlaneQuad, Segs } from '@/components/three'
+import { Arrow, Axes, Dots, Label, PlaneQuad, Segs } from '@/components/three'
 import { Bar, Explainer, M, Panel, PlayBar, Section, Segmented, SliderRow, Swatch, Toggle, Tx } from '@/components/controls'
 import { Button } from '@/components/ui/button'
 import { add, dot, fmt, lerpV, mulMV, rng, rot3, scale, texMat, toMatrix4, to3, type Mat, type Vec } from '@/lib/math'
+import { IDS } from '@/lib/a11y'
 import { C } from '@/lib/palette'
 import { useT } from '@/i18n'
 
@@ -16,6 +17,9 @@ const PC_C = [C.amber, C.pos, C.neg]
 export default function PCA() {
   const t = useT()
   const T = t.pca
+  const [mode, setMode] = useState<'components' | 'direction'>('components')
+  const modeSwitch = <div className="shrink-0"><Segmented label={t.common.mode} value={mode} onChange={setMode}
+    options={[{ value: 'components', label: T.components }, { value: 'direction', label: T.direction }]} /></div>
   const [sig, setSig] = useState([1.8, 0.8, 0.3])
   const [yaw, setYaw] = useState(0.6)
   const [pitch, setPitch] = useState(0.5)
@@ -55,6 +59,7 @@ export default function PCA() {
 
   const pca = useMemo(() => fitPCA(practice ? practiceRows : cloud, divisor, standardize, unit),
     [practice, cloud, divisor, standardize, unit])
+  if (mode === 'direction') return <Direction modeSwitch={modeSwitch} />
   if (pca.constant !== undefined) return (
     <Panel title={t.app.titles.pca}>
       <p role="alert">{T.constant(pca.constant + 1)}</p>
@@ -103,6 +108,7 @@ export default function PCA() {
         </group>
       </Stage>
       <Panel title={t.app.titles.pca} formula="\widehat\Sigma = \frac{1}{d} X^\top X = V\Lambda V^\top" hint={T.hint}>
+        {modeSwitch}
         <Explainer id="pca" content={T.plain} actions={[() => setup('practice'), () => setup('cloud'), () => setup('cloud', true)]} />
         <Section title={T.data}>
           <Segmented label={T.data} value={data} onChange={setup} options={[{ value: 'cloud', label: T.cloud }, { value: 'practice', label: T.practice }]} />
@@ -159,6 +165,81 @@ export default function PCA() {
     </>
   )
 }
+
+function Direction({ modeSwitch }: { modeSwitch: ReactNode }) {
+  const t = useT()
+  const T = t.pca
+  const [angle, setAngle] = useState(20)
+  const [tied, setTied] = useState(false)
+  const fit = useMemo(() => directionPreset(tied), [tied])
+  const { v, scores, projected, variance } = projectDirection(fit, angle)
+  const setup = (degrees: number, equal = false) => {
+    setAngle(degrees)
+    setTied(equal)
+  }
+  const along = (z: number) => to3(scale(v, z))
+  const guides = fit.X.flatMap(([x, y], i) => [x, y, 0, ...to3(projected[i])])
+
+  return (
+    <>
+      <Stage dim={2} extent={3.8} pan={false} label={T.directionStage}>
+        <group position={[0, 0.75, 0]}>
+          <Axes extent={2.25} opacity={0.45} />
+          <Label position={[2.12, -0.23, 0]} color={C.i}><M>X_1</M></Label>
+          <Label position={[-0.23, 2.12, 0]} color={C.j}><M>X_2</M></Label>
+          <Segs data={guides} color={C.guide} opacity={0.7} width={1} />
+          <Line points={[along(-2.2), along(2.2)]} color={C.amber} lineWidth={2} />
+          <Arrow from={along(2)} to={along(2.35)} color={C.amber} label={<M>v</M>} />
+          <Dots pts={fit.X.map(to3)} colors={C.violet} r={0.095} />
+          <Dots pts={projected.map(([x, y]) => [x, y, 0.1])} colors={C.amber} r={0.063} />
+        </group>
+      </Stage>
+      <div className="pointer-events-none absolute left-4 right-4 bottom-[58%] z-[2] pb-xs md:right-[382px] md:bottom-0 md:pb-md">
+        <div className="mx-auto max-w-[36rem] text-label tabular-nums">
+          <div className="flex justify-between gap-xs">
+            <span>{T.scores} zᵢ</span>
+            <span role="status">{T.variance} <b style={{ color: C.amber }}>{fmt(variance, 4)}</b> · {T.maximum} λ₁ = {fmt(fit.values[0])}</span>
+          </div>
+          <svg width="100%" height="44" aria-hidden>
+            <line x1="5%" x2="95%" y1="14" y2="14" stroke={C.dim} />
+            {[-2, -1, 0, 1, 2].map(z => (
+              <g key={z}>
+                <line x1={stripX(z)} x2={stripX(z)} y1="5" y2="24" stroke={C.dim} />
+                <text x={stripX(z)} y="39" textAnchor="middle" fill={C.guide}>{z}</text>
+              </g>
+            ))}
+            {scores.map((z, i) => <circle key={i} cx={stripX(z)} cy={6 + 4 * i} r="3.5" stroke="var(--background)" fill={C.amber} />)}
+          </svg>
+        </div>
+      </div>
+      <Panel title={t.app.titles.pca} formula="z_i=x_i^\top v,\quad \max_{\|v\|=1} v^\top\widehat\Sigma v=\lambda_1">
+        {modeSwitch}
+        <Explainer id="pca-direction" content={T.directionPlain} actions={[() => setup(135), () => setup(45), () => setup(20, true)]} />
+        <Section title={T.direction}>
+          <Segmented label={T.data} value={tied ? 'tie' : 'tilt'} onChange={value => setTied(value === 'tie')}
+            options={[{ value: 'tilt', label: T.tilted }, { value: 'tie', label: T.tied }]} />
+          <SliderRow label={T.angle} value={angle} min={0} max={360} step={1} keyStep={1} format={x => `${x}°`} onChange={setAngle} />
+          <Button variant="secondary" onClick={() => setAngle((angle + 180) % 360)}>{T.reverse}</Button>
+          <p id={IDS.hint}>{T.directionHint}</p>
+          <M>{`v = (${v.map(x => fmt(x, 3)).join(', ')}),\\quad v^\\top v=1`}</M>
+        </Section>
+        <Section title={T.derivation}>
+          <Tx>{T.preparation}</Tx>
+          <M>{`X = ${texMat(fit.X, 3)},\\quad z = ${texMat(scores.map(z => [z]), 3)}`}</M>
+          <M>{`\\frac{1}{5}\\sum_{i=1}^5 z_i^2 \\approx ${fmt(variance, 4)}`}</M>
+          <Tx>{T.factor}</Tx>
+          <M>{'\\frac1n\\sum_i (v^\\top x_i)(x_i^\\top v) = v^\\top\\!\\left(\\frac1n\\sum_i x_ix_i^\\top\\right)v'}</M>
+          <M>{`v^\\top\\widehat\\Sigma v = v^\\top ${texMat(fit.S, 1)} v \\approx ${fmt(variance, 4)}`}</M>
+          <M>{`(\\lambda_1,\\lambda_2) = (${fit.values.map(x => fmt(x)).join(', ')})`}</M>
+          <p className="text-label text-muted-foreground">{T.rounded}</p>
+        </Section>
+      </Panel>
+    </>
+  )
+}
+
+// Fixed scale for both presets. All standardized rows have length at most 2.
+const stripX = (z: number) => `${50 + 22.5 * z}%`
 
 // Keep up to 500 product rows out of the projection animation's render loop.
 const ProductList = memo(function ProductList({ X, j, h, d, value, practice }: {

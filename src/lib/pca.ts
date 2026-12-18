@@ -1,4 +1,4 @@
-import { dot, eig, mulMM, transpose, type Mat } from './math'
+import { dot, eig, mulMM, mulMV, transpose, type Mat } from './math'
 
 export const practiceRows = [[1, 1, 1], [1, 3, 3], [3, 2, 3], [3, 4, 1]]
 
@@ -24,4 +24,21 @@ export function fitPCA(rows: Mat, divisor: 'n' | 'sample', standardize: boolean,
 export function covarianceEntry(X: Mat, j: number, k: number) {
   const products = X.map(row => row[j] * row[k])
   return { products, sum: products.reduce((s, x) => s + x, 0) }
+}
+
+// Both columns have mean zero and variance 2 before standardization.
+// Permuting the second column changes their correlation from 0.8 to 0.
+export function directionPreset(tied: boolean) {
+  const y = tied ? [-1, 2, 0, -2, 1] : [-2, 0, -1, 2, 1]
+  const fit = fitPCA(y.map((value, i) => [i - 2, value]), 'n', true)
+  if (fit.constant !== undefined) throw new Error('Invalid direction preset')
+  return fit
+}
+
+export function projectDirection({ X, S }: { X: Mat; S: Mat }, degrees: number) {
+  const angle = degrees * Math.PI / 180
+  const v = [Math.cos(angle), Math.sin(angle)]
+  const scores = X.map(x => dot(x, v))
+  const projected = scores.map(z => v.map(component => component * z))
+  return { v, scores, projected, variance: dot(v, mulMV(S, v)) }
 }
