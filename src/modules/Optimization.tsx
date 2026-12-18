@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Line } from '@react-three/drei'
-import { derivative, parse } from 'mathjs'
+import { compile, slideExpression } from '@/lib/landscape'
 import { CircleAlert, CircleCheck, Pause, Play, RotateCcw, StepForward } from 'lucide-react'
 import { Stage } from '@/components/Stage'
-import { Arrow, Dots, PlaneQuad, Segs, Surface } from '@/components/three'
+import { Arrow, Dots, Label, PlaneQuad, Segs, Surface } from '@/components/three'
 import { Explainer, M, MatrixInput, Panel, Section, SliderRow, Stat, Stats, Toggle, Tx } from '@/components/controls'
 import { Button } from '@/components/ui/button'
 import { fmt, type V3 } from '@/lib/math'
@@ -20,26 +20,16 @@ const PRESETS: Preset[] = [
   { key: 'himmelblau', expr: '((x^2 + y - 11)^2 + (x + y^2 - 7)^2) / 20', c: [0, 0], r: 5, start: [-0.3, -0.6], log: true, lr: -1.3 },
   { key: 'bumpy', expr: 'sin(1.5*x)*cos(1.5*y) + 0.1*(x^2 + y^2)', c: [0, 0], r: 3, start: [2.3, 1.9], log: false, lr: -0.6 },
   { key: 'saddle', expr: 'x^2 - y^2 + 0.15*y^4', c: [0, 0], r: 2.6, start: [2.2, 0.02], log: false, lr: -1 },
+  { key: 'slide', expr: slideExpression, c: [0, 0], r: 1.5, start: [0.5, 0], log: false, lr: -1 },
 ]
 const H = 2.8 // display height of the landscape
 type P2 = [number, number]
 type Status = keyof Dict['optimization']['status']
 
-function compile(expr: string) {
-  const node = parse(expr)
-  const dx = derivative(node, 'x')
-  const dy = derivative(node, 'y')
-  const [f, fx, fy] = [node, dx, dy].map((n) => {
-    const c = n.compile()
-    return (x: number, y: number) => Number(c.evaluate({ x, y }))
-  })
-  if (!Number.isFinite(f(0.31, 0.27))) throw new Error('f must be a real function of x and y') // not shown; the panel shows a translated message
-  return { f, fx, fy, tex: { f: node.toTex(), dx: dx.toTex(), dy: dy.toTex() } }
-}
-
 export default function Optimization() {
   const t = useT()
   const T = t.optimization
+  const [slices, setSlices] = useState(false)
   const [preset, setPreset] = useState(0)
   const [expr, setExpr] = useState(PRESETS[0].expr)
   const [logH, setLogH] = useState(PRESETS[0].log)
@@ -120,7 +110,7 @@ export default function Optimization() {
     reset(P.start)
   }
 
-  const cur = path[path.length - 1]
+  const cur = slices ? path[0] : path[path.length - 1]
   const f0 = fn.f(...cur)
   const g: P2 = [fn.fx(...cur), fn.fy(...cur)]
   const gn = Math.hypot(...g)
@@ -132,15 +122,28 @@ export default function Optimization() {
 
   return (
     <>
-      <Stage dim={3} camPos={[7.5, -9.5, 8]} target={[0, 0, 0.6]} label={T.stage}>
+      <Stage dim={3} camPos={[7.5, -9.5, 8]} target={[0, 0, 0.6]} label={slices ? T.sliceStage : T.stage}>
         <Surface f={fd} range={3} opacity={0.88} onClick={(e) => e.delta < 4 && (e.stopPropagation(), setPlaying(false), reset([e.point.x / s + c[0], e.point.y / s + c[1]]))} />
         {contours && iso.map((d, i) => <Segs key={i} data={d} color={C.guide} opacity={0.35} width={1} />)}
-        {path.length > 1 && <Line points={path.map((p) => toD(p))} color={C.amber} lineWidth={3} />}
-        <Dots pts={path.slice(0, -1).map((p) => toD(p))} colors={C.amber} r={0.035} />
+        {!slices && path.length > 1 && <Line points={path.map((p) => toD(p))} color={C.amber} lineWidth={3} />}
+        {!slices && <Dots pts={path.slice(0, -1).map((p) => toD(p))} colors={C.amber} r={0.035} />}
         {inView && (
           <>
-            <Dots pts={[toD(cur, 0.02)]} colors={C.white} r={0.09} />
-            {tangent && gn > 1e-9 && (
+            <Dots pts={[toD(cur, 0.02)]} colors={C.white} r={slices ? 0.13 : 0.09} />
+            {slices && [C.amber, C.pos].map((color, i) => {
+              const dir: P2 = i ? [0, 1] : [1, 0]
+              const curve = Array.from({ length: 101 }, (_, k) => {
+                const v = c[i] + r * (k / 50 - 1)
+                return toD(i ? [cur[0], v] : [v, cur[1]], 0.045)
+              })
+              if (!curve.every(p => p.every(Number.isFinite)) || !Number.isFinite(g[i])) return null
+              return <group key={i}>
+                <Line points={curve} color={color} lineWidth={3} />
+                <Line points={[tangentVec(dir, -2.1), tangentVec(dir, 2.1)]} color={color} lineWidth={2} dashed dashSize={0.16} gapSize={0.1} transparent depthWrite={false} depthTest={false} renderOrder={2} />
+                <Label position={[curve[95][0], curve[95][1], curve[95][2] + (i ? 0.7 : -0.75)]} color={color}><M>{`f_${i ? 'y' : 'x'}=${fmt(g[i])}`}</M></Label>
+              </group>
+            })}
+            {!slices && tangent && gn > 1e-9 && (
               <>
                 <PlaneQuad center={Pd} u={[0.55, 0, (dd * g[0] * 0.55) / s]} v={[0, 0.55, (dd * g[1] * 0.55) / s]} size={1} color={C.violet} opacity={0.3} />
                 <Arrow from={Pd} to={tangentVec(u, 0.9)} color={C.neg} width={3} head={0.16} label={<M>{'\\nabla f'}</M>} />
@@ -151,8 +154,11 @@ export default function Optimization() {
           </>
         )}
       </Stage>
-      <Panel title={T.title} formula="\mathbf{v}_{k+1} = \beta\mathbf{v}_k - \eta\nabla f(\mathbf{x}_k),\quad \mathbf{x}_{k+1} = \mathbf{x}_k + \mathbf{v}_{k+1}" hint={T.hint}>
-        <Explainer
+      <Panel title={T.title} formula={slices ? '\\nabla f=(\\partial_x f,\\partial_y f)^\\top' : '\\mathbf{v}_{k+1} = \\beta\\mathbf{v}_k - \\eta\\nabla f(\\mathbf{x}_k),\\quad \\mathbf{x}_{k+1} = \\mathbf{x}_k + \\mathbf{v}_{k+1}' } hint={T.hint}>
+        <Toggle label={T.slices} checked={slices} onChange={v => { setPlaying(false); setSlices(v) }} />
+        {slices ? <Explainer id="optimization-slices" key="slices" content={T.slicePlain} actions={[
+          () => { pick(PRESETS.findIndex(p => p.key === 'slide')); setContours(true); setBeta(0) },
+        ]} /> : <Explainer
           id="optimization"
           content={T.plain}
           actions={[
@@ -162,7 +168,8 @@ export default function Optimization() {
             // Saddle x² − y² + 0.15y⁴ started at y = 0 exactly: ∂f/∂y stays 0, so the ball converges to the saddle at the origin.
             () => (pick(4), reset([2, 0])),
           ]}
-        />
+        />}
+        {slices && <div role="status">({fmt(cur[0])}, {fmt(cur[1])}) · ∇f = ({fmt(g[0])}, {fmt(g[1])})</div>}
         <Section title={T.landscape}>
           <div className="flex flex-wrap gap-2xs">
             {PRESETS.map((p, i) => (
@@ -194,9 +201,6 @@ export default function Optimization() {
           </div>
           <Toggle label={T.logHeight} checked={logH} onChange={setLogH} />
         </Section>
-        <Section title={T.descent}>
-          <SliderRow label={<Tx>{t.common.learningRate}</Tx>} name={t.common.learningRateName} value={lr} min={-3} max={0} onChange={setLr} format={(v) => (10 ** v).toPrecision(2)} />
-          <SliderRow label={<Tx>{T.momentum}</Tx>} name={T.momentumName} value={beta} min={0} max={0.95} onChange={setBeta} />
           <MatrixInput
             label="\mathbf{x}_0 ="
             name={T.start}
@@ -204,6 +208,9 @@ export default function Optimization() {
             onChange={([[x, y]]) => (setPlaying(false), reset([x, y]))}
             cellLabel={(_, j) => T.startCell(j ? 'y' : 'x')}
           />
+        {!slices && <Section title={T.descent}>
+          <SliderRow label={<Tx>{t.common.learningRate}</Tx>} name={t.common.learningRateName} value={lr} min={-3} max={0} onChange={setLr} format={(v) => (10 ** v).toPrecision(2)} />
+          <SliderRow label={<Tx>{T.momentum}</Tx>} name={T.momentumName} value={beta} min={0} max={0.95} onChange={setBeta} />
           <div className="flex gap-xs">
             <Button variant="default" onClick={() => setPlaying(!playing)}>{playing ? <Pause /> : <Play />}{playing ? t.common.pause : t.common.run}</Button>
             <Button onClick={step}><StepForward />{t.common.step}</Button>
@@ -224,14 +231,14 @@ export default function Optimization() {
             <Stat label="xₖ">({fmt(cur[0])}, {fmt(cur[1])})</Stat>
             <Stat label="‖∇f‖">{gn.toExponential(2)}</Stat>
           </Stats>
-        </Section>
+        </Section>}
         <Section title={T.linearization}>
-          <Toggle label={T.tangent} checked={tangent} onChange={setTangent} />
+          {!slices && <Toggle label={T.tangent} checked={tangent} onChange={setTangent} />}
           <Toggle label={T.contours} checked={contours} onChange={setContours} />
           <div className="math-scroll">
             <M>{`f(\\mathbf{x}) \\approx f(\\mathbf{x}_k) + J_f(\\mathbf{x}_k)(\\mathbf{x}-\\mathbf{x}_k),\\; J_f = \\begin{bmatrix}${fmt(g[0])} & ${fmt(g[1])}\\end{bmatrix}`}</M>
           </div>
-          <p className="text-muted-foreground">{T.explain}</p>
+          {!slices && <p className="text-muted-foreground">{T.explain}</p>}
         </Section>
       </Panel>
     </>

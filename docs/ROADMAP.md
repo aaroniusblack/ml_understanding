@@ -22,9 +22,9 @@ The topic map (deck 00, s. 3) has three columns. It is provisional. The optimiza
 |---|---|---|---|
 | Matrices (deck 01) | Sandbox, Determinants | Dot product, projection, hyperplane distance (s. 6–8), linear systems (s. 10–12), product steps and Sarrus (E10) | Curse of dimensionality, det as volume in the Gaussian |
 | Eigenvalues (deck 02) | Eigen | Diagonalization (s. 7–8), powers `Aᵏ` (s. 9), spectral sum (s. 11, 17) | Power iteration, covariance axes, PageRank |
-| Quadratic forms (deck 03) | Quadratic Forms | `BᵀB` PSD/PD (s. 4–6), non-symmetric A (s. 7) | Mahalanobis distance and sphering, condition number |
-| Derivatives (deck 04) | Optimization | Partial derivatives as slices (s. 3–4), gradient of `‖y − Bx‖²` (s. 6) | Stochastic gradient descent, Newton, coordinate descent |
-| Regression (deck 05) | Regression | **All of Ridge** (s. 7–10, 12), loss over β (s. 5–6), offset as column 0 (s. 4) | Hat matrix for the existing projection, leverage, collinearity and VIF, built features, Gram–Schmidt, p ≥ n |
+| Quadratic forms (deck 03) | Spectrum, editable BᵀB, rank and symmetric/skew decomposition | Deck 03 covered in 2D | Mahalanobis distance and sphering, condition number |
+| Derivatives (deck 04) | Optimization with coordinate slices and slope tangents, least squares gradient in Regression | Deck 04 covered across both modules | Stochastic gradient descent, Newton, coordinate descent |
+| Regression (deck 05) | Projection, offset as column 0, RSS derivatives, normal equations, rank loss, penalty and offset recovery after centering | Ridge loss surface over β, path and spectral readouts (5.1a) | Hat matrix for the existing projection, leverage, collinearity and VIF, built features, Gram–Schmidt, p ≥ n |
 | PCA (deck 06) | Covariance entries, divisor, standardization, unit scaling, spectral sum, projected scores, eigenvector weights, orthogonal second component, scree and cumulative curves, reconstruction error for lines and planes | Deck 06 covered in the 2D and 3D experiments | Principal components regression (B10) |
 | SVM | SVM | No deck yet | Kernels, hinge loss, perceptron, more than two classes |
 | Mixture of Gaussians & EM | GMM & EM | No deck yet | k-means, local optima and BIC, EM as a lower bound |
@@ -38,7 +38,7 @@ Not on the map at all, but central in both books: nearest neighbours, trees and 
 
 ## 2. Order
 
-**Next** — Batch 02, starting with E1 (Offset, quadratic forms, partial derivatives and normal equations).
+**Next** — Batch 03, starting with 5.1a (Ridge core).
 
 ### Running a batch
 
@@ -63,7 +63,7 @@ Derive the normal equations, break uniqueness with duplicate columns and restore
 
 | Batch | Scope | Build in order |
 |---|---|---|
-| **02** | Offset, quadratic forms, partial derivatives and normal equations | E1 → E3 → E4 → E11 |
+| ✅ **02** | Offset, quadratic forms, partial derivatives and normal equations | ✅ E1 → ✅ E3 → ✅ E4 → ✅ E11 |
 | **03** | Ridge core | 5.1a |
 
 ### 3 · Decks 01–02
@@ -398,12 +398,12 @@ E5–E9 from deck 06 are listed under PCA in 4.2.
 
 | # | Module | Change | Source |
 |---|---|---|---|
-| E1 · Batch 02 | Regression | Only when the first column is all ones, label that column `x₀` and its coefficient `β₀`, as on the slides. Today they are `x₁` and `β₁`. | Deck 05, s. 4 |
+| ✅ E1 · Batch 02 | Regression | Only when the first column is all ones, label that column `x₀` and its coefficient `β₀`, as on the slides. Otherwise start at `x₁` and `β₁`. | Deck 05, s. 4 |
 | E2 · Batch 05 | Eigen | Presets `(4 2; 1 3)` and `(6 2; 2 3)`, so the hand calculation can be checked | Deck 02, s. 3–5, 11 |
-| E3 · Batch 02 | Quadratic Forms | Second mode "BᵀB": enter B, see the form `‖Bx‖²`. With dependent columns the bowl becomes a valley. Also split a non-symmetric A into its symmetric part and the rest. | Deck 03, s. 4–7 |
-| E4 · Batch 02 | Optimization | Toggle "partial derivatives": two slices through the surface with their slopes. Preset `2x² + 2xy + 2y²` from the slides, with gradient (2, 1) at (0.5, 0). | Deck 04, s. 3–4 |
+| ✅ E3 · Batch 02 | Quadratic Forms | Second mode "BᵀB": enter B, see the form `‖Bx‖²`. With dependent columns the bowl becomes a valley. Also split a non-symmetric A into its symmetric part and the rest. | Deck 03, s. 4–7 |
+| ✅ E4 · Batch 02 | Optimization | Toggle "partial derivatives": two slices through the surface with their slopes. Preset `2x² + 2xy + 2y²` from the slides, with gradient (2, 1) at (0.5, 0). | Deck 04, s. 3–4 |
 | E10 · Batch 04 | Sandbox and Determinants | Highlight a row and column, transpose a factor and show the dimensions. Rebuild the product as a sum of column × row layers. Step through the six signed Sarrus products for the 3×3 slide example, then swap two rows. | Deck 01, s. 2–5, 13–14 and deck 02, s. 14–17 |
-| E11 · Batch 02 | Optimization → Regression → Ridge | Step through the gradients of a linear term, squared norm and quadratic form. Expand RSS, highlight one partial derivative and stack them to obtain the normal equations. Add the penalty and recover the original offset after centering. | Deck 04, s. 5–8 and deck 05, s. 5–12 |
+| ✅ E11 · Batch 02 | Optimization → Regression → Ridge | Step through the gradients of a linear term, squared norm and quadratic form. Expand RSS, highlight one partial derivative and stack them to obtain the normal equations. Add the penalty and recover the original offset after centering. | Deck 04, s. 5–8 and deck 05, s. 5–12 |
 
 **E10 hand check.** DE *„Folge einer Diagonale und multipliziere die drei Zahlen.“* EN *“Follow one diagonal and multiply its three numbers.”* Load `(2 1 1; 1 2 1; 1 1 2)`. The six products give `8 + 1 + 1 − 2 − 2 − 2 = 4`. Swap the first two rows to get −4. Test row swaps against the existing determinant function and the layer sum against rectangular multiplication. Sarrus applies only to 3×3.
 
@@ -458,7 +458,7 @@ Use the active scene and the same bilingual Explainer as in §3. Each first expe
 - **5.1a · Batch 03** — Build the shared loss scene, Ridge controls, path, readouts, preset and Ridge tests. Use the penalty derivation from E11.
 - **5.1b · Batch 14** — Extend the same module with Lasso, cross-validation, subset selection and the Lasso tests. Add the comparison of Ridge shrinkage with PCR alongside B10 in Batch 15.
 
-**Why:** Ridge is half of deck 05 and the app doesn't have it. It also ties together what is already there: the valley from Quadratic Forms, the singular case from Regression and the descent from Optimization.
+**Why:** Regression now derives the Ridge equations with a small centered example. The full loss surface and coefficient path remain to build. It also ties together what is already there: the valley from Quadratic Forms, the singular case from Regression and the descent from Optimization.
 
 **Sources:** deck 05, s. 5–10 and 12; deck 04, s. 6–7. ISLP 6.2, p. 240–249. ESL 3.4.1–3.4.3, p. 61–73 (shrinkage factors p. 66, ellipses with disk and diamond p. 71).
 
@@ -905,7 +905,7 @@ Each row adds a mode after its host lesson. Apply §3 before shipping. Prioritiz
 
 - **Sidebar:** it grows from 12 to 31 entries. Split "Classical ML" into "Supervised" and "Unsupervised" (PCA, GMM, clustering), and check scrolling at 1440×900, in the icon rail and in the mobile drawer.
 - **Module size:** The plan adds several modes to the same module. Each mode gets its own "Einfach erklärt" `try` items, but the panel must stay short: use `Segmented` for modes and show only the controls of the active one.
-- **Ridge scene:** the valley is very long when the features are almost equal. Like Optimization, it needs a scaled or logarithmic height.
+- **Ridge scene (5.1a):** the valley is very long when the features are almost equal. Like Optimization, it needs a scaled or logarithmic height.
 - **Speed:** 100 trees, 1000 bootstrap samples, 30 polynomial fits and the Lasso path must keep up with a slider. Compute them in `useMemo` with a fixed seed, and measure before considering a worker.
 - **Kernel SVM:** B14 needs a dual solver. Keep the current primal solver for the linear case and test both against each other.
 - **PCA units:** Standardization removes the effect of a positive unit conversion, but a constant feature has zero standard deviation. Keep the warning before division when adding new data sources. When total variance is zero, explained shares are undefined.

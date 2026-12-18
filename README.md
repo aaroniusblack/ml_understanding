@@ -17,9 +17,9 @@ npm run build    # type-check + production bundle in dist/
 | Playground | **Vector Space Sandbox** | Switch 2D / 3D / nD→3D. Edit A and vectors, scrub `t` for `A_t = (1−t)I + tA`, toggle î ĵ k̂. In nD: rotate a 4–6D hypercube or hypersphere through higher planes, then project (perspective divide) or slice. |
 | Foundations | **Determinants** | Unit square/cube → parallelogram/parallelepiped; live `det`, orientation flip, collapse to plane/line at rank deficiency. |
 | | **Eigen** | Ring of test vectors, invariant eigen-lines, draggable probe that snaps green when `Av = λv`. Handles complex and defective cases. |
-| | **Quadratic forms** | `xᵀAx` with `A = QΛQᵀ` driven by λ₁, λ₂, θ. Bowl, saddle, valley and cap, with level sets and eigen-curves. |
-| | **Optimization** | Type any `f(x,y)`; mathjs differentiates it symbolically. Tangent plane (Jacobian linearization), ±∇f, and GD with momentum. Click the surface to set the start. |
-| Classical ML | **Regression** | `y ∈ ℝ³` projected onto `C(X)`. ŷ, orthogonal residual, β-combination, plus the same fit in data space. |
+| | **Quadratic forms** | `xᵀAx` with `A = QΛQᵀ` driven by λ₁, λ₂, θ. Bowl, saddle, valley and cap, with level sets and eigen-curves. Edit B to test `‖Bx‖²` or split A into symmetric and skew-symmetric parts. |
+| | **Optimization** | Type any `f(x,y)`; mathjs differentiates it symbolically. Tangent plane (Jacobian linearization), ±∇f, and GD with momentum. Click the surface to set the start. Compare two coordinate slices and their tangent slopes. |
+| Classical ML | **Regression** | `y ∈ ℝ³` projected onto `C(X)`. ŷ, orthogonal residual, β-combination, plus the same fit in data space. Trace individual derivatives to the normal equations, duplicate a column and recover the unpenalized intercept. |
 | | **PCA** | 3D Gaussian cloud, interactive 2D direction with projected scores and variance, four-observation covariance exercise, selectable divisors, unit scaling, standardization, covariance eigenvectors, 2σ ellipsoid, animated projection onto the top-k PCs, spectral sum, eigenvector weights, orthogonal second component, scree and cumulative curves, reconstruction error against a tilted line or plane. |
 | | **SVM** | Click-to-add points, SMO-trained soft margin (linear / RBF), support vectors, margins. Kernel mode lifts rings with `φ = (x, y, x²+y²)`. |
 | | **GMM & EM** | Step/run EM in 2D or 3D. Covariance ellipses/ellipsoids ease between iterations; log-likelihood trace. |
