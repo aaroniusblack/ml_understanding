@@ -110,3 +110,47 @@ export const fmt = (x: number, d = 2) => {
 export const num = (x: number, d = 2) => (Math.abs(x - Math.round(x)) < 1e-9 ? String(Math.round(x) || 0) : fmt(x, d))
 export const texMat = (A: Mat, d = 2) => `\\begin{bmatrix}${A.map((r) => r.map((x) => fmt(x, d)).join(' & ')).join(' \\\\ ')}\\end{bmatrix}`
 export const texVec = (v: Vec, d = 2) => texMat(v.map((x) => [x]), d)
+
+/** Real 2×2 diagonalization. Keep small integer directions for hand calculations. */
+export function diagonalize(A: Mat) {
+  const [[a, b], [c, d]] = A
+  const gap = (a - d) ** 2 + 4 * b * c
+  if (gap < 0) return { kind: 'complex' } as const
+  if (gap === 0 && (b !== 0 || c !== 0 || a !== d)) {
+    const direction = Math.abs(b) >= Math.abs(c) ? [b, (d - a) / 2] : [(a - d) / 2, c]
+    return { kind: 'defective', direction } as const
+  }
+
+  const symmetric = b === c
+  const values = [(a + d + Math.sqrt(gap)) / 2, (a + d - Math.sqrt(gap)) / 2]
+  const columns = gap === 0 ? identity(2) : values.map(lambda => {
+    // Perpendicular to the longer row of A − λI, avoiding the zero row.
+    const u = [b, lambda - a]
+    const v = [lambda - d, c]
+    const [x, y] = norm(u) >= norm(v) ? u : v
+    if (!symmetric && Number.isInteger(x / y) && Math.abs(x / y) <= 8) return [x / y, 1]
+    const sign = (y || x) < 0 ? -1 : 1
+    return scale([x, y], sign / Math.hypot(x, y))
+  })
+  const P = transpose(columns)
+  const [[p, q], [r, s]] = P
+  const inverse = symmetric ? columns : [[s, -q], [-r, p]].map(row => scale(row, 1 / (p * s - q * r)))
+  const diagonal = (k: number) => [[values[0] ** k, 0], [0, values[1] ** k]]
+  const D = diagonal(1)
+  const power = (k: number) => mulMM(mulMM(P, diagonal(k)), inverse)
+  const layers = symmetric ? columns.map((v, i) => v.map(x => scale(v, values[i] * x))) : []
+  return { kind: 'real', P, inverse, D, diagonal, power, layers, columns } as const
+}
+
+/** Cumulative grid map at each stop and linear interpolation between adjacent stops. */
+export function basisFrame(A: Mat, inverse: Mat, D: Mat, progress: number) {
+  const stops = [identity(2), inverse, mulMM(D, inverse), A]
+  const i = Math.min(2, Math.floor(progress * 3))
+  return stops[i].map((row, j) => lerpV(row, stops[i + 1][j], progress * 3 - i))
+}
+
+export function orbit(A: Mat, x: Vec, k: number) {
+  const points = [x]
+  for (let i = 0; i < k; i++) points.push(mulMV(A, points[i]))
+  return points
+}

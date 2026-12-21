@@ -5,11 +5,14 @@ import { TriangleAlert } from 'lucide-react'
 import { Arrow, Axes, Grid, Label, PointerPlane } from '@/components/three'
 import { Explainer, M, MatrixInput, Panel, PlayBar, Presets, Section, SliderRow, Stat, Stats, Swatch, Toggle, Tx } from '@/components/controls'
 import { det, dot, eig, fmt, lerpMat, mulMV, norm, scale, texVec, to3, toMatrix4, type Mat, type Vec } from '@/lib/math'
+import { slide, symmetricSlide } from '@/lib/eigenExamples'
 import { C } from '@/lib/palette'
 import { useT } from '@/i18n'
 import type { Dict } from '@/i18n/en'
 
 const PRESETS: { key: keyof Dict['eigen']['presets']; value: Mat }[] = [
+  { key: 'slide', value: slide },
+  { key: 'symmetricSlide', value: symmetricSlide },
   { key: 'distinct', value: [[3, 1], [0, 2]] },
   { key: 'symmetric', value: [[2, 1], [1, 2]] },
   { key: 'shear', value: [[1, 1], [0, 1]] },
@@ -32,9 +35,17 @@ export default function Eigen() {
   const [probe, setProbe] = useState<Vec>([1.2, 1.6])
   const [drag, setDrag] = useState(false)
   const [ring, setRing] = useState(true)
+  const [reset, setReset] = useState(0)
+  function setup(matrix: Mat, v: Vec = [1.2, 1.6]) {
+    setReset(n => n + 1)
+    setA(matrix)
+    setT(1)
+    setRing(true)
+    setProbe(v)
+  }
   const At = useMemo(() => lerpMat(A, tt), [A, tt])
   const M4 = useMemo(() => toMatrix4(At), [At])
-  const e = useMemo(() => eig(A), [A])
+  const e = useMemo(() => eig(A, A[0][1] === A[1][0]), [A])
   const Av = mulMV(At, probe)
   const aligned = angle(probe, Av) < 0.035 && norm(Av) > 1e-6
   const lam = dot(Av, probe) / dot(probe, probe)
@@ -44,47 +55,55 @@ export default function Eigen() {
   const probeLen = norm(probe)
   const setPolar = (deg: number, r: number) => setProbe([r * Math.cos((deg * Math.PI) / 180), r * Math.sin((deg * Math.PI) / 180)])
 
+  // Reserve room for the lecture probe (2, 1) and the label at its image.
+  const lecture = A === slide || A === symmetricSlide
+  const zoom = lecture ? 2.6 / Math.max(...mulMV(A, [2, 1])) : 1
   return (
     <>
-      <Stage dim={2} extent={4} pan={false} label={T.stage}>
-        <Grid extent={10} opacity={0.08} />
-        <Grid extent={10} matrix={M4} color={C.warp} opacity={0.18} />
-        <Axes extent={10} opacity={0.3} />
-        {!e.complex &&
-          e.vectors.map((v, i) => (
-            <group key={i}>
-              <Line points={[to3(scale(v, -12)), to3(scale(v, 12))]} color={EIG_C[i]} lineWidth={2.5} transparent opacity={0.55} />
-              <Arrow to={to3(scale(mulMV(At, v), 1.5))} color={EIG_C[i]} width={5} label={<M>{`\\lambda_${i + 1}=${fmt(e.values[i])}`}</M>} />
-            </group>
-          ))}
-        {ring &&
-          Array.from({ length: RING }, (_, k) => {
-            const u = [Math.cos((2 * Math.PI * k) / RING) * 1.5, Math.sin((2 * Math.PI * k) / RING) * 1.5]
-            const w = mulMV(At, u)
-            const on = angle(u, w) < 0.06
-            return <Arrow key={k} to={to3(w)} color={on ? C.amber : C.dim} width={on ? 2.5 : 1.2} head={0.14} opacity={on ? 1 : 0.65} />
-          })}
-        <Arrow to={to3(probe)} color={C.white} width={2} dashed label={<M>{'\\mathbf{v}'}</M>} />
-        <Arrow to={to3(Av)} color={aligned ? C.green : C.neg} width={4} label={<M>{aligned ? `A\\mathbf{v}=${fmt(lam)}\\,\\mathbf{v}` : 'A_t\\mathbf{v}'}</M>} />
-        <mesh position={to3(probe)}>
-          <circleGeometry args={[0.13, 24]} />
-          <meshBasicMaterial color={drag ? C.amber : C.white} />
-        </mesh>
-        {aligned && <Label position={[probe[0] * 0.5, probe[1] * 0.5 - 0.35, 0]} color={C.green}>{T.onLine}</Label>}
-        <PointerPlane onDown={(p) => (setDrag(true), setProbe([p.x, p.y]))} onMove={(p) => drag && setProbe([p.x, p.y])} onUp={() => setDrag(false)} />
+      <Stage frameloop="demand" dim={2} extent={4} pan={false} label={T.stage}>
+        <group scale={zoom}>
+          <Grid extent={30} opacity={0.15} />
+          <Grid extent={10} matrix={M4} color={C.warp} opacity={0.18} />
+          <Axes extent={30} opacity={0.3} />
+          {!e.complex &&
+            e.vectors.map((v, i) => (
+              <group key={i}>
+                <Line points={[to3(scale(v, -12 / zoom)), to3(scale(v, 12 / zoom))]} color={EIG_C[i]} lineWidth={2.5} transparent opacity={0.55} />
+                <Arrow to={to3(scale(mulMV(At, v), 1.5))} color={EIG_C[i]} width={5} label={!lecture && <M>{`\\lambda_${i + 1}=${fmt(e.values[i])}`}</M>} />
+                {lecture && <Label position={to3(scale(v, (v[0] > 0 ? -2.3 : 2.3) / zoom))} color={EIG_C[i]}>
+                  <span className="bg-background px-2xs"><M>{`\\lambda_${i + 1}=${fmt(e.values[i])}`}</M></span>
+                </Label>}
+              </group>
+            ))}
+          {ring &&
+            Array.from({ length: RING }, (_, k) => {
+              const u = [Math.cos((2 * Math.PI * k) / RING) * 1.5, Math.sin((2 * Math.PI * k) / RING) * 1.5]
+              const w = mulMV(At, u)
+              const on = angle(u, w) < 0.06
+              return <Arrow key={k} to={to3(w)} color={on ? C.amber : C.dim} width={on ? 2.5 : 1.2} head={0.14} opacity={on ? 1 : 0.65} />
+            })}
+          <Arrow to={to3(probe)} color={C.white} width={2} dashed label={<M>{'\\mathbf{v}'}</M>} />
+          <Arrow to={to3(Av)} color={aligned ? C.green : C.neg} width={4} label={<M>{aligned ? `A\\mathbf{v}=${fmt(lam)}\\,\\mathbf{v}` : 'A_t\\mathbf{v}'}</M>} />
+          <mesh position={to3(probe)}>
+            <circleGeometry args={[0.13, 24]} />
+            <meshBasicMaterial color={drag ? C.amber : C.white} />
+          </mesh>
+          {aligned && !lecture && <Label position={[probe[0] * 0.5, probe[1] * 0.5 - 0.35, 0]} color={C.green}>{T.onLine}</Label>}
+        </group>
+        <PointerPlane onDown={(p) => (setDrag(true), setProbe([p.x / zoom, p.y / zoom]))} onMove={(p) => drag && setProbe([p.x / zoom, p.y / zoom])} onUp={() => setDrag(false)} />
       </Stage>
       <Panel title={t.app.titles.eigen} formula="A\mathbf{v} = \lambda\mathbf{v}\quad\Longleftrightarrow\quad \det(A-\lambda I)=0" hint={T.hint}>
         <Explainer
           id="eigen"
           content={T.plain}
-          actions={[undefined, () => setA(PRESETS.find((p) => p.key === 'rotation')!.value), () => setA(PRESETS.find((p) => p.key === 'negative')!.value)]}
+          actions={[() => setup(slide, [2, 1]), () => setup(symmetricSlide, [2, 1]), () => setup(PRESETS.find(p => p.key === 'rotation')!.value)]}
         />
         <Section title={t.common.matrix}>
           <MatrixInput label="A =" value={A} onChange={setA} />
-          <Presets items={PRESETS.map((p) => ({ name: T.presets[p.key], value: p.value }))} onPick={setA} />
+          <Presets items={PRESETS.map((p) => ({ name: T.presets[p.key], value: p.value }))} onPick={matrix => setup(matrix, matrix === slide || matrix === symmetricSlide ? [2, 1] : undefined)} />
         </Section>
         <Section title={t.common.animate}>
-          <PlayBar t={tt} onChange={setT} />
+          <PlayBar key={reset} t={tt} onChange={setT} />
           <Toggle label={T.ring} checked={ring} onChange={setRing} />
         </Section>
         <Section title={T.charPoly}>
@@ -120,7 +139,7 @@ export default function Eigen() {
             <Stat label={T.rayleigh}>{fmt(lam)}</Stat>
           </Stats>
           <span role="status" className="sr-only">
-            {aligned ? T.status(fmt(lam)) : ''}
+            {e.complex ? T.complex : e.values.map((v, i) => `λ${i + 1} = ${fmt(v)}`).join(', ')} {aligned && T.status(fmt(lam))}
           </span>
         </Section>
       </Panel>

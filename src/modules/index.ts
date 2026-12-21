@@ -1,5 +1,5 @@
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react'
-import { Box, Hash, TriangleRight, Scaling, Crosshair, Mountain, TrendingDown, ChartLine, ChartSpline, Orbit, Split, Shapes, BrainCircuit, Layers, Sparkles, type LucideIcon } from 'lucide-react'
+import { Waypoints, Box, Hash, TriangleRight, Scaling, Crosshair, Mountain, TrendingDown, ChartLine, ChartSpline, Orbit, Split, Shapes, BrainCircuit, Layers, Sparkles, type LucideIcon } from 'lucide-react'
 import type { Dict } from '@/i18n/en'
 
 /** Titles and group names live in the i18n dictionary (`app.titles`, `app.groups`). */
@@ -21,6 +21,7 @@ export const MODULES: ModuleDef[] = [
   { id: 'systems', group: 'foundations', icon: Hash, Component: lazy(() => import('./Systems')) },
   { id: 'determinant', group: 'foundations', icon: Scaling, Component: lazy(() => import('./Determinant')) },
   { id: 'eigen', group: 'foundations', icon: Crosshair, Component: lazy(() => import('./Eigen')) },
+  { id: 'diagonalization', group: 'foundations', icon: Waypoints, Component: lazy(() => import('./Diagonalization')) },
   { id: 'quadratic', group: 'foundations', icon: Mountain, Component: lazy(() => import('./Quadratic')) },
   { id: 'optimization', group: 'foundations', icon: TrendingDown, Component: lazy(() => import('./Optimization')) },
   { id: 'regression', group: 'classical', icon: ChartLine, Component: lazy(() => import('./Regression')) },

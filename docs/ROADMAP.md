@@ -1,6 +1,6 @@
 # Roadmap: next topics
 
-Reviewed 18 December 2026 against decks 00–06, the 15 registered modules and the two recommended books. This is a build plan. Section 1 describes the current app.
+Reviewed 18 December 2026 against decks 00–06, the modules registered at that time and the two recommended books. This is a build plan. Section 1 describes the current app.
 
 Finish the lecture derivations first. Then use ISLP for the core curriculum and ESL for mathematical depth, following deck 00, s. 4. Each lesson starts with something a student can change, asks for a prediction and ends with a calculation they can check by hand.
 
@@ -21,7 +21,7 @@ The topic map (deck 00, s. 3) has three columns. It is provisional. The optimiza
 | Lecture topic | Module today | Still to build from the slides | What the books add (section 4) |
 |---|---|---|---|
 | Matrices (deck 01) | Sandbox with a product mode (shapes, row × column, column × row layers), Dot product & projection with hyperplane distance, Linear systems & rank with row and column pictures, Determinants with Sarrus steps and row swaps | Deck 01 covered in 2D and 3D, for square systems only | Curse of dimensionality, det as volume in the Gaussian |
-| Eigenvalues (deck 02) | Eigen | Diagonalization (s. 7–8), powers `Aᵏ` (s. 9), spectral sum (s. 11, 17) | Power iteration, covariance axes, PageRank |
+| Eigenvalues (deck 02) | Eigen with both lecture presets, Diagonalization & Powers with a three-step basis change, powers, counterexamples and the symmetric spectral sum | Deck 02 covered for real 2×2 matrices | Power iteration, covariance axes, PageRank |
 | Quadratic forms (deck 03) | Spectrum, editable BᵀB, rank and symmetric/skew decomposition | Deck 03 covered in 2D | Mahalanobis distance and sphering, condition number |
 | Derivatives (deck 04) | Optimization with coordinate slices and slope tangents, least squares gradient in Regression | Deck 04 covered across both modules | Stochastic gradient descent, Newton, coordinate descent |
 | Regression (deck 05) | Projection, offset as column 0, RSS derivatives, normal equations, rank loss, penalty and offset recovery after centering. Ridge adds the loss surface, RSS contours, constraint disk, coefficient path, eigenvalues and effective degrees of freedom | Deck 05 covered for two features | Hat matrix for the existing projection, leverage, collinearity and VIF, built features, Gram–Schmidt, p ≥ n |
@@ -38,7 +38,7 @@ Not on the map at all, but central in both books: nearest neighbours, trees and 
 
 ## 2. Order
 
-**Next** — Batch 05, starting with E2 (Eigenvalue presets, diagonalization and matrix powers).
+**Next** — Batch 06, starting with B26 (Power iteration, covariance axes, distances, conditioning and Gaussian volume).
 
 ### Running a batch
 
@@ -73,7 +73,7 @@ Go from a matrix product to a projection, a rank test and a spectral sum.
 | Batch | Scope | Build in order |
 |---|---|---|
 | ✅ **04** | Matrix products, Sarrus, projection and linear systems | ✅ E10 → ✅ 5.3 → ✅ 5.4 |
-| **05** | Eigenvalue presets, diagonalization and matrix powers | E2 → 5.2 |
+| ✅ **05** | Eigenvalue presets, diagonalization and matrix powers | ✅ E2 → ✅ 5.2 |
 | **06** | Power iteration, covariance axes, distances, conditioning and Gaussian volume | B26 → B27 → B28 → B29 → B30 |
 
 ### 4 · Learning and inference
@@ -399,7 +399,7 @@ E5–E9 from deck 06 are listed under PCA in 4.2.
 | # | Module | Change | Source |
 |---|---|---|---|
 | ✅ E1 · Batch 02 | Regression | Only when the first column is all ones, label that column `x₀` and its coefficient `β₀`, as on the slides. Otherwise start at `x₁` and `β₁`. | Deck 05, s. 4 |
-| E2 · Batch 05 | Eigen | Presets `(4 2; 1 3)` and `(6 2; 2 3)`, so the hand calculation can be checked | Deck 02, s. 3–5, 11 |
+| ✅ E2 · Batch 05 | Eigen | Presets `(4 2; 1 3)` and `(6 2; 2 3)`, so the hand calculation can be checked | Deck 02, s. 3–5, 11 |
 | ✅ E3 · Batch 02 | Quadratic Forms | Second mode "BᵀB": enter B, see the form `‖Bx‖²`. With dependent columns the bowl becomes a valley. Also split a non-symmetric A into its symmetric part and the rest. | Deck 03, s. 4–7 |
 | ✅ E4 · Batch 02 | Optimization | Toggle "partial derivatives": two slices through the surface with their slopes. Preset `2x² + 2xy + 2y²` from the slides, with gradient (2, 1) at (0.5, 0). | Deck 04, s. 3–4 |
 | ✅ E10 · Batch 04 | Sandbox and Determinants | Highlight a row and column, transpose a factor and show the dimensions. Rebuild the product as a sum of column × row layers. Step through the six signed Sarrus products for the 3×3 slide example, then swap two rows. | Deck 01, s. 2–5, 13–14 and deck 02, s. 14–17 |
@@ -488,7 +488,7 @@ Use the active scene and the same bilingual Explainer as in §3. Each first expe
 
 ### 5.2 Diagonalization & matrix powers (`diagonalization`, Foundations)
 
-**Batch 05**
+**✅ Batch 05**
 
 **Sources:** deck 02, s. 7–11 and 12–17.
 
@@ -907,7 +907,7 @@ Each row adds a mode after its host lesson. Apply §3 before shipping. Prioritiz
 
 ## 7. Risks
 
-- **Sidebar:** it has 15 entries now and grows to 31. Split "Classical ML" into "Supervised" and "Unsupervised" (PCA, GMM, clustering), and check scrolling at 1440×900, in the icon rail and in the mobile drawer.
+- **Sidebar:** it has 16 entries now and grows to 31. Scrolling works in the full sidebar, icon rail and mobile drawer with 16 entries. Split "Classical ML" into "Supervised" and "Unsupervised" (PCA, GMM, clustering), and check scrolling at 1440×900, in the icon rail and in the mobile drawer.
 - **Module size:** The plan adds several modes to the same module. Each mode gets its own "Einfach erklärt" `try` items, but the panel must stay short: use `Segmented` for modes and show only the controls of the active one.
 - **Ridge & Lasso (5.1b):** Ridge uses logarithmic height and a floor view for long valleys. Keep a common coefficient scale when adding the Lasso path. For rank-deficient OLS, Ridge marks the shortest solution and reports non-uniqueness.
 - **Speed:** 100 trees, 1000 bootstrap samples, 30 polynomial fits and the Lasso path must keep up with a slider. Compute them in `useMemo` with a fixed seed, and measure before considering a worker.
