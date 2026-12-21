@@ -24,7 +24,7 @@ The topic map (deck 00, s. 3) has three columns. It is provisional. The optimiza
 | Eigenvalues (deck 02) | Eigen with both lecture presets, normalized power iteration and covariance axes, Diagonalization & Powers with a three-step basis change, powers, counterexamples and the symmetric spectral sum | Deck 02 covered for real 2×2 matrices | PageRank |
 | Quadratic forms (deck 03) | Spectrum, editable BᵀB, rank, symmetric/skew decomposition, Mahalanobis distance, sphering and Ridge conditioning | Deck 03 covered in 2D | Covered in 2D |
 | Derivatives (deck 04) | Optimization with coordinate slices and slope tangents, least squares gradient in Regression | Deck 04 covered across both modules | Stochastic gradient descent, Newton, coordinate descent |
-| Regression (deck 05) | Projection, offset as column 0, RSS derivatives, normal equations, rank loss, penalty and offset recovery after centering. Ridge adds the loss surface, RSS contours, constraint disk, coefficient path, eigenvalues and effective degrees of freedom | Deck 05 covered for two features | Hat matrix for the existing projection, leverage, collinearity and VIF, built features, Gram–Schmidt, p ≥ n |
+| Regression (deck 05) | Projection, offset as column 0, RSS derivatives, normal equations, rank loss, penalty and offset recovery after centering. The hat matrix links changes in one target to all predictions. Larger samples show leverage, internally studentized residuals, VIF, standard errors and joint confidence ellipses. Ridge adds the loss surface, RSS contours, constraint disk, coefficient path, eigenvalues and effective degrees of freedom | Deck 05 covered for two features | Built features, Gram–Schmidt, p ≥ n |
 | PCA (deck 06) | Covariance entries, divisor, standardization, unit scaling, spectral sum, projected scores, eigenvector weights, orthogonal second component, scree and cumulative curves, reconstruction error for lines and planes | Deck 06 covered in the 2D and 3D experiments | Principal components regression (B10) |
 | SVM | SVM | No deck yet | Kernels, hinge loss, perceptron, more than two classes |
 | Mixture of Gaussians & EM | GMM & EM | No deck yet | k-means, local optima and BIC, EM as a lower bound |
@@ -38,7 +38,7 @@ Not on the map at all, but central in both books: nearest neighbours, trees and 
 
 ## 2. Order
 
-**Next** — Batch 07, starting with B1 (Hat matrix, leverage and collinearity).
+**Next** — Batch 08, starting with B4 (Built features, orthogonalization and regression diagnostics).
 
 ### Running a batch
 
@@ -82,7 +82,7 @@ Separate uncertainty in an estimate from prediction error and detect leakage.
 
 | Batch | Scope | Build in order |
 |---|---|---|
-| **07** | Hat matrix, leverage and collinearity | B1 → B2 → B3 |
+| ✅ **07** | Hat matrix, leverage and collinearity | ✅ B1 → ✅ B2 → ✅ B3 |
 | **08** | Built features, orthogonalization and regression diagnostics | B4 → B5 → B33 |
 | **09** | Bias, variance, cross-validation and leakage | 5.6 → B34 |
 | **10** | Bootstrap | 5.16 |
@@ -208,17 +208,17 @@ The "In plain words" lines below are drafts: write the German first, then the En
 
 ### 4.1 Regression (ISLP 3, 6.4; ESL 3.2)
 
-**B1 · Batch 07 · Hat matrix.** Regression already projects y onto the column plane and draws the right angle. Highlight a row of H and move one entry of y by Δ. Show how every fitted value changes by the corresponding entry of that column of H times Δ. Use a full-rank design with intercept for B1–B2. Give B2–B4 a larger sample mode so residual degrees of freedom remain positive.
+**✅ B1 · Batch 07 · Hat matrix.** The projection preset supplies three observations. Highlight a row of H and move one entry of y by Δ. Each fitted value changes by the corresponding entry of that column of H times Δ. B1–B2 use a full-rank design with intercept. B2 and B3 use nine and eleven observations respectively. Keep positive residual degrees of freedom for B4 as well.
 - Source: ESL 3.2, p. 44–46 (Fig. 3.2).
 - Tests: `hatMatrix()` with `H² = H`, `Hᵀ = H`, `tr H = p + 1`, `Xᵀ(y − ŷ) = 0`.
 - DE: *„ŷ ist der Schatten von y auf der Ebene, die deine Spalten aufspannen."* EN: *"ŷ is the shadow of y on the plane your columns span."*
 
-**B2 · Batch 07 · Leverage and outliers.** Point size shows the leverage `hᵢᵢ`; a readout gives the studentized residual. Dragging one point far out in x shows how a single point tilts the line.
+**✅ B2 · Batch 07 · Leverage and outliers.** Point size shows the leverage `hᵢᵢ`; a readout gives the internally studentized residual. The dashed line omits the movable point. Dragging one point far out in x shows how a single point tilts the line.
 - Source: ISLP 3.3.3, p. 100–109 (leverage statistic p. 106).
 - Tests: `Σ hᵢᵢ = p + 1`, `1/n ≤ hᵢᵢ ≤ 1`.
 - Careful: an outlier with low leverage barely moves the line. A point with high leverage can dominate the fit without a large residual.
 
-**B3 · Batch 07 · Collinearity, standard errors and VIF.** The loss view draws the confidence ellipse of β̂, which is a level set of the same bowl. Make the two columns nearly equal and watch it stretch. This leads straight into Ridge (5.1).
+**✅ B3 · Batch 07 · Collinearity, standard errors and VIF.** The joint 95% confidence ellipse for both slopes is an RSS contour with the intercept optimized. Make the two columns nearly equal and watch it stretch at fixed residual variance. This leads straight into Ridge (5.1).
 - Source: ISLP 3.1.2, p. 73–77; 3.3.3, p. 106–109 (VIF p. 108).
 - Tests: `Var(β̂) = σ²(XᵀX)⁻¹` matches a seeded simulation; `VIFⱼ = 1/(1 − R²ⱼ) ≥ 1`.
 
@@ -910,6 +910,7 @@ Each row adds a mode after its host lesson. Apply §3 before shipping. Prioritiz
 - **Sidebar:** it has 16 entries now and grows to 31. Scrolling works in the full sidebar, icon rail and mobile drawer with 16 entries. Split "Classical ML" into "Supervised" and "Unsupervised" (PCA, GMM, clustering), and check scrolling at 1440×900, in the icon rail and in the mobile drawer.
 - **Module size:** The plan adds several modes to the same module. Each mode gets its own "Einfach erklärt" `try` items, but the panel must stay short: use `Segmented` for modes and show only the controls of the active one.
 - **Ridge & Lasso (5.1b):** Ridge uses logarithmic height and a floor view for long valleys. Keep a common coefficient scale when adding the Lasso path. For rank-deficient OLS, Ridge marks the shortest solution and reports non-uniqueness.
+- **Regression diagnostics:** Keep the intercept and positive residual degrees of freedom when extending the examples. The ellipse uses two slopes and independent Gaussian errors of equal variance. At perfect collinearity the inverse and the ellipse cease to exist.
 - **Speed:** 100 trees, 1000 bootstrap samples, 30 polynomial fits and the Lasso path must keep up with a slider. Compute them in `useMemo` with a fixed seed, and measure before considering a worker.
 - **Kernel SVM:** B14 needs a dual solver. Keep the current primal solver for the linear case and test both against each other.
 - **PCA units:** Standardization removes the effect of a positive unit conversion, but a constant feature has zero standard deviation. Keep the warning before division when adding new data sources. When total variance is zero, explained shares are undefined.

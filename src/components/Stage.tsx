@@ -34,6 +34,16 @@ function OrthoCam({ extent }: { extent: number }) {
   return <OrthographicCamera makeDefault manual position={[0, 0, 50]} up={[0, 1, 0]} near={0.1} far={500} zoom={Math.max(20, Math.min(width - panel, height) / (2 * extent))} />
 }
 
+/** Fixed-coordinate plots share the stage bounds and the panel hint. */
+export function PlotStage({ label, children }: { label: string; children: ReactNode }) {
+  return <div className="absolute inset-y-0 left-0 flex items-center justify-center pb-14 max-md:bottom-[58%] max-md:pt-14 max-md:pb-0" style={{ right: usePanelOffset() }}>
+    <svg viewBox="0 0 380 320" role="img" aria-label={label} aria-describedby={IDS.hint}
+      className="h-full max-h-[660px] w-full max-w-[784px] font-mono tabular-nums" fontSize={14} fill="currentColor" textAnchor="middle">
+      {children}
+    </svg>
+  </div>
+}
+
 /**
  * Unified render stage. dim=2 → orthographic top-down view of the xy-plane (pan/zoom);
  * dim=3 → perspective camera with z-up orbit controls.
