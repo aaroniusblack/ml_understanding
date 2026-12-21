@@ -1,6 +1,7 @@
-import { useMemo, useState } from 'react'
+import { type ReactNode, useMemo, useState } from 'react'
 import * as THREE from 'three'
-import { Edges } from '@react-three/drei'
+import { ellipse, gaussianDisk } from '@/lib/spectral'
+import { Edges, Line } from '@react-three/drei'
 import { Stage } from '@/components/Stage'
 import { Arrow, Axes, Grid } from '@/components/three'
 import { Bar, Explainer, M, MatrixInput, Panel, PlayBar, Presets, Section, Segmented, SliderRow, Stat, Stats } from '@/components/controls'
@@ -69,7 +70,7 @@ export default function Determinant() {
   const [dimSel, setDim] = useState<2 | 3>(2)
   const [mats, setMats] = useState<Record<2 | 3, Mat>>({ 2: [[1.5, 0.6], [0.4, 1.2]], 3: [[1.2, 0.4, 0.2], [0.1, 1, 0.5], [0.2, 0.1, 1.3]] })
   const [tt, setT] = useState(1)
-  const [mode, setMode] = useState<'volume' | 'sarrus'>('volume')
+  const [mode, setMode] = useState<'volume' | 'sarrus' | 'gaussian'>('volume')
   const [S, setS] = useState<Mat>(SLIDE)
   const [steps, setSteps] = useState(0)
   const [swapped, setSwapped] = useState('')
@@ -90,7 +91,8 @@ export default function Determinant() {
   const shown = terms.slice(0, steps)
   const sum = shown.reduce((a, x) => a + x.value, 0)
   const current = steps > 0 ? terms[steps - 1] : undefined
-  const modeSwitch = <Segmented label={t.common.mode} value={mode} onChange={setMode} options={[{ value: 'volume', label: T.modes.volume }, { value: 'sarrus', label: T.modes.sarrus }]} />
+  const modeSwitch = <Segmented label={t.common.mode} value={mode} onChange={setMode} options={[{ value: 'volume', label: T.modes.volume }, { value: 'sarrus', label: T.modes.sarrus }, { value: 'gaussian', label: T.gaussian }]} />
+  if (mode === 'gaussian') return <Gaussian modes={modeSwitch} />
 
   return (
     <>
@@ -110,8 +112,8 @@ export default function Determinant() {
       </Stage>
       {isSarrus ? (
       <Panel title={T.title} formula="\det A = a_{11}a_{22}a_{33} + a_{12}a_{23}a_{31} + a_{13}a_{21}a_{32} - a_{13}a_{22}a_{31} - a_{11}a_{23}a_{32} - a_{12}a_{21}a_{33}" hint={T.sarrus.hint}>
+        <div className="shrink-0 text-label [&_button]:flex-auto">{modeSwitch}</div>
         <Explainer key="sarrus" id="determinant-sarrus" content={T.sarrus.plain} actions={[() => loadS(SLIDE), () => loadS(swapRows(SLIDE, 0, 1), 6), () => loadS(PRACTICE)]} />
-        <Section title={t.common.mode}>{modeSwitch}</Section>
         <Section title={t.common.matrix}>
           <MatrixInput label="A =" value={S} onChange={setS} />
           <Presets items={[{ name: T.sarrus.presets.slide, value: SLIDE }, { name: T.sarrus.presets.practice, value: PRACTICE }]} onPick={(m) => loadS(m)} />
@@ -153,8 +155,8 @@ export default function Determinant() {
       </Panel>
       ) : (
       <Panel title={T.title} formula={T.formula(dim)} hint={T.hint}>
+        <div className="shrink-0 text-label [&_button]:flex-auto">{modeSwitch}</div>
         <Explainer id="determinant" content={T.plain} actions={[() => load2('stretch'), () => load2('flip'), () => load2('singular')]} />
-        <Section title={t.common.mode}>{modeSwitch}</Section>
         <Segmented label={t.common.dimension} value={dim} onChange={setDim} options={[{ value: 2, label: T.dims[2] }, { value: 3, label: T.dims[3] }]} />
         <Section title={t.common.matrix}>
           <MatrixInput label="A =" value={A} onChange={(m) => setMats({ ...mats, [dim]: m })} />
@@ -183,4 +185,53 @@ export default function Determinant() {
       )}
     </>
   )
+}
+
+function Gaussian({ modes }: { modes: ReactNode }) {
+  const t = useT()
+  const T = t.determinant
+  const [a, setA] = useState(2)
+  const [b, setB] = useState(1)
+  const A = [[a, 0], [0, b]]
+  const { area, factor, peak, logDet, covariance } = gaussianDisk(A)
+  const setup = (width: number) => {
+    setA(width)
+    setB(1)
+  }
+  const color = a < 0 ? C.neg : a > 0 ? C.pos : C.amber
+  return <>
+    <Stage dim={2} extent={2.85} label={T.diskStage} frameloop="demand">
+      <Grid extent={7} opacity={0.3} />
+      <Axes extent={6} opacity={0.4} />
+      <mesh scale={[a, b, 1]}>
+        <circleGeometry args={[1, 128]} />
+        <meshBasicMaterial color={color} transparent opacity={0.18} side={THREE.DoubleSide} depthWrite={false} />
+      </mesh>
+      <Line points={ellipse(A).map(to3)} color={color} lineWidth={3} />
+      <Line points={ellipse(identity(2)).map(to3)} color={C.white} dashed dashSize={0.09} gapSize={0.06} lineWidth={2} />
+      <Arrow to={[a, 0, 0]} color={color} width={4} />
+    </Stage>
+    <Panel title={T.title} formula="\pi|\det A|=\pi(\det\Sigma)^{1/2},\quad \Sigma=AA^\top" hint={T.diskHint}>
+      <div className="shrink-0 text-label [&_button]:flex-auto">{modes}</div>
+      <Explainer id="determinant-gauss" content={T.diskPlain} actions={[() => setup(2), () => setup(-2)]} />
+      <Section title={t.common.matrix}>
+        <SliderRow label="a₁₁" value={a} min={-2} max={2} step={0.1} keyStep={0.1} onChange={setA} />
+        <SliderRow label="a₂₂" value={b} min={0.1} max={2} step={0.1} keyStep={0.1} onChange={setB} />
+        <div role="status">
+          <Stats>
+            <Stat label={T.area}>{fmt(area, 3)}</Stat>
+            <Stat label={T.peak}>{peak === null ? '—' : fmt(peak, 4)}</Stat>
+            <Stat label="√det Σ">{fmt(factor)}</Stat>
+            <Stat label="log det Σ">{logDet === null ? '—' : fmt(logDet, 3)}</Stat>
+          </Stats>
+          {!factor && <p>{T.singularDisk}</p>}
+        </div>
+        <M>{`A=${texMat(A, 1)},\\quad\\Sigma=${texMat(covariance)}`}</M>
+        {factor > 0 && <>
+          <M>{'p(\\mu)=1/(2\\pi(\\det\\Sigma)^{1/2})'}</M>
+          <p>{T.qda} <M>{'-\\tfrac12\\log\\det\\Sigma_k'}</M>.</p>
+        </>}
+      </Section>
+    </Panel>
+  </>
 }

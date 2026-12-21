@@ -20,9 +20,9 @@ The topic map (deck 00, s. 3) has three columns. It is provisional. The optimiza
 
 | Lecture topic | Module today | Still to build from the slides | What the books add (section 4) |
 |---|---|---|---|
-| Matrices (deck 01) | Sandbox with a product mode (shapes, row × column, column × row layers), Dot product & projection with hyperplane distance, Linear systems & rank with row and column pictures, Determinants with Sarrus steps and row swaps | Deck 01 covered in 2D and 3D, for square systems only | Curse of dimensionality, det as volume in the Gaussian |
-| Eigenvalues (deck 02) | Eigen with both lecture presets, Diagonalization & Powers with a three-step basis change, powers, counterexamples and the symmetric spectral sum | Deck 02 covered for real 2×2 matrices | Power iteration, covariance axes, PageRank |
-| Quadratic forms (deck 03) | Spectrum, editable BᵀB, rank and symmetric/skew decomposition | Deck 03 covered in 2D | Mahalanobis distance and sphering, condition number |
+| Matrices (deck 01) | Sandbox with a product mode (shapes, row × column, column × row layers), Dot product & projection with hyperplane distance, Linear systems & rank with row and column pictures, Determinants with Sarrus steps, row swaps and Gaussian area scaling | Deck 01 covered in 2D and 3D, for square systems only | Curse of dimensionality |
+| Eigenvalues (deck 02) | Eigen with both lecture presets, normalized power iteration and covariance axes, Diagonalization & Powers with a three-step basis change, powers, counterexamples and the symmetric spectral sum | Deck 02 covered for real 2×2 matrices | PageRank |
+| Quadratic forms (deck 03) | Spectrum, editable BᵀB, rank, symmetric/skew decomposition, Mahalanobis distance, sphering and Ridge conditioning | Deck 03 covered in 2D | Covered in 2D |
 | Derivatives (deck 04) | Optimization with coordinate slices and slope tangents, least squares gradient in Regression | Deck 04 covered across both modules | Stochastic gradient descent, Newton, coordinate descent |
 | Regression (deck 05) | Projection, offset as column 0, RSS derivatives, normal equations, rank loss, penalty and offset recovery after centering. Ridge adds the loss surface, RSS contours, constraint disk, coefficient path, eigenvalues and effective degrees of freedom | Deck 05 covered for two features | Hat matrix for the existing projection, leverage, collinearity and VIF, built features, Gram–Schmidt, p ≥ n |
 | PCA (deck 06) | Covariance entries, divisor, standardization, unit scaling, spectral sum, projected scores, eigenvector weights, orthogonal second component, scree and cumulative curves, reconstruction error for lines and planes | Deck 06 covered in the 2D and 3D experiments | Principal components regression (B10) |
@@ -38,7 +38,7 @@ Not on the map at all, but central in both books: nearest neighbours, trees and 
 
 ## 2. Order
 
-**Next** — Batch 06, starting with B26 (Power iteration, covariance axes, distances, conditioning and Gaussian volume).
+**Next** — Batch 07, starting with B1 (Hat matrix, leverage and collinearity).
 
 ### Running a batch
 
@@ -74,7 +74,7 @@ Go from a matrix product to a projection, a rank test and a spectral sum.
 |---|---|---|
 | ✅ **04** | Matrix products, Sarrus, projection and linear systems | ✅ E10 → ✅ 5.3 → ✅ 5.4 |
 | ✅ **05** | Eigenvalue presets, diagonalization and matrix powers | ✅ E2 → ✅ 5.2 |
-| **06** | Power iteration, covariance axes, distances, conditioning and Gaussian volume | B26 → B27 → B28 → B29 → B30 |
+| ✅ **06** | Power iteration, covariance axes, distances, conditioning and Gaussian volume | ✅ B26 → ✅ B27 → ✅ B28 → ✅ B29 → ✅ B30 |
 
 ### 4 · Learning and inference
 
@@ -360,23 +360,23 @@ The "In plain words" lines below are drafts: write the German first, then the En
 
 ### 4.7 Eigen, Quadratic Forms, Determinants (ESL 3.4.1, 4.3, 14.10)
 
-**B26 · Batch 06 · Power iteration (Eigen).** "Apply A again" normalizes x after each step. A readout shows the angle to the dominant eigenvector and the speed `|λ₂/λ₁|`. This leads to PageRank (5.17).
+**✅ B26 · Batch 06 · Power iteration (Eigen).** "Apply A again" normalizes x after each step. A readout shows the angle to the dominant eigenvector and the speed `|λ₂/λ₁|`. This leads to PageRank (5.17).
 - Source: ESL 14.10, p. 576–578.
 - Tests: for a symmetric matrix with a unique largest magnitude and a nonzero initial component along its eigenvector, the direction converges up to sign. Try starting on another eigenvector as a counterexample.
 
-**B27 · Batch 06 · Covariance preset (Eigen).** The covariance matrix of a point cloud: its eigenvectors are the axes of the ellipse and its eigenvalues the variances along them. This links Eigen to PCA and GMM.
+**✅ B27 · Batch 06 · Covariance preset (Eigen).** The covariance matrix of a point cloud: its eigenvectors are the axes of the ellipse and its eigenvalues the variances along them. This links Eigen to PCA and GMM.
 - Source: ISLP 12.2.1, p. 505–508; ESL 4.3, p. 113.
 - Tests: the variance along an eigenvector equals its eigenvalue.
 
-**B28 · Batch 06 · Mahalanobis distance and sphering (Quadratic Forms).** Mode with `A = Σ⁻¹`: the level sets are ellipses of equal Gaussian density. Sphering with `Σ^(−1/2)` turns them into circles.
+**✅ B28 · Batch 06 · Mahalanobis distance and sphering (Quadratic Forms).** Mode with `A = Σ⁻¹`: the level sets are ellipses of equal Gaussian density. Sphering with `Σ^(−1/2)` turns them into circles.
 - Source: ESL 4.3, p. 108–113.
 - Tests: sphered data has covariance I; the Mahalanobis distance equals the Euclidean distance after sphering.
 
-**B29 · Batch 06 · Condition number (Quadratic Forms).** Readout `λ_max / λ_min` and how long the valley is. Preset `XᵀX` of nearly equal columns, then add `λI`.
+**✅ B29 · Batch 06 · Condition number (Quadratic Forms).** Readout `λ_max / λ_min` and how long the valley is. Preset `XᵀX` of nearly equal columns, then add `λI`.
 - Source: ESL 3.4.1, p. 64–66.
 - Tests: for positive definite A and λ > 0, `cond(A + λI) ≤ cond(A)`, with equality for scalar multiples of I.
 
-**B30 · Batch 06 · Determinant in the Gaussian (Determinants).** The unit circle is mapped to an ellipse of area `π·|det A|`; the same factor appears as `√det Σ` in the Gaussian density and as `log det Σ` in QDA (5.7).
+**✅ B30 · Batch 06 · Determinant in the Gaussian (Determinants).** The unit circle is mapped to an ellipse of area `π·|det A|`; the same factor appears as `√det Σ` in the Gaussian density and as `log det Σ` in QDA (5.7).
 - Source: ESL 4.3, p. 110 (eq. 4.12).
 - Tests: the area of the image of the unit disk equals `π·|det A|`.
 
@@ -913,4 +913,5 @@ Each row adds a mode after its host lesson. Apply §3 before shipping. Prioritiz
 - **Speed:** 100 trees, 1000 bootstrap samples, 30 polynomial fits and the Lasso path must keep up with a slider. Compute them in `useMemo` with a fixed seed, and measure before considering a worker.
 - **Kernel SVM:** B14 needs a dual solver. Keep the current primal solver for the linear case and test both against each other.
 - **PCA units:** Standardization removes the effect of a positive unit conversion, but a constant feature has zero standard deviation. Keep the warning before division when adding new data sources. When total variance is zero, explained shares are undefined.
+- **Covariance and volume:** The sphering example uses a full-rank cloud. Keep the positive-definiteness check if the cloud becomes editable. A collapsed disk has zero area and no ordinary 2D Gaussian density.
 - **Page references:** they refer to the PDFs in `folien/`. Other editions have different page numbers.

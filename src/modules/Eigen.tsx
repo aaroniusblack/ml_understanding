@@ -1,10 +1,13 @@
-import { useMemo, useState } from 'react'
+import { type ReactNode, useMemo, useState } from 'react'
 import { Line } from '@react-three/drei'
 import { Stage } from '@/components/Stage'
 import { TriangleAlert } from 'lucide-react'
-import { Arrow, Axes, Grid, Label, PointerPlane } from '@/components/three'
-import { Explainer, M, MatrixInput, Panel, PlayBar, Presets, Section, SliderRow, Stat, Stats, Swatch, Toggle, Tx } from '@/components/controls'
-import { det, dot, eig, fmt, lerpMat, mulMV, norm, scale, texVec, to3, toMatrix4, type Mat, type Vec } from '@/lib/math'
+import { Arrow, Dots, Axes, Grid, Label, PointerPlane } from '@/components/three'
+import { Explainer, M, MatrixInput, Panel, Segmented, PlayBar, Presets, Section, SliderRow, Stat, Stats, Swatch, Toggle, Tx } from '@/components/controls'
+import { Button } from '@/components/ui/button'
+import { directionPreset, projectDirection } from '@/lib/pca'
+import { ellipse, powerStep, spectralPower } from '@/lib/spectral'
+import { texMat, identity, normalize, det, dot, eig, fmt, lerpMat, mulMV, norm, scale, texVec, to3, toMatrix4, type Mat, type Vec } from '@/lib/math'
 import { slide, symmetricSlide } from '@/lib/eigenExamples'
 import { C } from '@/lib/palette'
 import { useT } from '@/i18n'
@@ -30,6 +33,10 @@ const angle = (a: Vec, b: Vec) => {
 export default function Eigen() {
   const t = useT()
   const T = t.eigen
+  const [mode, setMode] = useState<'lines' | 'power' | 'cov'>('lines')
+  const modes = <div className="shrink-0 text-label [&_button]:flex-auto"><Segmented label={t.common.mode} value={mode} onChange={setMode} options={[
+    { value: 'lines', label: T.lines }, { value: 'power', label: T.iteration }, { value: 'cov', label: T.cov },
+  ]} /></div>
   const [A, setA] = useState<Mat>([[3, 1], [0, 2]])
   const [tt, setT] = useState(1)
   const [probe, setProbe] = useState<Vec>([1.2, 1.6])
@@ -58,6 +65,8 @@ export default function Eigen() {
   // Reserve room for the lecture probe (2, 1) and the label at its image.
   const lecture = A === slide || A === symmetricSlide
   const zoom = lecture ? 2.6 / Math.max(...mulMV(A, [2, 1])) : 1
+  if (mode === 'power') return <Iteration modes={modes} />
+  if (mode === 'cov') return <Covariance modes={modes} />
   return (
     <>
       <Stage frameloop="demand" dim={2} extent={4} pan={false} label={T.stage}>
@@ -93,6 +102,7 @@ export default function Eigen() {
         <PointerPlane onDown={(p) => (setDrag(true), setProbe([p.x / zoom, p.y / zoom]))} onMove={(p) => drag && setProbe([p.x / zoom, p.y / zoom])} onUp={() => setDrag(false)} />
       </Stage>
       <Panel title={t.app.titles.eigen} formula="A\mathbf{v} = \lambda\mathbf{v}\quad\Longleftrightarrow\quad \det(A-\lambda I)=0" hint={T.hint}>
+        {modes}
         <Explainer
           id="eigen"
           content={T.plain}
@@ -145,4 +155,87 @@ export default function Eigen() {
       </Panel>
     </>
   )
+}
+
+function Iteration({ modes }: { modes: ReactNode }) {
+  const t = useT()
+  const T = t.eigen
+  const [A, setA] = useState(symmetricSlide)
+  const [start, setStart] = useState([1, 0])
+  const [x, setX] = useState(start)
+  const [steps, setSteps] = useState(0)
+  function setup(matrix: Mat, v: Vec) {
+    setA(matrix)
+    setStart(v)
+    setX(v)
+    setSteps(0)
+  }
+  const { axis, ratio, angle, next } = powerStep(A, x)
+  return <>
+    <Stage dim={2} extent={1.45} label={T.powerStage} frameloop="demand">
+      <Axes extent={3} opacity={0.35} />
+      <Line points={ellipse(identity(2)).map(to3)} color={C.guide} />
+      <Line points={[-2, 2].map(k => to3(scale(axis, k)))} color={C.amber} lineWidth={2} />
+      {next && <Arrow to={to3(next)} width={6} color={C.pos} />}
+      <Arrow to={to3(x)} width={3} color={C.white} />
+    </Stage>
+    <Panel title={t.app.titles.eigen} formula="x_{k+1}=Ax_k/\|Ax_k\|" hint={T.powerHint}>
+      {modes}
+      <Explainer id="eigen-power" content={T.iterationPlain} actions={[
+        () => setup(symmetricSlide, [1, 0]),
+        () => setup(symmetricSlide, normalize([-1, 2])),
+        () => setup([[-3, 0], [0, 1]], normalize([1, 1])),
+      ]} />
+      <Section title={T.iteration}>
+        <Button disabled={!next} onClick={() => { if (next) { setX(next); setSteps(steps + 1) } }}>{T.apply}</Button>
+        <div role="status">
+          <Stats>
+            <Stat label={T.steps}>{steps}</Stat>
+            <Stat label={T.target}>{angle === null ? '—' : fmt(angle, 3) + '°'}</Stat>
+            <Stat label="|λ₂ / λ₁|">{ratio === null ? '—' : fmt(ratio, 3)}</Stat>
+            <Stat label="‖x‖">{fmt(norm(x))}</Stat>
+          </Stats>
+          <div className="math-scroll"><M>{`A=${texMat(A)},\\quad x_{${steps}}=${texVec(x, 3)}`}</M></div>
+        </div>
+        <SliderRow label={T.start} value={Math.atan2(start[1], start[0]) * 180 / Math.PI} min={0} max={180} step={1} keyStep={1}
+          format={n => fmt(n, 1) + '°'} onChange={n => setup(A, [Math.cos(n * Math.PI / 180), Math.sin(n * Math.PI / 180)])} />
+      </Section>
+    </Panel>
+  </>
+}
+
+function Covariance({ modes }: { modes: ReactNode }) {
+  const t = useT()
+  const T = t.eigen
+  const [axis, setAxis] = useState(0)
+  const { X, S, vectors, values } = directionPreset(false)
+  const { projected, scores } = projectDirection({ X, S }, axis ? 135 : 45)
+  return <>
+    <Stage dim={2} extent={2.3} label={T.covStage} frameloop="demand">
+      <Grid extent={6} opacity={0.25} />
+      <Axes extent={5} opacity={0.35} />
+      <Line points={ellipse(spectralPower(S, 0.5)).map(to3)} color={C.pos} lineWidth={2} />
+      {vectors.map((q, i) => <group key={i}>
+        <Line points={[-3, 3].map(k => to3(scale(q, k)))} color={EIG_C[i]} lineWidth={axis === i ? 2 : 1} />
+        <Arrow to={to3(scale(q, Math.sqrt(values[i])))} color={EIG_C[i]} width={4} />
+        <Label position={to3(scale(q, 1.9))} color={EIG_C[i]}><span className="bg-background px-2xs"><M>{`q_${i + 1}`}</M></span></Label>
+      </group>)}
+      {X.map((x, i) => <Line key={i} points={[to3(x), to3(projected[i])]} color={C.guide} dashed dashSize={0.06} gapSize={0.04} />)}
+      <Dots pts={X.map(to3)} colors={C.white} r={0.065} />
+      <Dots pts={projected.map(to3)} colors={EIG_C[axis]} r={0.045} />
+    </Stage>
+    <Panel title={t.app.titles.eigen} formula="\Sigma=X^\top X/n,\quad q_j^\top\Sigma q_j=\lambda_j" hint={T.covHint}>
+      {modes}
+      <Explainer id="eigen-cov" content={T.covPlain} actions={[() => setAxis(0), () => setAxis(1)]} />
+      <Section title={T.axis}>
+        <Segmented label={T.axis} value={axis} onChange={setAxis} options={values.map((v, i) => ({ value: i, label: <><Swatch color={EIG_C[i]} />q{i + 1} · λ = {fmt(v)}</> }))} />
+        <div role="status"><Stats>
+          <Stat label={T.variance}>{fmt(dot(scores, scores) / X.length)}</Stat>
+          <Stat label={T.radius}>{fmt(Math.sqrt(values[axis]), 3)}</Stat>
+        </Stats></div>
+        <M>{`\\Sigma=${texMat(S)},\\quad q_${axis + 1}=${texVec(vectors[axis])}`}</M>
+        <M>{`\\tfrac1n\\sum_i(x_i^\\top q_${axis + 1})^2=\\lambda_${axis + 1}`}</M>
+      </Section>
+    </Panel>
+  </>
 }

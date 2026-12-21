@@ -1,9 +1,11 @@
-import { useCallback, useMemo, useState } from 'react'
+import { type ReactNode, useCallback, useMemo, useState } from 'react'
 import { Line } from '@react-three/drei'
 import { Stage } from '@/components/Stage'
-import { Arrow, Dots, Label, Segs, Surface } from '@/components/three'
+import { Axes, Grid, Arrow, Dots, Label, Segs, Surface } from '@/components/three'
 import { Explainer, M, MatrixInput, Segmented, Panel, Presets, Section, SliderRow, Stat, Stats, Toggle, Tx } from '@/components/controls'
-import { det, eig, identity, mulMV, rank, texVec, fmt, mulMM, rot2, texMat, transpose, type V3 } from '@/lib/math'
+import { conditioning, ellipse, nearColumns, spectralPower } from '@/lib/spectral'
+import { directionPreset } from '@/lib/pca'
+import { scale, norm, to3, det, eig, identity, mulMV, rank, texVec, fmt, mulMM, rot2, texMat, transpose, type V3 } from '@/lib/math'
 import { isoLines, sampleGrid } from '@/lib/contour'
 import { form, gram, splitForm } from '@/lib/forms'
 import { C } from '@/lib/palette'
@@ -35,7 +37,7 @@ export default function Quadratic() {
   const [l2, setL2] = useState(-0.8)
   const [th, setTh] = useState(0.5)
   const [contours, setContours] = useState(true)
-  const [mode, setMode] = useState<'spectrum' | 'gram' | 'split'>('spectrum')
+  const [mode, setMode] = useState<'spectrum' | 'gram' | 'split' | 'distance' | 'condition'>('spectrum')
   const [B, setB] = useState(identity(2))
   const [input, setInput] = useState(asymmetric)
   const [x, setX] = useState([1, -1])
@@ -64,6 +66,13 @@ export default function Quadratic() {
   const cls = mode === 'gram' ? (fullRank ? T.classes.bowl : T.classes.valley)
     : T.classes[classify(e.values[0] / (peak || 1), e.values[1] / (peak || 1))]
 
+  const modes = <div className="shrink-0 text-label [&_button]:flex-auto [&_button]:px-2xs"><Segmented label={t.common.mode} value={mode} onChange={setMode} options={[
+    { value: 'spectrum', label: T.spectrum }, { value: 'gram', label: 'BᵀB' }, { value: 'split', label: T.split },
+    { value: 'distance', label: T.distance }, { value: 'condition', label: T.condition },
+  ]} /></div>
+  if (mode === 'distance') return <Distance modes={modes} />
+  if (mode === 'condition') return <Condition modes={modes} />
+
   return (
     <>
       <Stage dim={3} camPos={mode === 'spectrum' ? [6.5, -8, 6] : [5, -6.5, 8]} label={T.stage}>
@@ -88,9 +97,7 @@ export default function Quadratic() {
         <Arrow to={[0, 0, 1.2]} color={C.guide} width={1.5} head={0.15} label={<M>{'f'}</M>} />
       </Stage>
       <Panel title={t.app.titles.quadratic} formula={mode === 'gram' ? 'x^\\top B^\\top Bx=\\|Bx\\|^2' : mode === 'split' ? 'A=S+K,\\quad x^\\top Ax=x^\\top Sx' : 'f(x)=x^\\top Ax=\\sum_{j=1}^2\\lambda_j(q_j^\\top x)^2'} hint={T.hint}>
-        <div className="shrink-0"><Segmented label={t.common.mode} value={mode} onChange={setMode} options={[
-          { value: 'spectrum', label: T.spectrum }, { value: 'gram', label: 'BᵀB' }, { value: 'split', label: T.split },
-        ]} /></div>
+        {modes}
         {mode === 'spectrum' ? <>
           <Explainer
             id="quadratic"
@@ -151,4 +158,82 @@ export default function Quadratic() {
       </Panel>
     </>
   )
+}
+
+function Distance({ modes }: { modes: ReactNode }) {
+  const t = useT()
+  const T = t.quadratic
+  const [x, setX] = useState([0.6, 0.6])
+  const [sphere, setSphere] = useState(false)
+  const setup = (y: number) => {
+    setSphere(false)
+    setX([0.6, y])
+  }
+  const { X, S } = directionPreset(false)
+  const W = spectralPower(S, -0.5)
+  const A = spectralPower(S, -1)
+  const transform = sphere ? W : identity(2)
+  const contour = sphere ? identity(2) : spectralPower(S, 0.5)
+  const point = mulMV(transform, x)
+  return <>
+    <Stage dim={2} extent={3.1} label={T.distanceStage} frameloop="demand">
+      <Grid extent={8} opacity={0.3} />
+      <Axes extent={6} opacity={0.35} />
+      {[1, 2].map(r => <Line key={r} points={ellipse(contour, r).map(to3)} color={r === 1 ? C.pos : C.guide} lineWidth={r === 1 ? 3 : 1.5} />)}
+      <Dots pts={X.map(v => to3(mulMV(transform, v)))} colors={C.violet} r={0.075} />
+      <Line points={[[0, 0, 0], to3(point)]} color={C.white} lineWidth={2} />
+      <Dots pts={[to3(point)]} colors={C.white} r={0.09} />
+    </Stage>
+    <Panel title={t.app.titles.quadratic} formula="d_M^2=x^\top\Sigma^{-1}x=\|\Sigma^{-1/2}x\|^2" hint={T.distanceHint}>
+      {modes}
+      <Explainer id="quadratic-distance" content={T.distancePlain} actions={[() => setup(0.6), () => setup(-0.6)]} />
+      <Section title={T.probe}>
+        <Toggle label={T.sphere} checked={sphere} onChange={setSphere} />
+        <div role="status"><Stats>
+          <Stat label={<M>d_M</M>}>{fmt(Math.sqrt(form(A, x)), 3)}</Stat>
+          <Stat label={T.euclidean}>{fmt(norm(point), 3)}</Stat>
+        </Stats></div>
+        {x.map((v, i) => <SliderRow key={i} label={i ? 'x₂' : 'x₁'} value={v} min={-1} max={1} step={0.1}
+          onChange={n => setX(x.map((a, j) => i === j ? n : a))} />)}
+        <M>{`\\Sigma=${texMat(S)}`}</M>
+        <M>{`A=\\Sigma^{-1}=${texMat(A)}`}</M>
+        <M>{`W=\\Sigma^{-1/2}=${texMat(W)}`}</M>
+        <M>{'W\\Sigma W^\\top=I,\\quad p(x)\\propto e^{-d_M^2/2}'}</M>
+      </Section>
+    </Panel>
+  </>
+}
+
+function Condition({ modes }: { modes: ReactNode }) {
+  const t = useT()
+  const T = t.quadratic
+  const [penalty, setPenalty] = useState(0)
+  const { A, min, max, kappa, aspect } = conditioning(nearColumns, penalty)
+  const shape = spectralPower(A, -0.5)
+  const { vectors } = eig(A, true)
+  return <>
+    <Stage dim={2} extent={2.55} label={T.conditionStage} frameloop="demand">
+      <Grid extent={6} opacity={0.3} />
+      <Axes extent={6} opacity={0.35} />
+      {[0.5, 1, 1.5, 2].map(r => <Line key={r} points={ellipse(shape, r * Math.sqrt(min)).map(to3)} color={C.pos} lineWidth={r === 2 ? 3 : 1.3} />)}
+      <Arrow to={to3(scale(vectors[1], 2))} color={C.amber} width={4} />
+      <Arrow to={to3(scale(vectors[0], 2 / aspect))} color={C.violet} width={4} head={0.1} />
+    </Stage>
+    <Panel title={t.app.titles.quadratic} formula="A=X^\top X+\lambda I,\quad \kappa=\lambda_{\max}/\lambda_{\min}" hint={T.conditionHint}>
+      {modes}
+      <Explainer id="quadratic-condition" content={T.conditionPlain} actions={[() => setPenalty(0), () => setPenalty(1)]} />
+      <Section title={T.condition}>
+        <SliderRow label={T.penalty} value={penalty} min={0} max={2} step={0.01} onChange={setPenalty} />
+        <div role="status"><Stats>
+          <Stat label={T.kappa}>{fmt(kappa)}</Stat>
+          <Stat label={T.aspect}>{fmt(aspect)}</Stat>
+          <Stat label="λ max">{fmt(max)}</Stat>
+          <Stat label="λ min">{fmt(min)}</Stat>
+        </Stats></div>
+        <M>{`X=${texMat(nearColumns, 1)}`}</M>
+        <M>{`A=${texMat(A)}`}</M>
+        <M>{'x^\\top Ax=c,\\quad r_j=\\sqrt{c/\\lambda_j},\\quad r_{\\max}/r_{\\min}=\\sqrt\\kappa'}</M>
+      </Section>
+    </Panel>
+  </>
 }
