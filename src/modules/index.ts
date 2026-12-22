@@ -1,5 +1,5 @@
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react'
-import { Waypoints, ChartNoAxesCombined, Box, Hash, TriangleRight, Scaling, Crosshair, Mountain, TrendingDown, ChartLine, ChartSpline, Orbit, Split, Shapes, BrainCircuit, Layers, Sparkles, type LucideIcon } from 'lucide-react'
+import { Dices, Waypoints, ChartNoAxesCombined, Box, Hash, TriangleRight, Scaling, Crosshair, Mountain, TrendingDown, ChartLine, ChartSpline, Orbit, Split, Shapes, BrainCircuit, Layers, Sparkles, type LucideIcon } from 'lucide-react'
 import type { Dict } from '@/i18n/en'
 
 /** Titles and group names live in the i18n dictionary (`app.titles`, `app.groups`). */
@@ -27,6 +27,7 @@ export const MODULES: ModuleDef[] = [
   { id: 'regression', group: 'classical', icon: ChartLine, Component: lazy(() => import('./Regression')) },
   { id: 'ridge', group: 'classical', icon: ChartSpline, Component: lazy(() => import('./Ridge')) },
   { id: 'biasvar', group: 'classical', icon: ChartNoAxesCombined, Component: lazy(() => import('./BiasVar')) },
+  { id: 'bootstrap', group: 'classical', icon: Dices, Component: lazy(() => import('./Bootstrap')) },
   { id: 'pca', group: 'classical', icon: Orbit, Component: lazy(() => import('./PCA')) },
   { id: 'svm', group: 'classical', icon: Split, Component: lazy(() => import('./SVM')) },
   { id: 'gmm', group: 'classical', icon: Shapes, Component: lazy(() => import('./GMM')) },

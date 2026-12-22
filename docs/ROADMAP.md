@@ -25,7 +25,7 @@ The topic map (deck 00, s. 3) has three columns. It is provisional. The optimiza
 | Quadratic forms (deck 03) | Spectrum, editable BᵀB, rank, symmetric/skew decomposition, Mahalanobis distance, sphering and Ridge conditioning | Deck 03 covered in 2D | Covered in 2D |
 | Derivatives (deck 04) | Optimization with coordinate slices and slope tangents, least squares gradient in Regression | Deck 04 covered across both modules | Stochastic gradient descent, Newton, coordinate descent |
 | Regression (deck 05) | Projection, offset as column 0, RSS derivatives, normal equations, rank loss, penalty and offset recovery after centering. The hat matrix links changes in one target to all predictions. Larger samples show leverage, internally studentized residuals, VIF, standard errors and joint confidence ellipses. Build quadratic, interaction and dummy columns, subtract projections with Gram–Schmidt and compare pointwise confidence and prediction intervals with linked residuals. Ridge adds the loss surface, RSS contours, constraint disk, coefficient path, eigenvalues and effective degrees of freedom | Deck 05 covered for two features | p ≥ n |
-| Model assessment | Bias & Variance compares polynomial fits, repeated samples, random validation halves, k-fold and leave-one-out errors. Noise screening exposes leakage. Nested validation compares exhaustive and stepwise searches alongside Cp, AIC and BIC. | No dedicated deck | Double descent remains optional |
+| Model assessment | Bias & Variance compares polynomial fits, repeated samples, random validation halves, k-fold and leave-one-out errors. Noise screening exposes leakage. Nested validation compares exhaustive and stepwise searches alongside Cp, AIC and BIC. Bootstrap shows repeated points, histograms and standard errors for means, medians and slopes, with overlaid regression lines. | No dedicated deck | Double descent remains optional |
 | PCA (deck 06) | Covariance entries, divisor, standardization, unit scaling, spectral sum, projected scores, eigenvector weights, orthogonal second component, scree and cumulative curves, reconstruction error for lines and planes | Deck 06 covered in the 2D and 3D experiments | Principal components regression (B10) |
 | SVM | SVM | No deck yet | Kernels, hinge loss, perceptron, more than two classes |
 | Mixture of Gaussians & EM | GMM & EM | No deck yet | k-means, local optima and BIC, EM as a lower bound |
@@ -33,13 +33,13 @@ The topic map (deck 00, s. 3) has three columns. It is provisional. The optimiza
 | Image models | ResNet | No deck yet | Nothing on residual nets; convolution is a new module (5.8) |
 | Sequence models | Attention | No deck yet | Bag of words versus order; RNN is a new module (5.9) |
 
-Not on the map at all, but central in both books: nearest neighbours, trees and ensembles, clustering, SVD, splines, the bootstrap. These become new modules 5.10–5.17.
+Not on the map at all, but central in both books: nearest neighbours, trees and ensembles, clustering, SVD, splines, the bootstrap. Bootstrap (5.16) is available under Classical ML.
 
 ---
 
 ## 2. Order
 
-**Next** — Batch 10, starting with 5.16 (Bootstrap).
+**Next** — Batch 11, starting with B6 (High-dimensional regression and distance).
 
 ### Running a batch
 
@@ -86,7 +86,7 @@ Separate uncertainty in an estimate from prediction error and detect leakage.
 | ✅ **07** | Hat matrix, leverage and collinearity | ✅ B1 → ✅ B2 → ✅ B3 |
 | ✅ **08** | Built features, orthogonalization and regression diagnostics | ✅ B4 → ✅ B5 → ✅ B33 |
 | ✅ **09** | Bias, variance, cross-validation and leakage | ✅ 5.6 → ✅ B34 |
-| **10** | Bootstrap | 5.16 |
+| ✅ **10** | Bootstrap | ✅ 5.16 |
 | **11** | High-dimensional regression and distance | B6 → B32 |
 
 ### 5 · Model choice
@@ -811,7 +811,7 @@ Use the active scene and the same bilingual Explainer as in §3. Each first expe
 
 ### 5.16 Bootstrap (`bootstrap`, Classical ML)
 
-**Batch 10**
+**✅ Batch 10**
 
 **Sources:** ISLP 5.2, p. 212–214. ESL 7.11, p. 249–254; 8.2.1, p. 261–264.
 
@@ -908,11 +908,11 @@ Each row adds a mode after its host lesson. Apply §3 before shipping. Prioritiz
 
 ## 7. Risks
 
-- **Sidebar:** it has 16 entries now and grows to 31. Scrolling works in the full sidebar, icon rail and mobile drawer with 16 entries. Split "Classical ML" into "Supervised" and "Unsupervised" (PCA, GMM, clustering), and check scrolling at 1440×900, in the icon rail and in the mobile drawer.
+- **Sidebar:** it has 18 entries now and grows to 31. Scrolling works in the full sidebar, icon rail and mobile drawer with 18 entries. Split "Classical ML" into "Supervised" and "Unsupervised" (PCA, GMM, clustering), and check scrolling at 1440×900, in the icon rail and in the mobile drawer.
 - **Module size:** The plan adds several modes to the same module. Each mode gets its own "Einfach erklärt" `try` items, but the panel must stay short: use `Segmented` for modes and show only the controls of the active one.
 - **Ridge & Lasso (5.1b):** Ridge uses logarithmic height and a floor view for long valleys. Keep a common coefficient scale when adding the Lasso path. For rank-deficient OLS, Ridge marks the shortest solution and reports non-uniqueness.
 - **Regression diagnostics:** B33 hides inference at n = 2 and flags the equal-variance assumption for fan-shaped noise. Keep the intercept and check residual degrees of freedom when adding predictors. The ellipse uses two slopes and independent Gaussian errors of equal variance. At perfect collinearity the inverse and the ellipse cease to exist.
-- **Speed:** 100 trees, 1000 bootstrap samples, 30 polynomial fits and the Lasso path must keep up with a slider. Compute them in `useMemo` with a fixed seed, and measure before considering a worker.
+- **Speed:** Bootstrap uses all 1000 draws for the histogram and shows up to 100 earlier fits. Keep the slider responsive with 100 trees, 30 polynomial fits and the Lasso path. Compute them in `useMemo` with a fixed seed, and measure before considering a worker.
 - **Kernel SVM:** B14 needs a dual solver. Keep the current primal solver for the linear case and test both against each other.
 - **PCA units:** Standardization removes the effect of a positive unit conversion, but a constant feature has zero standard deviation. Keep the warning before division when adding new data sources. When total variance is zero, explained shares are undefined.
 - **Covariance and volume:** The sphering example uses a full-rank cloud. Keep the positive-definiteness check if the cloud becomes editable. A collapsed disk has zero area and no ordinary 2D Gaussian density.
