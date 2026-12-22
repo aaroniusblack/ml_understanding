@@ -25,6 +25,7 @@ The topic map (deck 00, s. 3) has three columns. It is provisional. The optimiza
 | Quadratic forms (deck 03) | Spectrum, editable BᵀB, rank, symmetric/skew decomposition, Mahalanobis distance, sphering and Ridge conditioning | Deck 03 covered in 2D | Covered in 2D |
 | Derivatives (deck 04) | Optimization with coordinate slices and slope tangents, least squares gradient in Regression | Deck 04 covered across both modules | Stochastic gradient descent, Newton, coordinate descent |
 | Regression (deck 05) | Projection, offset as column 0, RSS derivatives, normal equations, rank loss, penalty and offset recovery after centering. The hat matrix links changes in one target to all predictions. Larger samples show leverage, internally studentized residuals, VIF, standard errors and joint confidence ellipses. Build quadratic, interaction and dummy columns, subtract projections with Gram–Schmidt and compare pointwise confidence and prediction intervals with linked residuals. Ridge adds the loss surface, RSS contours, constraint disk, coefficient path, eigenvalues and effective degrees of freedom | Deck 05 covered for two features | p ≥ n |
+| Model assessment | Bias & Variance compares polynomial fits, repeated samples, random validation halves, k-fold and leave-one-out errors. Noise screening exposes leakage. Nested validation compares exhaustive and stepwise searches alongside Cp, AIC and BIC. | No dedicated deck | Double descent remains optional |
 | PCA (deck 06) | Covariance entries, divisor, standardization, unit scaling, spectral sum, projected scores, eigenvector weights, orthogonal second component, scree and cumulative curves, reconstruction error for lines and planes | Deck 06 covered in the 2D and 3D experiments | Principal components regression (B10) |
 | SVM | SVM | No deck yet | Kernels, hinge loss, perceptron, more than two classes |
 | Mixture of Gaussians & EM | GMM & EM | No deck yet | k-means, local optima and BIC, EM as a lower bound |
@@ -38,7 +39,7 @@ Not on the map at all, but central in both books: nearest neighbours, trees and 
 
 ## 2. Order
 
-**Next** — Batch 09, starting with 5.6 (Bias, variance, cross-validation and leakage).
+**Next** — Batch 10, starting with 5.16 (Bootstrap).
 
 ### Running a batch
 
@@ -84,7 +85,7 @@ Separate uncertainty in an estimate from prediction error and detect leakage.
 |---|---|---|
 | ✅ **07** | Hat matrix, leverage and collinearity | ✅ B1 → ✅ B2 → ✅ B3 |
 | ✅ **08** | Built features, orthogonalization and regression diagnostics | ✅ B4 → ✅ B5 → ✅ B33 |
-| **09** | Bias, variance, cross-validation and leakage | 5.6 → B34 |
+| ✅ **09** | Bias, variance, cross-validation and leakage | ✅ 5.6 → ✅ B34 |
 | **10** | Bootstrap | 5.16 |
 | **11** | High-dimensional regression and distance | B6 → B32 |
 
@@ -418,7 +419,7 @@ Use the active scene and the same bilingual Explainer as in §3. Each first expe
 - Try doubling the sample size, then switch from constant to fan-shaped noise. More observations narrow uncertainty about the mean. They cannot remove the next observation’s noise.
 - Test the classical full-rank model with independent Gaussian errors of equal variance. Prediction variance exceeds mean estimation variance by σ². With one slope and an intercept, F = t². Disable inference when residual degrees of freedom vanish.
 
-**B34 · Batch 09 · Leakage and selection** (ISLP §§5.1, 6.1, ESL §§7.10.2, 18.3). Show the fold membership of every row. Generate pure noise, rank features by association with y and compare screening before splitting with screening inside each fold.
+**✅ B34 · Batch 09 · Leakage and selection** (ISLP §§5.1, 6.1, ESL §§7.10.2, 18.3). Show the fold membership of every row. Generate pure noise, rank features by association with y and compare screening before splitting with screening inside each fold.
 - DE *„Hast du beim Üben schon die Lösungen gesehen?“* EN *“Did you see the answers while practising?”*
 - Try increasing p, then repeat across seeds. Compare best subset with forward and backward selection on a small design. Use inner folds for model choice and outer folds for evaluation.
 - Test that changing outer test labels cannot affect scaling, screening, tuning or fitting. A single split can hide the effect.
@@ -586,7 +587,7 @@ Use the active scene and the same bilingual Explainer as in §3. Each first expe
 
 ### 5.6 Bias, variance & cross-validation (`biasvar`, Classical ML)
 
-**Batch 09**
+**✅ Batch 09**
 
 **Why:** this is the reason behind Ridge, the choice of C, K and γ, and early stopping. ISLP calls it one of the book's most important recurring themes.
 
@@ -596,7 +597,7 @@ Use the active scene and the same bilingual Explainer as in §3. Each first expe
 
 **Controls:** flexibility · noise · n · new sample / 30 samples · optional Ridge penalty · k-fold view with the held-out part highlighted.
 
-**Setup (already checked):** `f(x) = sin 3x` on [−1, 1], n = 20, σ = 0.3, 100 samples. The median test error is 0.29 with 2 coefficients, 0.12 with 4 and 0.23 with 8, while the training error keeps falling.
+**Setup (already checked):** `f(x) = sin 3x` on [−1, 1], n = 20, σ = 0.3, 100 samples. The median test error is 0.29 with 2 coefficients, 0.12 with 4 and 0.23 with 8, while the training error keeps falling. The app uses seeds 1–100 and averages over 161 equally spaced test inputs with fresh noise integrated out. Its corresponding medians are 0.28, 0.11 and 0.20. The decomposition uses means, which can be much larger when high-degree fits diverge near the boundaries.
 
 **In plain words**
 - DE: *„Wer für die Prüfung nur die alten Aufgaben auswendig lernt, scheitert an neuen. Wer sich nur einen einzigen Satz merkt, scheitert an allen. Gut ist etwas dazwischen."*
