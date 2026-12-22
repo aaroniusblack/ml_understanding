@@ -24,7 +24,7 @@ The topic map (deck 00, s. 3) has three columns. It is provisional. The optimiza
 | Eigenvalues (deck 02) | Eigen with both lecture presets, normalized power iteration and covariance axes, Diagonalization & Powers with a three-step basis change, powers, counterexamples and the symmetric spectral sum | Deck 02 covered for real 2×2 matrices | PageRank |
 | Quadratic forms (deck 03) | Spectrum, editable BᵀB, rank, symmetric/skew decomposition, Mahalanobis distance, sphering and Ridge conditioning | Deck 03 covered in 2D | Covered in 2D |
 | Derivatives (deck 04) | Optimization with coordinate slices and slope tangents, least squares gradient in Regression | Deck 04 covered across both modules | Stochastic gradient descent, Newton, coordinate descent |
-| Regression (deck 05) | Projection, offset as column 0, RSS derivatives, normal equations, rank loss, penalty and offset recovery after centering. The hat matrix links changes in one target to all predictions. Larger samples show leverage, internally studentized residuals, VIF, standard errors and joint confidence ellipses. Ridge adds the loss surface, RSS contours, constraint disk, coefficient path, eigenvalues and effective degrees of freedom | Deck 05 covered for two features | Built features, Gram–Schmidt, p ≥ n |
+| Regression (deck 05) | Projection, offset as column 0, RSS derivatives, normal equations, rank loss, penalty and offset recovery after centering. The hat matrix links changes in one target to all predictions. Larger samples show leverage, internally studentized residuals, VIF, standard errors and joint confidence ellipses. Build quadratic, interaction and dummy columns, subtract projections with Gram–Schmidt and compare pointwise confidence and prediction intervals with linked residuals. Ridge adds the loss surface, RSS contours, constraint disk, coefficient path, eigenvalues and effective degrees of freedom | Deck 05 covered for two features | p ≥ n |
 | PCA (deck 06) | Covariance entries, divisor, standardization, unit scaling, spectral sum, projected scores, eigenvector weights, orthogonal second component, scree and cumulative curves, reconstruction error for lines and planes | Deck 06 covered in the 2D and 3D experiments | Principal components regression (B10) |
 | SVM | SVM | No deck yet | Kernels, hinge loss, perceptron, more than two classes |
 | Mixture of Gaussians & EM | GMM & EM | No deck yet | k-means, local optima and BIC, EM as a lower bound |
@@ -38,7 +38,7 @@ Not on the map at all, but central in both books: nearest neighbours, trees and 
 
 ## 2. Order
 
-**Next** — Batch 08, starting with B4 (Built features, orthogonalization and regression diagnostics).
+**Next** — Batch 09, starting with 5.6 (Bias, variance, cross-validation and leakage).
 
 ### Running a batch
 
@@ -83,7 +83,7 @@ Separate uncertainty in an estimate from prediction error and detect leakage.
 | Batch | Scope | Build in order |
 |---|---|---|
 | ✅ **07** | Hat matrix, leverage and collinearity | ✅ B1 → ✅ B2 → ✅ B3 |
-| **08** | Built features, orthogonalization and regression diagnostics | B4 → B5 → B33 |
+| ✅ **08** | Built features, orthogonalization and regression diagnostics | ✅ B4 → ✅ B5 → ✅ B33 |
 | **09** | Bias, variance, cross-validation and leakage | 5.6 → B34 |
 | **10** | Bootstrap | 5.16 |
 | **11** | High-dimensional regression and distance | B6 → B32 |
@@ -208,7 +208,7 @@ The "In plain words" lines below are drafts: write the German first, then the En
 
 ### 4.1 Regression (ISLP 3, 6.4; ESL 3.2)
 
-**✅ B1 · Batch 07 · Hat matrix.** The projection preset supplies three observations. Highlight a row of H and move one entry of y by Δ. Each fitted value changes by the corresponding entry of that column of H times Δ. B1–B2 use a full-rank design with intercept. B2 and B3 use nine and eleven observations respectively. Keep positive residual degrees of freedom for B4 as well.
+**✅ B1 · Batch 07 · Hat matrix.** The projection preset supplies three observations. Highlight a row of H and move one entry of y by Δ. Each fitted value changes by the corresponding entry of that column of H times Δ. B1–B2 use a full-rank design with intercept. B2 and B3 use nine and eleven observations respectively. B4 uses five or ten observations with positive residual degrees of freedom.
 - Source: ESL 3.2, p. 44–46 (Fig. 3.2).
 - Tests: `hatMatrix()` with `H² = H`, `Hᵀ = H`, `tr H = p + 1`, `Xᵀ(y − ŷ) = 0`.
 - DE: *„ŷ ist der Schatten von y auf der Ebene, die deine Spalten aufspannen."* EN: *"ŷ is the shadow of y on the plane your columns span."*
@@ -222,12 +222,12 @@ The "In plain words" lines below are drafts: write the German first, then the En
 - Source: ISLP 3.1.2, p. 73–77; 3.3.3, p. 106–109 (VIF p. 108).
 - Tests: `Var(β̂) = σ²(XᵀX)⁻¹` matches a seeded simulation; `VIFⱼ = 1/(1 − R²ⱼ) ≥ 1`.
 
-**B4 · Batch 08 · Features you build yourself.** Add x², an interaction x₁x₂ or a dummy for a category. The fitted curve bends, but the model stays linear in β, so the same normal equation solves it.
+**✅ B4 · Batch 08 · Features you build yourself.** Add x², an interaction x₁x₂ or a dummy for a category. The fitted curve bends, but the model stays linear in β, so the same normal equation solves it.
 - Source: ISLP 3.3.1–3.3.2, p. 91–100; 7.1–7.3, p. 290–294.
 - Tests: quadratic data with an x² column is fit exactly; one dummy per category plus the offset gives a singular `XᵀX`, which is reported, not computed.
 - Aha: "linear" means linear in the coefficients, not in x.
 
-**B5 · Batch 08 · Successive orthogonalization.** A PlayBar turns the columns into orthogonal `z₁, z₂, …` (Gram–Schmidt). The last coefficient equals `⟨z_p, y⟩ / ⟨z_p, z_p⟩`.
+**✅ B5 · Batch 08 · Successive orthogonalization.** A PlayBar turns the columns into orthogonal `z₁, z₂, …` (Gram–Schmidt). The last coefficient equals `⟨z_p, y⟩ / ⟨z_p, z_p⟩`.
 - Source: ESL 3.2.3, p. 52–56 (Algorithm 3.1).
 - Tests: the z are orthogonal; the coefficient equals the OLS one; `QR` reproduces X.
 - Aha: a coefficient measures what `x_j` adds after the other columns have been taken out. That is why it changes when you add a column.
@@ -413,7 +413,7 @@ E5–E9 from deck 06 are listed under PCA in 4.2.
 
 Use the active scene and the same bilingual Explainer as in §3. Each first experiment gets a preset button.
 
-**B33 · Batch 08 · Regression uncertainty and diagnostics** (ISLP §§3.1–3.3, ESL §3.2). Draw a confidence band for the mean and a prediction band for one new observation. Link a residual plot to each point. Show slope t, overall F, R² and residual standard error.
+**✅ B33 · Batch 08 · Regression uncertainty and diagnostics** (ISLP §§3.1–3.3, ESL §3.2). Draw a confidence band for the mean and a prediction band for one new observation. Link a residual plot to each point. Show slope t, overall F, R² and residual standard error.
 - DE *„Wo liegt die mittlere Linie, und wo landet der nächste Punkt?“* EN *“Where is the average line, and where will the next point land?”*
 - Try doubling the sample size, then switch from constant to fan-shaped noise. More observations narrow uncertainty about the mean. They cannot remove the next observation’s noise.
 - Test the classical full-rank model with independent Gaussian errors of equal variance. Prediction variance exceeds mean estimation variance by σ². With one slope and an intercept, F = t². Disable inference when residual degrees of freedom vanish.
@@ -910,7 +910,7 @@ Each row adds a mode after its host lesson. Apply §3 before shipping. Prioritiz
 - **Sidebar:** it has 16 entries now and grows to 31. Scrolling works in the full sidebar, icon rail and mobile drawer with 16 entries. Split "Classical ML" into "Supervised" and "Unsupervised" (PCA, GMM, clustering), and check scrolling at 1440×900, in the icon rail and in the mobile drawer.
 - **Module size:** The plan adds several modes to the same module. Each mode gets its own "Einfach erklärt" `try` items, but the panel must stay short: use `Segmented` for modes and show only the controls of the active one.
 - **Ridge & Lasso (5.1b):** Ridge uses logarithmic height and a floor view for long valleys. Keep a common coefficient scale when adding the Lasso path. For rank-deficient OLS, Ridge marks the shortest solution and reports non-uniqueness.
-- **Regression diagnostics:** Keep the intercept and positive residual degrees of freedom when extending the examples. The ellipse uses two slopes and independent Gaussian errors of equal variance. At perfect collinearity the inverse and the ellipse cease to exist.
+- **Regression diagnostics:** B33 hides inference at n = 2 and flags the equal-variance assumption for fan-shaped noise. Keep the intercept and check residual degrees of freedom when adding predictors. The ellipse uses two slopes and independent Gaussian errors of equal variance. At perfect collinearity the inverse and the ellipse cease to exist.
 - **Speed:** 100 trees, 1000 bootstrap samples, 30 polynomial fits and the Lasso path must keep up with a slider. Compute them in `useMemo` with a fixed seed, and measure before considering a worker.
 - **Kernel SVM:** B14 needs a dual solver. Keep the current primal solver for the linear case and test both against each other.
 - **PCA units:** Standardization removes the effect of a positive unit conversion, but a constant feature has zero standard deviation. Keep the warning before division when adding new data sources. When total variance is zero, explained shares are undefined.

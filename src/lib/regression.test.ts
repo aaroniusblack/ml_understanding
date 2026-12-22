@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { Matrix, QrDecomposition } from 'ml-matrix'
 import { dot, mulMM, mulMV, rng, sub, transpose } from './math'
-import { collinearityLesson, hatLesson, hatMatrix, leverageLesson, projectionDesign } from './regression'
+import { diagnostics, featureLesson, orthogonalize, orthogonalLesson, collinearityLesson, hatLesson, hatMatrix, leverageLesson, projectionDesign } from './regression'
 
 describe('regression diagnostics', () => {
   it('projects orthogonally with trace equal to the column count', () => {
@@ -79,4 +79,53 @@ describe('regression diagnostics', () => {
       expect(Math.abs(observed - covariance[i][j])).toBeLessThan(0.05 * Math.sqrt(covariance[i][i] * covariance[j][j]))
     }))
   })
+})
+
+describe('built features and orthogonalization', () => {
+  it('recovers all three response rules and rejects the redundant dummy', () => {
+    for (const kind of ['square', 'product', 'dummy'] as const) {
+      expect(featureLesson(kind, false).model!.rss).toBeGreaterThan(0)
+      const m = featureLesson(kind, true)
+      m.points.forEach(p => expect(m.predict(p.x, p.b)).toBeCloseTo(p.y, 10))
+      expect(m.model!.rss).toBeCloseTo(0, 10)
+    }
+    expect(featureLesson('dummy', true, true).model).toBeNull()
+  })
+  it('removes each projection and reconstructs tall designs', () => {
+    const r = rng(19)
+    for (const p of [2, 3, 5]) {
+      const X = Array.from({ length: 10 }, () => [1, ...Array.from({ length: p }, r.n)])
+      const y = X.map(r.n)
+      const { z, Q, R, slope } = orthogonalize(X, y)
+      z.forEach((v, j) => z.slice(0, j).forEach(u => expect(dot(u, v)).toBeCloseTo(0, 10)))
+      mulMM(Q, R).forEach((row, i) => row.forEach((v, j) => expect(v).toBeCloseTo(X[i][j], 10)))
+      expect(slope).toBeCloseTo(new QrDecomposition(new Matrix(X)).solve(Matrix.columnVector(y)).get(p, 0), 10)
+    }
+    expect(() => orthogonalize([[1, 1], [1, 1]], [1, 2])).toThrow()
+    for (const adjust of [true, false]) {
+      const m = orthogonalLesson(adjust, 1)
+      expect(m.current).toEqual(m.z)
+      expect(m.slope).toBeCloseTo(adjust ? 1 : 1.5)
+    }
+  })
+})
+
+it('uses pointwise Student intervals and one slope with an intercept', () => {
+  expect(diagnostics(2, false).inference).toBeNull()
+  for (const n of [16, 32] as const) {
+    let covered = 0
+    for (let seed = 1; seed <= 500; seed++) {
+      const m = diagnostics(n, false, seed)
+      const a = m.inference!
+      expect(a.F).toBeCloseTo(a.t**2, 8)
+      for (const x of [-2, 0, 1]) {
+        const b = a.interval(x)
+        expect(b.predVar - b.meanVar).toBeCloseTo(a.rse**2, 10)
+        expect(b.prediction).toBeGreaterThan(b.mean)
+      }
+      if (Math.abs(m.predict(0)) <= a.interval(0).mean) covered++
+    }
+    expect(covered / 500).toBeCloseTo(0.95, 1)
+  }
+  expect(diagnostics(32, false).inference!.interval(0).mean).toBeLessThan(diagnostics(16, false).inference!.interval(0).mean)
 })

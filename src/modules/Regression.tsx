@@ -6,9 +6,9 @@ import { PlotStage, Stage } from '@/components/Stage'
 import { Arrow, Axes, Dots, Label, PlaneQuad } from '@/components/three'
 import { Explainer, M, MatrixInput, Panel, PlayBar, Section, Segmented, SliderRow, Stat, Stats, Toggle, Tx } from '@/components/controls'
 import { Button } from '@/components/ui/button'
-import { add, clamp, det, fmt, lerpV, norm, normalize, rng, scale, sub, texMat, texVec, to3, type Mat, type V3 } from '@/lib/math'
+import { add, clamp, det, dot, fmt, lerpV, norm, normalize, rng, scale, sub, texMat, texVec, to3, type Mat, type V3 } from '@/lib/math'
 import { useIsDesktop } from '@/lib/a11y'
-import { collinearityLesson, hatLesson, leverageLesson, projectionDesign as X0, targets } from '@/lib/regression'
+import { diagnostics, featureLesson, type Feature, orthogonalLesson, collinearityLesson, hatLesson, leverageLesson, projectionDesign as X0, targets } from '@/lib/regression'
 import { normalLesson } from '@/lib/normal'
 import { hasOffset } from '@/lib/forms'
 import { C } from '@/lib/palette'
@@ -56,10 +56,11 @@ export default function Regression() {
   const t = useT()
   const T = t.regression
   const desktop = useIsDesktop()
-  const [mode, setMode] = useState<'projection' | 'normal' | 'hat' | 'leverage' | 'collinear'>('projection')
-  const modes = <div className="shrink-0 [&_[role=radiogroup]]:flex-wrap [&_button]:basis-1/4 [&_button:nth-child(-n+2)]:basis-1/2"><Segmented label={t.common.mode} value={mode} onChange={setMode} options={[
+  const [mode, setMode] = useState<'projection' | 'normal' | 'hat' | 'leverage' | 'collinear' | 'features' | 'ortho' | 'diagnostics'>('projection')
+  const modes = <div className="shrink-0 [&_[role=radiogroup]]:flex-wrap [&_button]:basis-1/4 [&_button]:whitespace-nowrap [&_button:nth-child(-n+2)]:basis-1/2"><Segmented label={t.common.mode} value={mode} onChange={setMode} options={[
     { value: 'projection', label: T.projection }, { value: 'normal', label: T.normal },
     { value: 'hat', label: T.hat }, { value: 'leverage', label: T.leverage }, { value: 'collinear', label: T.collinear },
+    { value: 'features', label: T.features }, { value: 'ortho', label: T.ortho }, { value: 'diagnostics', label: T.diagnostics },
   ]} /></div>
   const [X, setX] = useState<Mat>(X0)
   const [Y, setY] = useState<Mat>(targets.map(v => [v]))
@@ -77,6 +78,9 @@ export default function Regression() {
     setY(xs.map((v) => [+(0.8 + 0.6 * v + r.n() * 0.8).toFixed(2)]))
   }
 
+  if (mode === 'features') return <Features modes={modes} />
+  if (mode === 'ortho') return <Orthogonal modes={modes} />
+  if (mode === 'diagnostics') return <Diagnostics modes={modes} />
   if (mode === 'hat') return <Hat modes={modes} />
   if (mode === 'leverage') return <Leverage modes={modes} />
   if (mode === 'collinear') return <Collinearity modes={modes} />
@@ -453,6 +457,189 @@ function Collinearity({ modes }: { modes: ReactNode }) {
         <M>{'RSS-RSS_{\\min}=d^\\top X^\\top Xd'}</M>
         <M>{`=2s^2F_{2,${m.df}}(0.95)\\approx${fmt(m.excess, 3)}`}</M>
       </Section>
+    </Panel>
+  </>
+}
+
+const domain = Array.from({ length: 81 }, (_, i) => i/20 - 2)
+const plotX = (x: number) => 194 + 77*x
+const curve = (y: (x: number) => number, xs = domain) => xs.map(x => `${plotX(x)},${y(x)}`).join(' ')
+
+function Features({ modes }: { modes: ReactNode }) {
+  const T = useT().regression
+  const [kind, setKind] = useState<Feature>('square')
+  const [enabled, setEnabled] = useState(true)
+  const [both, setBoth] = useState(false)
+  const setup = (k: Feature, on = false) => { setKind(k); setEnabled(on); setBoth(false) }
+  const m = featureLesson(kind, enabled, both)
+  const py = (y: number) => 226 - 25*y
+  const extra = { square: 'x₁²', product: 'x₁x₂', dummy: 'B' }
+  const columns = ['1', 'x₁', ...(kind === 'product' ? ['x₂'] : []), ...(enabled ? [extra[kind]] : []), ...(both ? ['A'] : [])]
+  return <>
+    <PlotStage label={T.featureStage}>
+      {[-2, 0, 2, 4, 6].map(y => <g key={y}>
+        <path d={`M35 ${py(y)}h320`} stroke={y ? C.grid : C.dim} />
+        <text x={19} y={py(y)+5}>{y}</text>
+      </g>)}
+      <text x={19} y={43}>y</text><text x={373} y={303}>x₁</text>
+      {[-2,-1,0,1,2].map(x => <g key={x}>
+        <path d={`M${plotX(x)} 38V282`} stroke={x ? C.grid : C.dim} />
+        <text x={plotX(x)} y={303}>{x}</text>
+      </g>)}
+      {m.groups.map(b => <g key={b} fill={b ? C.violet : C.pos}>
+        {m.groups.length > 1 && <text x={146+94*b} y={21}>{b ? '◆ B' : '● A'}</text>}
+        {m.model && <polyline points={curve(x => py(m.predict(x,b)!))} stroke={b ? C.violet : C.pos} strokeWidth={2} fill="none" />}
+        {m.points.filter(p => p.b === b).map(({x,y}) => <g key={x} transform={`translate(${plotX(x)} ${py(y)})`}>
+          {b ? <path d="M0 -7L7 0 0 7 -7 0Z" fill="none" stroke={C.violet} strokeWidth={2.5} /> : <circle r={4} />}
+        </g>)}
+      </g>)}
+    </PlotStage>
+    <Panel title={T.features} formula="X^\top X\hat\beta=X^\top y" hint={T.featureHint}>
+      {modes}
+      <Explainer id="features" content={T.featurePlain} actions={[() => setup('square'), () => setup('product'), () => setup('dummy', true)]} />
+      <Section title={T.features}>
+        <Segmented label={T.features} value={kind} onChange={k => setup(k, enabled)}
+          options={[{ value: 'square', label: 'x₁²' }, { value: 'product', label: 'x₁x₂' }, { value: 'dummy', label: 'B ∈ {0, 1}' }]} />
+        <Toggle label={T.extra} checked={enabled} onChange={on => setup(kind, on)} />
+        {kind === 'dummy' && enabled && <Toggle label={T.both} checked={both} onChange={setBoth} />}
+        <div role="status">
+          <p>X = [{columns.join('  |  ')}]</p>
+          {m.model ? <>
+            <p>β̂ = ({list(m.model.beta)})</p>
+            <p>RSS = {fmt(m.model.rss)}</p>
+          </> : <p>{T.dummySingular}</p>}
+        </div>
+        <M>{`X=${texMat(m.X, 0)}`}</M>
+      </Section>
+    </Panel>
+  </>
+}
+
+function Orthogonal({ modes }: { modes: ReactNode }) {
+  const T = useT().regression
+  const [adjust, setAdjust] = useState(true)
+  const [t, setT] = useState(0)
+  const [run, setRun] = useState(0)
+  const setup = (on: boolean, start: number) => { setAdjust(on); setT(start); setRun(r => r+1) }
+  const m = orthogonalLesson(adjust, t)
+  const ids = adjust ? ['₀','₁','₂'] : ['₀','₂']
+  const names = ids.map((id,j) => (t === 1 || j < m.step.j ? 'z' : 'x') + id)
+  return <>
+    <PlotStage label={T.orthoStage}>
+      {m.current.map((v,j) => <g key={j} transform={`translate(0 ${41+j*76})`}>
+        <text x={24} y={5} fill={C.palette[j]}>{names[j]}</text>
+        <path d="M156 -31V31" stroke={C.dim} />
+        {v.map((a,i) => <g key={i} transform={`translate(156 ${(i-1)*20})`}>
+          <path d="M-91 0H147" stroke={C.grid} />
+          <path d={`M0 0h${a*47}`} stroke={C.palette[j]} strokeWidth={10} />
+          <path d={`M${47*m.X[i][j]} -7v14`} stroke={C.guide} strokeWidth={2} />
+          <text x={188} y={5}>{fmt(a)}</text>
+        </g>)}
+      </g>)}
+      <text x={190} y={250} fill={C.guide}>{T.products}</text>
+      {m.steps.map(({j,k},i) => <g key={i} transform={`translate(${adjust ? 68+i*122 : 190} 275)`}>
+        <text>{names[k]} · {names[j]}</text>
+        <text y={23} fill={C.green}>{fmt(dot(m.current[j], m.current[k]))}</text>
+      </g>)}
+    </PlotStage>
+    <Panel title={T.ortho} formula="X=QR,\quad Q^\top Q=I" hint={T.orthoHint}>
+      {modes}
+      <Explainer id="ortho" content={T.orthoPlain} actions={[() => setup(true, 0), () => setup(false, 1)]} />
+      <Section title={T.progressGS}>
+        <Toggle label={T.adjust} checked={adjust} onChange={on => setup(on, 1)} />
+        <PlayBar key={run} t={t} onChange={setT} name={T.progressGS} label="X\to Z" duration={6} />
+        <div role="status">
+          <p>{m.i+1} / {m.steps.length} · v{ids[m.step.j]} ← v{ids[m.step.j]} − proj{ids[m.step.k]}(v{ids[m.step.j]})</p>
+          <p>β̂ = ({list(m.beta)})</p>
+        </div>
+        <M>{'v\\gets v-z_k(z_k^\\top v)/(z_k^\\top z_k)'}</M>
+        <M>{`X=${texMat(m.X,0)},\\ y=${texVec(m.y,0)}`}</M>
+        <M>{`\\hat\\beta_2=\\frac{z_2^\\top y}{z_2^\\top z_2}=${fmt(m.slope)}`}</M>
+        <M>{'q_j=z_j/\\|z_j\\|,\\quad R=Q^\\top X'}</M>
+        <M>{`Q=${texMat(m.Q)}`}</M>
+        <M>{`R=${texMat(m.R)}`}</M>
+      </Section>
+    </Panel>
+  </>
+}
+
+function Diagnostics({ modes }: { modes: ReactNode }) {
+  const T = useT().regression
+  const [n, setN] = useState<2 | 16 | 32>(16)
+  const [fan, setFan] = useState(false)
+  const [index, select] = useState(8)
+  const setup = (size: typeof n) => { setN(size); setFan(false); select(size/2) }
+  const m = diagnostics(n, fan)
+  const a = m.inference
+  const py = (y: number) => 112 - 20*y
+  const pe = (e: number) => 252 - 21*e
+  const x = m.xs[index]
+  return <>
+    <PlotStage label={T.diagStage}>
+      {a && <>
+        <text x={102} y={17} fill={C.green}>{T.avg} 95%</text>
+        <text x={276} y={17} fill={C.violet}>{T.future} 95%</text>
+      </>}
+      {[py, pe].map((scale,i) => <g key={i}>
+        <text x={18} y={i ? 195 : 40}>{i ? 'e' : 'y'}</text>
+        {[-2, 0, 2].map(v => <g key={v}>
+          <path d={`M35 ${scale(v)}H354`} stroke={v ? C.grid : C.dim} />
+          <text x={18} y={scale(v)+5}>{v}</text>
+        </g>)}
+      </g>)}
+      {[-2,-1,0,1,2].map(v => <g key={v}>
+        <path d={`M${plotX(v)} 30V194m0 14v88`} stroke={C.grid} />
+        <text x={plotX(v)} y={314}>{v}</text>
+      </g>)}
+      <text x={368} y={314}>x</text>
+      {a && (['prediction','mean'] as const).map(key => {
+        const color = key === 'mean' ? C.green : C.violet
+        const edge = (sign: number) => (v: number) => py(m.predict(v) + sign*a.interval(v)[key])
+        return <polygon key={key} fill={color} fillOpacity={0.19} stroke={color} strokeWidth={0.9}
+          points={curve(edge(1)) + ' ' + curve(edge(-1), [...domain].reverse())} />
+      })}
+      <polyline points={curve(v => py(m.predict(v)))} stroke={C.green} strokeWidth={2} fill="none" />
+      <path d={`M${plotX(x)} ${py(m.y[index])}V${pe(m.residual[index])}`} stroke={C.amber} strokeDasharray="3 4" />
+      <path d={`M${plotX(x)} ${py(m.y[index])}V${py(m.predict(x))} M${plotX(x)} 252V${pe(m.residual[index])}`} stroke={C.amber} strokeWidth={2.5} />
+      {m.xs.map((v,i) => <g key={i} onClick={() => select(i)} className="cursor-pointer">
+        {[py(m.y[i]), pe(m.residual[i])].map((cy,j) => <g key={j}>
+          <circle cx={plotX(v)} cy={cy} r={i === index ? 5 : 3.4} fill={i === index ? C.amber : j ? C.neg : C.white} />
+          <circle cx={plotX(v)} cy={cy} r={6} fill="transparent" />
+        </g>)}
+      </g>)}
+    </PlotStage>
+    <Panel title={T.diagnostics} formula="e_i=y_i-\hat y_i" hint={T.diagHint}>
+      {modes}
+      <Explainer id="diagnostics" content={T.diagPlain} actions={[() => setup(16), () => setup(32), () => setup(2)]} />
+      <Section title={T.sample}>
+        <Segmented label={T.sample} value={n} onChange={size => { setN(size); select(Math.min(index, size-1)) }}
+          options={([2,16,32] as const).map(value => ({ value, label: value }))} />
+        <Toggle label={T.fan} checked={fan} onChange={setFan} />
+        <SliderRow label={T.pointIndex} min={1} max={n} step={1} value={index+1} onChange={i => select(i-1)} format={String} />
+        <div role="status">
+          <p>x = {fmt(x)} · y = {fmt(m.y[index])} · e = {fmt(m.residual[index])}</p>
+          <Stats>
+            <Stat label="R²">{fmt(m.r2,3)}</Stat><Stat label="df">{m.df}</Stat>
+            {a && <>
+              <Stat label="t (β₁)">{fmt(a.t)}</Stat><Stat label="F">{fmt(a.F)}</Stat>
+              <Stat label="s (RSE)">{fmt(a.rse)}</Stat><Stat label="β̂₁">{fmt(m.beta[1])}</Stat>
+            </>}
+          </Stats>
+          {a ? <>
+            {fan && <p>{T.invalid}</p>}
+            <p>{T.widths}</p>
+            <Stats><Stat label={T.avg}>{fmt(a.interval(0).mean,3)}</Stat><Stat label={T.future}>{fmt(a.interval(0).prediction,3)}</Stat></Stats>
+          </> : <p>{T.noDf}</p>}
+        </div>
+      </Section>
+      {a && <Section title="95%">
+        <M>{'s^2=RSS/(n-2),\\quad R^2=1-RSS/TSS'}</M>
+        <M>{'S_{xx}=\\sum_i(x_i-\\bar x)^2'}</M>
+        <M>{'t=\\hat\\beta_1\\sqrt{S_{xx}}/s,\\quad F=t^2'}</M>
+        <M>{'h=1/n+(x-\\bar x)^2/S_{xx}'}</M>
+        <M>{'\\hat y(x)\\pm t_{n-2,0.975}\\,s\\sqrt{h}'}</M>
+        <M>{'\\hat y(x)\\pm t_{n-2,0.975}\\,s\\sqrt{1+h}'}</M>
+      </Section>}
     </Panel>
   </>
 }
